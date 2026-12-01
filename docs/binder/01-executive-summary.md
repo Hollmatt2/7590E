@@ -12,7 +12,7 @@
 
 **How well it works.** I measured it on a 40-contract set from CUAD, per category, and on 10 standard agreements I modified on purpose.
 - Reliable: governing law (90% found, 5% of flags wrong), notice period to stop renewal (88%, 24%), auto-renewal (86%, 25%).
-- Not reliable: uncapped liability (30% found, 71% of flags wrong). This is one of Calder's two stated problems. I kept it in the playbook, marked, and report it as a limitation.
+- Not reliable: uncapped liability (26% found, 75% of flags wrong). This is one of Calder's two stated problems. I kept it in the playbook, marked, and report it as a limitation.
 - Across the eight AI categories the system finds about 63% of the clauses the expert labels say exist. A contract with no findings is not shown to be clean.
 - Findings below 0.9 confidence are marked "check carefully" and listed last. Nothing is hidden.
 

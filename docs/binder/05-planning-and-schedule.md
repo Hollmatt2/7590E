@@ -70,7 +70,7 @@ gantt
 Notes on dates:
 - 27 Aug: solo-team date from the risk log. [CONFIRM: when work on the project actually started, and when the brief froze (end of Week 2).]
 - 12-14 Sep: from the commit message "Import the project as built so far (Sept 12-14)". [CONFIRM: whether work began before 12 Sep.]
-- 17 Sep: technical presentation date as recorded in the repo. The syllabus lists 16 Sep. [CONFIRM: which.]
+- 17 Sep: technical presentation. The class presented on 16 Sep; I had a Wednesday conflict, and Dr. Srinivasan agreed by email on 14 Sep that I could present Thursday 17 Sep at 6 pm on the same Zoom link.
 - Git shows no commits between 17 Sep and 18 Nov. [CONFIRM: what work happened in that period, such as the 7 Oct video, the 28 Oct sitrep and the Lightsail migration, and add bars if needed.]
 - 3 Nov: Railway to Lightsail move. The deployment files were committed on 18 Nov.
 - Remaining bars are plans, not records. [CONFIRM: dates for usability sessions, managerial video recording and final video.]

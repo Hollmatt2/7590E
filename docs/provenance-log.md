@@ -72,4 +72,7 @@ appendix, is an open question for Dr. Srinivasan.
 | `docs/final-practice-outline.md`, `docs/final-practice-slides.html` | Predominantly AI-generated (drafted by Claude from the project's own docs and numbers); I present them | 2026-11-18 |
 | `docs/managerial-presentation-script.md` (rewritten to follow the final-practice slides) | Predominantly AI-generated (drafted by Claude); I put it in my own words before recording | 2026-11-23 |
 | `docs/binder/` (sections 1–13 draft) | Predominantly AI-generated (drafted by Claude from the brief, the change notice, the syllabus outline, the repo docs, the code and git history); I review, correct the [CONFIRM] items and edit before submitting | 2026-11-23 |
+| `docs/binder/screenshots/` (11 screens for section 7.3) | Captured by Claude with headless Chrome from a local copy of the app and demo data | 2026-12-01 |
+| `docs/final-video-script.md` | Predominantly AI-generated (drafted by Claude from the final-practice slides and the binder); I put it in my own words before recording | 2026-11-30 |
+| Uncapped liability figures in the binder, verification, slides and scripts | Corrected by Claude to the re-scored 9/17 run (26% found, 75% wrong; cap on liability 48%) | 2026-12-01 |
 | `docs/provenance-log.md` | This log | Predominantly AI-generated | 2026-09-14 |

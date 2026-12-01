@@ -39,14 +39,14 @@ Accounts are created and given roles at `/admin/` (chapter 10). The app has no s
 - On the live site it is in `/opt/calder/.env` on the server, readable only by the `ubuntu` user.
 - Calder should create its own Anthropic account and key, and I remove mine. One key per environment.
 - If a key is ever committed or exposed: rotate it the same hour and record it in `docs/risk-log.md`.
-- Cost: the 40-contract AI evaluation cost about $0.88 on Claude Haiku 4.5. [CONFIRM: per-agreement cost has not been measured; estimate from that run is about two cents per contract.]
+- Cost: the 40-contract AI evaluation cost about $0.88 on Claude Haiku 4.5. That works out to about two cents per contract ($0.88 ÷ 40). Cost per agreement on the live site has not been measured separately.
 - Without a key the app still works. The eight AI provisions wait for a person.
 
 ## Hosting options
 
 The app is one container (website plus the reading step) and a Postgres database, plus a place for uploaded files.
 
-1. **Lightsail with Docker Compose (current).** `deploy/lightsail/`: `deploy.sh` copies the code and rebuilds. Caddy provides HTTPS. Postgres data is in the `pgdata` volume and PDFs in the `media` volume. Deployment is from a laptop with the SSH key; pushing to GitHub does not deploy. [CONFIRM: no scripted rollback or database backup exists in `deploy/lightsail/`. Risk 13 in the risk log says "deploy and rollback are scripted"; only deploy is. Either add a backup step or change the wording.]
+1. **Lightsail with Docker Compose (current).** `deploy/lightsail/`: `deploy.sh` copies the code and rebuilds. Caddy provides HTTPS. Postgres data is in the `pgdata` volume and PDFs in the `media` volume. Deployment is from a laptop with the SSH key; pushing to GitHub does not deploy. There is no scripted rollback or database backup yet (risk log, risk 13).
 2. **A platform service** such as Railway, which it was before 2026-11-03. Push-to-deploy, but the project was lost on 10/25, so Calder should choose a provider it controls and back up the database and files.
 3. **Calder's own cloud account or servers.** The Dockerfile and compose file in `deploy/lightsail/` are the starting point. The settings table in `README.md` lists every environment variable.
 

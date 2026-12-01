@@ -21,11 +21,11 @@ Where each of the four fixed requirements stands, and where the evidence is.
   choice of law, a number of days before an expiry, a term that renews.
 
   **Useful with checking.** Assignment restriction (62%, 9%), change of control (60%, 32%), termination for
-  convenience (60%, 44%), cap on liability (46%, 28%), insurance by text rule (41%, 22%), audit rights by
+  convenience (60%, 44%), cap on liability (48%, 28%), insurance by text rule (41%, 22%), audit rights by
   text rule (32%, 26%). These are real provisions with many shapes; the system surfaces most contracts that
   contain one, and a reviewer confirms.
 
-  **Not reliable.** Uncapped liability (30% found, 71% of flags wrong), and it is one of Calder's two stated
+  **Not reliable.** Uncapped liability (26% found, 75% of flags wrong), and it is one of Calder's two stated
   problems. Kept in the playbook, marked, and named as a limitation rather than hidden.
 
   **The explanation for the difference.** The categories that work are defined by what a clause *says*. The
@@ -66,7 +66,7 @@ Mostly yes, and the place it fails is the place CUAD said it would.
   of 3, notice period 3 of 3, assignment restriction 5 of 5, termination for convenience 5 of 5 (against 63%
   on CUAD). Inserted provisions were found: the auto-renewal and notice period written into an NDA, and the
   audit right written into an SLA.
-- **Does not hold** for uncapped liability: 1 of the 4 files that contain it. On CUAD it was 30%. The
+- **Does not hold** for uncapped liability: 1 of the 4 files that contain it. On CUAD it was 26%. The
   inserted carve-out in `sla-uncapped-liability.txt` ("not subject to the limitations of liability in the
   Cloud Terms and is unlimited") was missed even though it is about as explicit as that provision gets.
 - **Change of control**: 2 of 4, similar to CUAD's 60%.

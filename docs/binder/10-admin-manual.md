@@ -22,7 +22,7 @@ Change a role: open the user in Users, change the role in "Calder role", Save.
 Remove access: on the user's page, clear the Active box and Save. Do not delete users who have made decisions: their names are part of the record.
 
 Notes:
-- A user needs the Administrator role to be treated as an administrator by the app. [CONFIRM: a new user with role Administrator does not automatically get "Staff status" or "Superuser status"; the demo seeding sets both. To let a new administrator open `/admin/`, tick both boxes on the user's page.]
+- A user needs the Administrator role to be treated as an administrator by the app. The role alone does not open `/admin/`: a new user with role Administrator does not get "Staff status" or "Superuser status" automatically (only the demo seeding sets them). Tick both boxes on the user's page to let a new administrator open `/admin/`.
 - Nobody reviews an agreement they submitted.
 - There is no self-service sign-up or password reset page. An administrator sets a new password from the user's page.
 
@@ -53,12 +53,12 @@ Select Reports in the top menu.
 - Agreements waiting, by stage: count, median days waiting and longest wait for each stage. The line below shows how many reviews are finished and the median days from submission to outcome.
 - Provisions found most often: for each provision, times found, number of agreements, and how many findings were Accepted, Dismissed and Escalated. A provision that is often dismissed is producing wrong flags.
 
-There is no export. [CONFIRM: no CSV or print export exists in the app.]
+There is no export. The app has no CSV or print export.
 
 ## 6. When the AI is down or switched off
 - The app keeps working. If the AI step cannot run (no key, key rejected, rate limit, connection or service error), the reason is written to the log and the agreement waits in the Work queue under "Waiting for identification". Provisions with the text-rule method are still found.
 - Reviewers add the rest on the Identify provisions screen by highlighting words and choosing the provision (chapter 11).
-- If the key has expired or is wrong, set a new `ANTHROPIC_API_KEY` on the server and restart (`deploy/lightsail/README.md`). Agreements already waiting are not re-run by the AI. [CONFIRM: confirm that automatic identification runs once per agreement; the code skips an agreement that already has automatic findings, but an agreement where the AI failed has none for the AI provisions, and whether a restart retries it was not tested.]
+- If the key has expired or is wrong, set a new `ANTHROPIC_API_KEY` on the server and restart (`deploy/lightsail/README.md`). Agreements already waiting are not re-run by the AI. Automatic identification runs once per agreement: the worker skips any agreement that already has automatic findings, so one where the text rules found something but the AI failed is not re-run. Finish those on the manual identification screen.
 - To run without the AI on purpose, set `AUTO_IDENTIFY=rules`.
 - Logs: `ssh -i ~/.ssh/lightsail-bgcraft.pem ubuntu@100.59.211.221 docker logs --tail 50 calder-web-1`.
 

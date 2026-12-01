@@ -8,7 +8,7 @@
 - **Written logs.** The ambiguity, change and risk logs made each decision traceable.
 
 ## What did not work
-- **Uncapped liability.** The system finds 30% of labeled clauses and 71% of its flags are wrong. On my modified agreements it found 1 of 4. This is one of Calder's two stated problems. A keyword list found 0 of 20 labeled clauses. My best explanation is that the clause is a carve-out from a cap and is worded differently in every contract. Until it improves, Legal should read every liability section.
+- **Uncapped liability.** The system finds 26% of labeled clauses and 75% of its flags are wrong. On my modified agreements it found 1 of 4. This is one of Calder's two stated problems. A keyword list found 0 of 20 labeled clauses. My best explanation is that the clause is a carve-out from a cap and is worded differently in every contract. Until it improves, Legal should read every liability section.
 - **Overall recall.** About 63% across the eight AI categories. A contract with no findings is not shown to be clean.
 - **Topic, not direction.** The system does not tell whether a clause helps or hurts Calder.
 - **Usability sessions are late.** The brief requires them before the managerial presentation (7 Oct). I planned two by 26 Sep and did not run them. I have no user observations yet. [CONFIRM: update this paragraph with the results if the sessions happen before 8 Dec.]

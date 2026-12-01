@@ -59,7 +59,7 @@ the server myself.
   the missed renewal.
 - **Useful with checking:** assignment, change of control, termination for convenience, cap on liability,
   insurance, audit rights.
-- **Not reliable:** uncapped liability, about 30% found and 71% of flags wrong. It is Calder's first problem, so
+- **Not reliable:** uncapped liability, about 26% found and 75% of flags wrong. It is Calder's first problem, so
   I kept it in and marked it rather than drop it. Until it improves, Legal reads every liability section.
 - **Modified agreements test:** 10 Bonterms / Common Paper agreements changed on purpose. When an assignment
   clause was reversed to favor the vendor, the system still flagged it but couldn't tell it had been reversed.

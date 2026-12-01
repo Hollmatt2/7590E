@@ -175,7 +175,7 @@ Thank you.
 - **Sources for every number.** 200+, ~40, 3, 11: the project brief. Governing law 90% / 5% and rule 60% wrong,
   notice period 88%: `docs/evaluation-ai-2026-09-17.md` and `docs/playbook-selection.md`. The 0.9 line, "three in
   four" and "one in eleven": `docs/threshold-note.md`. Reliable / useful / not reliable groups, uncapped liability
-  30% found and 71% wrong, and the assignment reversal: `docs/verification.md`. Advisory, not blocking: ambiguity
+  26% found and 75% wrong, and the assignment reversal: `docs/verification.md`. Advisory, not blocking: ambiguity
   log entry 1. Hosting move on 11/3: `deploy/lightsail/` (the risk log
   still describes Railway and needs an entry for the outage).
 - **Recording.** The live site is https://calder.100-59-211-221.nip.io (Lightsail). The demo logins are the same

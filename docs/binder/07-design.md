@@ -76,50 +76,51 @@ The review page returns 403 unless `can_review` is true: the user is a reviewer 
 
 I did not draw separate mock-ups. Each entry below describes the layout of the built screen, taken from the templates in `core/templates/`. Every page shares one layout from `base.html`: a header with the site name and the university logo, a navigation bar, the page content, and a footer. The navigation shows "Work queue" and "Reports" for staff, "Submit an agreement" and "My submissions" for everyone signed in, and "Log in" or "Log out".
 
-Screenshots are to be taken from a local or demo instance by me, not by the drafting tool.
+The screenshots are from a local copy of the app with the demo data, taken 2026-12-01 with headless Chrome. Mossimo was run through identification (text rules and the AI step) so the review page has findings. Long pages are cut at 2,600 pixels.
 
 ### Landing and login (`home.html`, `registration/login.html`)
 Short heading, "Vendor agreement review", one line saying what the site is, and a "Log in" button. The login page is a username and password form.
 
-[Screenshot: Landing and login]
+![Landing and login](screenshots/01-landing.png)
+![Landing and login](screenshots/02-login.png)
 
 ### Submit an agreement (`submit.html`)
 One form: vendor, agreement type (a list of six types), business unit, needed-by date, and a PDF file picker, then a "Submit" button. A past date or a file that is not a PDF is rejected with a message next to the field. After saving, the user goes to the agreement page and the worker reads the file in the background.
 
-[Screenshot: Submit an agreement]
+![Submit an agreement](screenshots/03-submit.png)
 
 ### My submissions (`my_submissions.html`)
 A table with columns Vendor, Type, Needed by, Submitted and Status. The vendor links to the agreement page. A link to "Submit an agreement" sits above the table.
 
-[Screenshot: My submissions]
+![My submissions](screenshots/04-my-submissions.png)
 
 ### Agreement detail (`agreement_detail.html`)
 Vendor name as the heading, then a block of facts: status, agreement type, business unit, needed-by date, submitted by, and an "Open the file" link. Staff see links to "Identify provisions in this agreement" and "Review the findings and record the outcome". Below: the outcome (and conditions), a Findings table (provision, severity, clause, supporting text, found by, status), Notes, a History table (when, who, what, reason or conditions), and the clauses with a search box. A requester sees the outcome and conditions but not the findings or notes.
 
-[Screenshot: Agreement detail]
+![Agreement detail](screenshots/05-agreement-detail.png)
 
 ### Work queue (`queue.html`)
 Heading "Work queue", then one section per stage with a count, for example "In review (3)". Each section is a table: vendor, type, business unit, needed by, and how long the agreement has waited. Staff only.
 
-[Screenshot: Work queue]
+![Work queue](screenshots/06-work-queue.png)
 
 ### Review page (`review.html`)
-Heading "Review: vendor". A line at the top linking back to the agreement details. Then one card per finding: provision name (marked if low confidence), severity, the supporting text shown highlighted in its clause [CONFIRM: highlight placement on screen], the reason, a choice of accept, dismiss or escalate, a reason box and a "Record decision" button. Below the findings: Notes with an "Add note" box, "Add a finding identification missed" (a form to add one by hand), and "Outcome for the agreement" with the allowed outcomes, a conditions box and "Record outcome". The outcome is refused until every finding is decided.
+Heading "Review: vendor". A line at the top linking back to the agreement details. Then one card per finding: provision name (marked if low confidence), severity, the supporting text shown highlighted in its clause (the whole clause is shown under the finding, with the supporting words highlighted), the reason, a choice of accept, dismiss or escalate, a reason box and a "Record decision" button. Below the findings: Notes with an "Add note" box, "Add a finding identification missed" (a form to add one by hand), and "Outcome for the agreement" with the allowed outcomes, a conditions box and "Record outcome". The outcome is refused until every finding is decided.
 
-[Screenshot: Review page]
+![Review page](screenshots/07-review.png)
 
 ### Manual tagging (`identify.html`)
 Heading "Identify provisions: vendor". The left side lists the clauses ("Clauses (n)"). I select words in a clause, and a small panel offers "This is" with a provision list and an "Add finding" button (or "Cancel"). An "Add a finding" form is the fallback without JavaScript. "Findings so far (n)" lists what is marked, each with a "Remove" button. At the bottom, "Finish identification and send to review". Removal is possible only before review starts.
 
-[Screenshot: Manual tagging]
+![Manual tagging](screenshots/08-manual-tagging.png)
 
 ### Reports (`reports.html`)
 Heading "Reports". First table, "Agreements waiting, by stage": stage, agreements, median days waiting, longest wait in days. A turnaround figure (median days from submission to first outcome). Second table, "Provisions found most often": provision, times found, agreements, accepted, dismissed, escalated. Staff only.
 
-[Screenshot: Reports]
+![Reports](screenshots/09-reports.png)
 
 ### Administration (Django admin at `/admin/`)
 Django's built-in admin screens, not custom pages. Provisions: list with a form for name, definition, severity, method, agreement types and keywords. Users: list and form with a role field. Configuration: one form with the AI low-confidence threshold and the document retention period. Agreements and flags can be viewed there; the decision, disposition and note tables are registered for inspection.
 
-[Screenshot: Administration, Provisions list]
-[Screenshot: Administration, Configuration]
+![Administration, Provisions list](screenshots/10-admin-provisions.png)
+![Administration, Configuration](screenshots/11-admin-configuration.png)

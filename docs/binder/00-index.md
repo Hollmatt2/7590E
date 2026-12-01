@@ -34,36 +34,32 @@ The diagrams are Mermaid blocks. GitHub renders them when you open the file ther
 - The 6.1 CUAD label spot-check.
 - Your confirmation of ambiguity-log entries 9–18 and the risk-log ratings.
 
-## Items to confirm or fill in (25)
+## Items to confirm or fill in (13)
+
+On 2026-11-30 I checked the items that the code and git history can answer and wrote the answers in. These are the ones left.
 
 - `02-business-case.md`: [CONFIRM: monthly cost of the Lightsail server, if you want to report it. It is not recorded in the repo.]
 - `05-planning-and-schedule.md`: [CONFIRM: when work on the project actually started, and when the brief froze (end of Week 2).]
 - `05-planning-and-schedule.md`: [CONFIRM: whether work began before 12 Sep.]
-- `05-planning-and-schedule.md`: [CONFIRM: which.]
 - `05-planning-and-schedule.md`: [CONFIRM: what work happened in that period, such as the 7 Oct video, the 28 Oct sitrep and the Lightsail migration, and add bars if needed.]
 - `05-planning-and-schedule.md`: [CONFIRM: dates for usability sessions, managerial video recording and final video.]
 - `05-planning-and-schedule.md`: [Matt: add screenshot if you create one.]
-- `06-requirements.md`: [CONFIRM: that a test covers type scoping specifically]
-- `06-requirements.md`: [CONFIRM: keyword path covered]
-- `06-requirements.md`: [CONFIRM: no key was ever committed, or it was rotated and logged]
 - `06-requirements.md`: [CONFIRM]
-- `07-design.md`: [CONFIRM: highlight placement on screen]
-- `08-development-and-testing.md`: [CONFIRM: the README still says "about 50" tests; the real count is 63.]
 - `08-development-and-testing.md`: [CONFIRM: update if sessions happen before 12/8.]
-- `09-handoff-plan.md`: [CONFIRM: per-agreement cost has not been measured; estimate from that run is about two cents per contract.]
-- `09-handoff-plan.md`: [CONFIRM: no scripted rollback or database backup exists in `deploy/lightsail/`. Risk 13 in the risk log says "deploy and rollback are scripted"; only deploy is. Either add a backup step or change the wording.]
 - `09-handoff-plan.md`: [CONFIRM: whether I offer a post-semester support window; as a student project there is none promised.]
-- `10-admin-manual.md`: [CONFIRM: a new user with role Administrator does not automatically get "Staff status" or "Superuser status"; the demo seeding sets both. To let a new administrator open `/admin/`, tick both boxes on the user's page.]
-- `10-admin-manual.md`: [CONFIRM: no CSV or print export exists in the app.]
-- `10-admin-manual.md`: [CONFIRM: confirm that automatic identification runs once per agreement; the code skips an agreement that already has automatic findings, but an agreement where the AI failed has none for the AI provisions, and whether a restart retries it was not tested.]
 - `10-admin-manual.md`: [CONFIRM: whether Calder wants OCR added; that is future work.]
 - `12-conclusions.md`: [CONFIRM: update this paragraph with the results if the sessions happen before 8 Dec.]
 - `13-appendices.md`: [CONFIRM]
 - `13-appendices.md`: [Matt: decide which prompt/response pairs to include. Candidates: the prompt that produced the playbook selection and the matching response; the threshold note drafting; the code walkthrough; the binder sections 08, 09, 10, 11 and this appendix. Paste each as:]
-- `13-appendices.md`: [CONFIRM: model name and version]
 
-## Known inconsistency to settle
+## Uncapped liability figures (settled 2026-12-01)
 
-`docs/playbook-selection.md` and `docs/evaluation-ai-2026-09-17.md` give uncapped liability as 26% found and
-75% of flags wrong; `docs/verification.md`, the slides and the binder use 30% and 71%. Use one pair everywhere,
-or say which run each comes from.
+Re-scoring the saved 9/17 answers (`evaluate_identification --method ai --reuse data/evaluations/ai-2026-09-17.json`,
+no cost) gives uncapped liability 26% found, 75% of flags wrong, and cap on liability 48%, 28%. The binder,
+`docs/verification.md`, the slides and both scripts now use those numbers. The old 30% / 71% / 46% figures came from
+the count in `docs/threshold-note.md` section 3 (165 of 260 clauses), which has no saved script; the
+reproducible run is 175 of 280.
+
+- [CONFIRM: `docs/threshold-note.md` section 3 still lists the old per-category figures (auto-renewal 85%, change of
+  control 64%, termination for convenience 63%, cap on liability 46%, uncapped liability 30%). It's your note, so
+  change them to 86%, 60%, 60%, 48%, 26% yourself, or leave them and say they come from a separate count.]

@@ -17,7 +17,7 @@
 - **Measured accuracy.** The brief's client said a tool that misses things loses trust. The accuracy is reported per category, so Legal knows which findings to rely on and which to check.
 
 ## What the value depends on
-- The system finds about 63% of labeled clauses across its eight AI categories, and 30% for uncapped liability. It cannot yet replace Legal reading liability sections.
+- The system finds about 63% of labeled clauses across its eight AI categories, and 26% for uncapped liability. It cannot yet replace Legal reading liability sections.
 - It identifies a provision's topic, not which way the obligation runs. A reviewer must read the quoted words.
 - Calder has not decided whether review is required before signing. The system advises. It does not block (ambiguity log, question 1).
 

@@ -45,7 +45,7 @@ The syllabus asks that AI-generated writing be cited with its prompt and respons
 [Matt: decide which prompt/response pairs to include. Candidates: the prompt that produced the playbook selection and the matching response; the threshold note drafting; the code walkthrough; the binder sections 08, 09, 10, 11 and this appendix. Paste each as:]
 
 **Citation format**
-- Tool and model: Claude (Anthropic), model [CONFIRM: model name and version]
+- Tool and model: Claude (Anthropic), Claude Opus 5 (September 2026) and Claude Opus 5.5 (November 2026), used through Claude Code
 - Date: [date]
 - Used for: [document or module]
 - Prompt: [paste]

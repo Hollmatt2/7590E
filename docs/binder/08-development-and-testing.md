@@ -19,7 +19,7 @@ How each module was made is in `docs/provenance-log.md`. The file map is `docs/c
 
 ### 1. Automated tests
 
-`python manage.py test` runs 63 tests (`core/tests.py`, `core/test_review.py`, `core/test_auto.py`). I ran it on 2026-11-23 with the project's virtual environment and local SQLite settings: **63 tests, all passed, 35 seconds.** They cover permissions by role, intake checks, the review rules (decisions, outcomes, the audit record), the text rules, and automatic identification including the AI-unavailable path. [CONFIRM: the README still says "about 50" tests; the real count is 63.]
+`python manage.py test` runs 63 tests (`core/tests.py`, `core/test_review.py`, `core/test_auto.py`). I ran it on 2026-11-23 with the project's virtual environment and local SQLite settings: **63 tests, all passed, 35 seconds.** They cover permissions by role, intake checks, the review rules (decisions, outcomes, the audit record), the text rules, and automatic identification including the AI-unavailable path.
 
 ### 2. Check set of 40 CUAD contracts
 

@@ -76,8 +76,8 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 | REQ-33 | As a requester, I want to upload PDFs and have the text extracted. | Must | 8 | `core/reading.py` `extract_text` | Done | Unit: `ReadingTests` |
 | REQ-34 | As a reviewer, I want clauses segmented. | Must | 8 | `core/reading.py` `split_into_clauses` | Done | Unit: `SplittingTests` |
 | REQ-35 | As an administrator, I want a defined playbook subset with a reason for each category. | Must | 8 | Ten categories in `Provision`; `docs/playbook-selection.md`; `load_playbook` command | Done | Eval; manual |
-| REQ-36 | As Calder, I want a per-agreement-type playbook. | Should (ambiguity 3) | 10 | `Provision.agreement_types`, `applies_to` | Done | Unit: `AutomaticIdentificationTests` [CONFIRM: that a test covers type scoping specifically] |
-| REQ-37 | As an administrator, I want my own keywords added to the text pass. | Could | 3 (configure) | `Provision.keywords`, `rules.find_with_keywords` | Done | Unit: `RuleTests`, `AutomaticIdentificationTests` [CONFIRM: keyword path covered] |
+| REQ-36 | As Calder, I want a per-agreement-type playbook. | Should (ambiguity 3) | 10 | `Provision.agreement_types`, `applies_to` | Done | Unit: `AutomaticIdentificationTests`, including `test_a_provision_is_skipped_for_an_agreement_type_it_does_not_apply_to` |
+| REQ-37 | As an administrator, I want my own keywords added to the text pass. | Could | 3 (configure) | `Provision.keywords`, `rules.find_with_keywords` | Done | Unit: `RuleTests`, `AutomaticIdentificationTests`, including `test_playbook_keywords_are_found_whatever_the_method` |
 | REQ-38 | As Calder, I want the app deployed at a URL with demo data and an account for each role. | Must | 8, 9 | Lightsail, https://calder.100-59-211-221.nip.io; `seed_demo` command; four demo logins | Done | Manual: deployed 2026-11-03 (Railway before that, 2026-09-15) |
 | REQ-39 | As Calder, I want verification results per Section 6. | Must | 8 | `docs/verification.md` | Partial | Only the 6.1 label spot-check (REQ-28) is outstanding |
 
@@ -89,7 +89,7 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 | REQ-41 | As the sponsor, I want persistent storage with a defined schema. | Must | 9 | Postgres; `core/models.py` and migrations | Done | Unit: Django test database runs all migrations |
 | REQ-42 | As the sponsor, I want source control from Week 2. | Must | 9 | Repository created 2026-09-15 (missed; recorded in `docs/risk-log.md`) | Partial (missed deadline) | n/a |
 | REQ-43 | As the sponsor, I want no real personal data or proprietary contracts. | Must | 9 | Public corpus only | Done | Manual |
-| REQ-44 | As the sponsor, I want API keys in environment variables, never in the repository. | Must | 9 | `ANTHROPIC_API_KEY` read from the environment; `/opt/calder/.env` on the server | Done | Manual [CONFIRM: no key was ever committed, or it was rotated and logged] |
+| REQ-44 | As the sponsor, I want API keys in environment variables, never in the repository. | Must | 9 | `ANTHROPIC_API_KEY` read from the environment; `/opt/calder/.env` on the server | Done | Manual: a search of the full git history (`git log --all -p`) on 2026-11-30 found no API key. The key was rotated after the Railway incident in October. |
 | REQ-45 | As the sponsor, I want a rule-or-model decision per category, with measurements. | Must | 9 | `docs/playbook-selection.md`; `Provision.method` | Done | Eval |
 | REQ-46 | As the sponsor, I want PDF ingestion proven early. | Must | 9 | Trial 2026-09-14 | Done | Manual (`docs/ingestion-trial-2026-09-14.txt`) |
 | REQ-47 | As an administrator, I want old documents deleted after a retention period while the review record stays. | Should (ambiguity 5) | 10 | `Configuration.document_retention_days`, `purge_documents` command, `Agreement.document_removed_at` | Done | Unit: `test_documents_are_deleted_only_after_the_retention_period` |

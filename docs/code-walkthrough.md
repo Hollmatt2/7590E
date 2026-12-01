@@ -111,7 +111,7 @@ thresholds without asking the AI again. Also picks the check set.
 
 ## Tests
 
-**`core/tests.py`, `core/test_review.py`, `core/test_auto.py`**: about 50 automated checks: intake and
+**`core/tests.py`, `core/test_review.py`, `core/test_auto.py`**: 63 automated checks (all passing on 2026-11-23): intake and
 permissions, reading and splitting (with a small PDF built inside the test), identification, review rules,
 reports, highlighting, the rules, and the scoring. Run with `python manage.py test`.
 
