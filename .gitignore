@@ -17,3 +17,6 @@ staticfiles/
 
 # Secrets such as API keys. Never commit this file.
 .env
+
+# Built submission files (bash deploy/submission/build.sh)
+dist/
