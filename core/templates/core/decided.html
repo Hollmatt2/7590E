@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Decided · Calder Agreement Review{% endblock %}
+
+{% block content %}
+<h1>Decided agreements</h1>
+<p>Agreements that have been cleared, with the newest outcome first. Open one to see its findings, the
+  decisions and reasons, and its history. Agreements still waiting for a decision are in the
+  <a href="{% url 'work_queue' %}">work queue</a>.</p>
+
+{% if agreements %}
+  <table>
+    <thead>
+      <tr><th>Vendor</th><th>Type</th><th>Outcome</th><th>Decided by</th><th>Decided on</th></tr>
+    </thead>
+    <tbody>
+      {% for agreement, outcome in agreements %}
+        <tr>
+          <td><a href="{% url 'agreement_detail' agreement.pk %}">{{ agreement.vendor }}</a></td>
+          <td>{{ agreement.get_agreement_type_display }}</td>
+          <td>{{ agreement.get_status_display }}</td>
+          <td>{{ outcome.decided_by.username|default:"—" }}</td>
+          <td>{{ outcome.decided_at|date:"M j, Y"|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No agreement has been cleared yet.</p>
+{% endif %}
+{% endblock %}

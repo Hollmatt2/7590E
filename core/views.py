@@ -117,6 +117,18 @@ def work_queue(request):
     return render(request, "core/queue.html", {"sections": sections})
 
 
+@role_required(*STAFF_ROLES)
+def decided(request):
+    """Agreements that already have an outcome (cleared, or cleared with conditions), newest first.
+    The work queue shows only open ones, so this is where a finished agreement can be found."""
+    statuses = [Agreement.Status.CLEARED, Agreement.Status.CLEARED_WITH_CONDITIONS]
+    agreements = []
+    for agreement in Agreement.objects.filter(status__in=statuses).prefetch_related("dispositions__decided_by"):
+        agreements.append((agreement, agreement.dispositions.last()))
+    agreements.sort(key=lambda row: row[1].decided_at if row[1] else row[0].submitted_at, reverse=True)
+    return render(request, "core/decided.html", {"agreements": agreements})
+
+
 def save_manual_finding(form, agreement, user, default_reason):
     """Save a finding a person entered: marked present by that person, severity from the playbook entry."""
     flag = form.save(commit=False)

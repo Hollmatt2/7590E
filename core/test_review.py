@@ -152,3 +152,36 @@ class HighlightTests(SimpleTestCase):
 
     def test_the_rest_of_the_text_is_escaped(self):
         self.assertEqual(highlight("a < b and c", "b and"), "a &lt; <mark>b and</mark> c")
+
+
+class DecidedListTests(TestCase):
+    """The Decided page lists agreements that have an outcome, for reviewers and approvers."""
+
+    def setUp(self):
+        self.requester = User.objects.create_user("req", password="pw", role=User.Role.REQUESTER)
+        self.approver = User.objects.create_user("app", password="pw", role=User.Role.APPROVER)
+        self.cleared = self.make("Cleared Co", Agreement.Status.CLEARED_WITH_CONDITIONS)
+        self.open_one = self.make("Still Open Co", Agreement.Status.IN_REVIEW)
+        Disposition.objects.create(
+            agreement=self.cleared, decided_by=self.approver,
+            outcome=Disposition.Outcome.CLEARED_WITH_CONDITIONS, conditions="Cap the fees.",
+        )
+
+    def make(self, vendor, status):
+        return Agreement.objects.create(
+            vendor=vendor, agreement_type=Agreement.AgreementType.SERVICES, business_unit="Corporate",
+            needed_by=timezone.localdate(), document="agreements/x.pdf", submitted_by=self.requester, status=status,
+        )
+
+    def test_an_approver_finds_a_decided_agreement_from_the_nav(self):
+        self.client.login(username="app", password="pw")
+        page = self.client.get(reverse("work_queue"))
+        self.assertContains(page, reverse("decided"))  # the nav link
+        decided = self.client.get(reverse("decided"))
+        self.assertContains(decided, "Cleared Co")
+        self.assertContains(decided, "Cleared with conditions")
+        self.assertNotContains(decided, "Still Open Co")
+
+    def test_requesters_cannot_open_the_decided_list(self):
+        self.client.login(username="req", password="pw")
+        self.assertEqual(self.client.get(reverse("decided")).status_code, 403)
