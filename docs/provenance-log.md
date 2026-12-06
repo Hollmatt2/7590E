@@ -76,3 +76,10 @@ appendix, is an open question for Dr. Srinivasan.
 | `docs/final-video-script.md` | Predominantly AI-generated (drafted by Claude from the final-practice slides and the binder); I put it in my own words before recording | 2026-11-30 |
 | Uncapped liability figures in the binder, verification, slides and scripts | Corrected by Claude to the re-scored 9/17 run (26% found, 75% wrong; cap on liability 48%) | 2026-12-01 |
 | `docs/provenance-log.md` | This log | Predominantly AI-generated | 2026-09-14 |
+| `core/forms.py` (2026-12-06 change) | Intake document now required; needed-by and file help text | Predominantly AI-generated | 2026-12-06 |
+| `core/tests.py`, `core/test_review.py` (2026-12-06 change) | New tests: missing file, no stray template comment, Decided list, approver nav, status help | Predominantly AI-generated | 2026-12-06 |
+| `core/views.py`, `core/urls.py` (2026-12-06 change) | New Decided page (`decided`); clearer submit message | Predominantly AI-generated | 2026-12-06 |
+| `core/models.py` (2026-12-06 change) | Plain-words status help (`STATUS_HELP`, `status_help`); no database change | Predominantly AI-generated | 2026-12-06 |
+| `core/templates/core/decided.html` | The Decided list | Predominantly AI-generated | 2026-12-06 |
+| `core/templates/core/identify.html` (2026-12-06 change) | Removed a duplicated block and a visible template comment | Predominantly AI-generated | 2026-12-06 |
+| `core/templates/base.html`, `registration/login.html`, `core/agreement_detail.html`, `core/my_submissions.html`, `core/queue.html`, `core/review.html` (2026-12-06 changes) | Nav (Decided link, approver nav), login hint, status help, review definitions, queue note | Predominantly AI-generated | 2026-12-06 |
