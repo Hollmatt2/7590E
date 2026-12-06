@@ -25,6 +25,12 @@ class AgreementForm(forms.ModelForm):
         widgets = {"needed_by": forms.DateInput(attrs={"type": "date"})}  # the browser shows a date picker
         labels = {"needed_by": "Needed by"}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The model allows an empty document (it is deleted later under the retention rule),
+        # but a new submission must always have one.
+        self.fields["document"].required = True
+
     def clean_needed_by(self):
         """Refuse a date that has already passed."""
         needed_by = self.cleaned_data["needed_by"]
@@ -34,7 +40,9 @@ class AgreementForm(forms.ModelForm):
 
     def clean_document(self):
         """Refuse files that are the wrong type, too large, or not really PDFs."""
-        document = self.cleaned_data["document"]
+        document = self.cleaned_data.get("document")
+        if not document:
+            raise forms.ValidationError("Attach the agreement (a PDF or .txt file).")
         extension = Path(document.name).suffix.lower()
         if extension not in ALLOWED_EXTENSIONS:
             raise forms.ValidationError("Upload a PDF or a plain-text (.txt) file.")

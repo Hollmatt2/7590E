@@ -102,6 +102,15 @@ class IntakeTests(TestCase):
         self.assertContains(response, "not a readable PDF")
         self.assertFalse(Agreement.objects.exists())
 
+    def test_submitting_without_a_file_shows_an_error_instead_of_crashing(self):
+        self.client.login(username="req", password="pw")
+        data = self.form_data()
+        del data["document"]  # the browser sends no file at all
+        response = self.client.post(reverse("submit_agreement"), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This field is required")
+        self.assertFalse(Agreement.objects.exists())
+
     def test_a_past_needed_by_date_is_rejected(self):
         yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
         response = self.submit_as("req", needed_by=yesterday)
