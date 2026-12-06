@@ -137,6 +137,9 @@ class IntakeTests(TestCase):
         self.assertContains(page, f'data-clause="{clause.pk}"')
         self.assertContains(page, 'id="tagger"')
         self.assertContains(page, "Highlight the words")
+        self.assertNotContains(page, "{#")  # no template comment leaks onto the page
+        self.assertNotContains(page, "Tagging: highlight")
+        self.assertContains(page, 'id="tagger"', count=1)
 
     def test_searching_an_agreement_shows_only_the_clauses_with_those_words(self):
         """A reviewer can search the contract's own text; the search is exact about words, not meaning."""
