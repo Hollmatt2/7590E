@@ -23,7 +23,12 @@ class AgreementForm(forms.ModelForm):
         model = Agreement
         fields = ["vendor", "agreement_type", "business_unit", "needed_by", "document"]
         widgets = {"needed_by": forms.DateInput(attrs={"type": "date"})}  # the browser shows a date picker
-        labels = {"needed_by": "Needed by"}
+        labels = {"needed_by": "Needed by (when you need the review finished)", "document": "Agreement file"}
+        help_texts = {
+            "needed_by": "The date by which you need the answer, not the date the agreement is signed.",
+            "business_unit": "The part of Calder that wants this agreement, for example Atlanta DC.",
+            "document": "A PDF or plain-text (.txt) file, up to 20 MB.",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

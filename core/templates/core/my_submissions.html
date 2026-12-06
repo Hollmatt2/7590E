@@ -7,7 +7,7 @@
 {% if agreements %}
   <table>
     <thead>
-      <tr><th>Vendor</th><th>Type</th><th>Needed by</th><th>Submitted</th><th>Status</th></tr>
+      <tr><th>Vendor</th><th>Type</th><th>Review needed by</th><th>Submitted</th><th>Status</th></tr>
     </thead>
     <tbody>
       {% for agreement in agreements %}
@@ -16,7 +16,7 @@
           <td>{{ agreement.get_agreement_type_display }}</td>
           <td>{{ agreement.needed_by|date:"M j, Y" }}</td>
           <td>{{ agreement.submitted_at|date:"M j, Y" }}</td>
-          <td><span class="status status-{{ agreement.status }}">{{ agreement.get_status_display }}</span></td>
+          <td><span class="status status-{{ agreement.status }}">{{ agreement.get_status_display }}</span><br><small>{{ agreement.status_help }}</small></td>
         </tr>
       {% endfor %}
     </tbody>

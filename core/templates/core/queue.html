@@ -8,6 +8,10 @@
 
 {% for heading, agreements in sections %}
   <h2>{{ heading }} ({{ agreements|length }})</h2>
+  {% if heading == "Waiting for identification" %}
+    <p>The document has been read. A reviewer now marks which playbook provisions it contains
+      (open an agreement and choose "Identify provisions"), then sends it to review.</p>
+  {% endif %}
   {% if agreements %}
     <table>
       <thead>

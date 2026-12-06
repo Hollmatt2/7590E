@@ -185,3 +185,16 @@ class DecidedListTests(TestCase):
     def test_requesters_cannot_open_the_decided_list(self):
         self.client.login(username="req", password="pw")
         self.assertEqual(self.client.get(reverse("decided")).status_code, 403)
+
+    def test_an_approver_does_not_see_the_requester_links(self):
+        self.client.login(username="app", password="pw")
+        page = self.client.get(reverse("work_queue"))
+        self.assertNotContains(page, reverse("submit_agreement"))
+        self.assertNotContains(page, reverse("my_submissions"))
+
+    def test_a_requester_sees_what_a_status_means(self):
+        self.open_one.status = Agreement.Status.AWAITING_IDENTIFICATION
+        self.open_one.save()
+        self.client.login(username="req", password="pw")
+        page = self.client.get(reverse("my_submissions"))
+        self.assertContains(page, "Nothing is needed from you")

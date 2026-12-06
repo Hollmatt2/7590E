@@ -46,7 +46,8 @@ def submit_agreement(request):
             agreement.submitted_by = request.user
             agreement.save()
             # The document is read later, outside this request (Change Notice 1). It starts as "Submitted".
-            messages.success(request, f"Submitted {agreement.vendor}. It is waiting to be read.")
+            messages.success(request, f"Submitted {agreement.vendor}. The system will read it, then a reviewer will check it. "
+                f"No email is sent: look at My submissions for its status.")
             return redirect("agreement_detail", pk=agreement.pk)
     else:
         form = AgreementForm()

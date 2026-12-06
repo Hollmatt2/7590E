@@ -89,6 +89,19 @@ class Configuration(models.Model):
         return "Configuration"
 
 
+# What each status means, in words a requester can use. Shown under the status and in the legend.
+STATUS_HELP = {
+    "submitted": "Received. The system has not read the document yet. Nothing is needed from you.",
+    "processing": "The system is reading the document. Nothing is needed from you.",
+    "read_failed": "The document could not be read. A reviewer will look at it; you may be asked for another copy.",
+    "awaiting_id": "Waiting in line for a reviewer to mark the provisions in the document. Nothing is needed from you.",
+    "in_review": "A reviewer is checking the findings. Nothing is needed from you yet.",
+    "cleared": "The review is finished with no conditions.",
+    "cleared_conditions": "The review is finished. Check the conditions on the agreement page before you sign.",
+    "escalated": "A reviewer has passed this to an approver for a final decision. Nothing is needed from you.",
+}
+
+
 class Agreement(models.Model):
     """A contract someone submitted for review."""
 
@@ -124,6 +137,11 @@ class Agreement(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="submitted_agreements"
     )
     submitted_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def status_help(self):
+        """One plain sentence saying what the status means and whether the requester has to do anything."""
+        return STATUS_HELP[self.status]
 
     def __str__(self):
         return f"{self.vendor} ({self.get_agreement_type_display()})"

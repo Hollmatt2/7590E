@@ -8,6 +8,16 @@
 <p>{{ agreement.get_status_display }}. Decide each finding and give a reason, then record the outcome for
   the agreement. <a href="{% url 'agreement_detail' agreement.pk %}">Agreement details</a></p>
 
+<h2>How to decide</h2>
+<ul>
+  <li><strong>Accept</strong>: the flag is right. The provision is in this clause as flagged.</li>
+  <li><strong>Dismiss</strong>: the flag is wrong. The provision is not in this clause.</li>
+  <li><strong>Escalate</strong>: you cannot settle it yourself, so an approver must decide.</li>
+</ul>
+<p>Confidence is the AI's own score for a finding, from 0 to 1 (1 means most sure). It is a guide, not a
+  probability that the finding is right. Findings below the administrator's threshold are marked
+  "Low confidence" and listed last. Findings from text rules or people have no confidence score.</p>
+
 {% for flag, form in items %}
   <section class="finding">
     <h2>{{ flag.provision }}{% if flag.is_low_confidence %} <small class="errorlist">· Low confidence: check carefully</small>{% endif %}</h2>
