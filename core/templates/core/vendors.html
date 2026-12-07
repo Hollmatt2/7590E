@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Vendors · Calder Agreement Review{% endblock %}
+
+{% block content %}
+<h1>Vendors</h1>
+<p>Requesters can only submit for a vendor on this list. Open a vendor to see every agreement with them and how each ended.</p>
+
+{% if user.role == "admin" %}
+  <form method="post">
+    {% csrf_token %}
+    <label for="vendor-name">Add a new vendor</label>
+    <input type="text" id="vendor-name" name="name" required maxlength="200">
+    <button type="submit">Add vendor</button>
+  </form>
+{% else %}
+  <p>An administrator adds new vendors.</p>
+{% endif %}
+
+<table>
+  <thead><tr><th>Vendor</th><th>Agreements</th></tr></thead>
+  <tbody>
+    {% for vendor in vendors %}
+      <tr><td><a href="{% url 'vendor_history' vendor.pk %}">{{ vendor.name }}</a></td><td>{{ vendor.total }}</td></tr>
+    {% empty %}
+      <tr><td colspan="2">No vendors yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

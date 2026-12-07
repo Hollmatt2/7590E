@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from .compare import compare_clauses, summarize
 from .forms import AgreementForm, DecisionForm, DispositionForm, FindingForm, NoteForm
-from .models import Agreement, Flag, Provision
+from .models import Agreement, Flag, Provision, Vendor
 from .permissions import REVIEW_ROLES, STAFF_ROLES, SUBMIT_ROLES, can_review, can_view_agreement, role_required
 from .review import (
     ReviewError, allowed_outcomes, audit_history, record_decision, record_disposition, undecided_count,
@@ -59,7 +59,9 @@ def submit_agreement(request):
             return redirect("agreement_detail", pk=agreement.pk)
     else:
         form = AgreementForm(user=request.user)
-    return render(request, "core/submit.html", {"form": form, "as_admin": request.user.role == "admin"})
+    return render(request, "core/submit.html", {
+        "form": form, "as_admin": request.user.role == "admin", "vendors": Vendor.objects.all(),
+    })
 
 
 @login_required
@@ -348,6 +350,33 @@ def reports(request):
         "finished": len(turnaround),
         "median_turnaround": median(turnaround) if turnaround else None,
         "provisions": provisions,
+    })
+
+
+@role_required(*STAFF_ROLES)
+def vendors(request):
+    """The vendor list, with how many agreements each has. Administrators add new vendors here."""
+    if request.method == "POST":
+        if request.user.role != "admin":
+            raise PermissionDenied("Only an administrator can add a vendor.")
+        name = " ".join(request.POST.get("name", "").split())
+        if not name:
+            messages.error(request, "Type the vendor's name.")
+        elif Vendor.objects.filter(name__iexact=name).exists():
+            messages.error(request, f"{name} is already in the list.")
+        else:
+            Vendor.objects.create(name=name, added_by=request.user)
+            messages.success(request, f"Added {name}. Requesters can now pick it.")
+        return redirect("vendors")
+    return render(request, "core/vendors.html", {"vendors": Vendor.objects.annotate(total=Count("agreements"))})
+
+
+@role_required(*STAFF_ROLES)
+def vendor_history(request, pk):
+    """Every agreement with one vendor, newest first, with the outcome of each."""
+    vendor = get_object_or_404(Vendor, pk=pk)
+    return render(request, "core/vendor_history.html", {
+        "vendor": vendor, "agreements": vendor.agreements.order_by("-submitted_at"),
     })
 
 

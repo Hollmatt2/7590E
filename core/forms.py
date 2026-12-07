@@ -5,7 +5,7 @@ from django import forms
 from django.conf import settings
 from django.utils import timezone
 
-from .models import Agreement, AgreementNote, Disposition, Flag, FlagDecision, Provision
+from .models import Agreement, AgreementNote, Disposition, Flag, FlagDecision, Provision, Vendor
 
 # PDFs and Word files (what vendors send), plus plain text (the corpus ships that way; brief section 9).
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
@@ -22,7 +22,11 @@ class AgreementForm(forms.ModelForm):
     class Meta:
         model = Agreement
         fields = ["vendor", "agreement_type", "business_unit", "needed_by", "supersedes", "document"]
-        widgets = {"needed_by": forms.DateInput(attrs={"type": "date"})}  # the browser shows a date picker
+        widgets = {
+            "needed_by": forms.DateInput(attrs={"type": "date"}),  # the browser shows a date picker
+            # Type to search: the browser narrows the list in the <datalist> named vendor-list as they type.
+            "vendor": forms.TextInput(attrs={"list": "vendor-list", "autocomplete": "off", "placeholder": "Start typing a vendor"}),
+        }
         labels = {
             "needed_by": "Needed by (when you need the review finished)",
             "document": "Agreement file",
@@ -32,6 +36,7 @@ class AgreementForm(forms.ModelForm):
             "needed_by": "The date by which you need the answer, not the date the agreement is signed.",
             "business_unit": "The part of Calder that wants this agreement, for example Atlanta DC.",
             "document": "A PDF, Word (.docx) or plain-text (.txt) file, up to 20 MB. Scanned pages (pictures of text) cannot be read.",
+            "vendor": "Pick from the list. A new vendor has to be added to the vendor list by an administrator first.",
             "supersedes": "Leave blank for a new agreement. If this is a new draft of one you sent before, pick it, "
                           "and reviewers will see the earlier version and its outcome.",
         }
@@ -58,6 +63,23 @@ class AgreementForm(forms.ModelForm):
         # The model allows an empty document (it is deleted later under the retention rule),
         # but a new submission must always have one.
         self.fields["document"].required = True
+
+    def clean_vendor(self):
+        """Only a vendor already in the vendor list. The stored name is the list's spelling, not the typed one."""
+        typed = " ".join(self.cleaned_data["vendor"].split())
+        vendor = Vendor.objects.filter(name__iexact=typed).first()
+        if vendor is None:
+            raise forms.ValidationError(
+                f"\"{typed}\" is not in the vendor list. Choose one from the list, or ask an administrator to add it first.")
+        self.vendor_record = vendor
+        return vendor.name
+
+    def save(self, commit=True):
+        agreement = super().save(commit=False)
+        agreement.vendor_ref = self.vendor_record
+        if commit:
+            agreement.save()
+        return agreement
 
     def clean_needed_by(self):
         """Refuse a date that has already passed."""

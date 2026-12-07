@@ -14,7 +14,9 @@
 {# enctype="multipart/form-data" is required, or the browser sends the form without the file. #}
 <form method="post" enctype="multipart/form-data">
   {% csrf_token %}
+  <datalist id="vendor-list">{% for v in vendors %}<option value="{{ v.name }}">{% endfor %}</datalist>
   {{ form.as_p }}
+  {% if not vendors %}<p class="errorlist">The vendor list is empty. An administrator has to add vendors first.</p>{% endif %}
   <button type="submit">Submit</button>
 </form>
 {% endblock %}

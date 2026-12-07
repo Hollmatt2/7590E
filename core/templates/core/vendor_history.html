@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vendor.name }} · Calder Agreement Review{% endblock %}
+
+{% block content %}
+<h1>{{ vendor.name }}</h1>
+<p>Every agreement submitted for this vendor, newest first. <a href="{% url 'vendors' %}">All vendors</a></p>
+<table>
+  <thead><tr><th>Submitted</th><th>Type</th><th>Business unit</th><th>Status</th><th>Outcome</th></tr></thead>
+  <tbody>
+    {% for agreement in agreements %}
+      {% with outcome=agreement.dispositions.last %}
+      <tr>
+        <td><a href="{% url 'agreement_detail' agreement.pk %}">{{ agreement.submitted_at|date:"M j, Y" }}</a></td>
+        <td>{{ agreement.get_agreement_type_display }}</td>
+        <td>{{ agreement.business_unit }}</td>
+        <td>{{ agreement.get_status_display }}</td>
+        <td>{% if outcome %}{{ outcome.get_outcome_display }}{% if outcome.conditions %}: {{ outcome.conditions }}{% endif %}{% else %}—{% endif %}</td>
+      </tr>
+      {% endwith %}
+    {% empty %}
+      <tr><td colspan="5">No agreements yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

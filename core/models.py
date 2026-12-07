@@ -106,6 +106,24 @@ STATUS_HELP = {
 }
 
 
+class Vendor(models.Model):
+    """A company Calder signs agreements with. A new one must be added here before anyone can submit for it."""
+
+    name = models.CharField(max_length=200)
+    added_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+                                 related_name="vendors_added")
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [  # "Acme" and "ACME" are the same vendor
+            models.UniqueConstraint(models.functions.Lower("name"), name="vendor_name_unique_ignoring_case"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class Agreement(models.Model):
     """A contract someone submitted for review."""
 
@@ -127,7 +145,8 @@ class Agreement(models.Model):
         CLEARED_WITH_CONDITIONS = "cleared_conditions", "Cleared with conditions"
         ESCALATED = "escalated", "Escalated"
 
-    vendor = models.CharField(max_length=200)
+    vendor = models.CharField(max_length=200)  # the vendor's name, kept in step with vendor_ref
+    vendor_ref = models.ForeignKey(Vendor, on_delete=models.PROTECT, null=True, blank=True, related_name="agreements")
     agreement_type = models.CharField(max_length=20, choices=AgreementType)
     business_unit = models.CharField(max_length=100)
     needed_by = models.DateField()

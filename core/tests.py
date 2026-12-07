@@ -9,7 +9,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Agreement, AgreementNote, Clause, Configuration, Flag, Provision, Severity, User
+from .models import Agreement, AgreementNote, Clause, Configuration, Flag, Provision, Severity, User, Vendor
 from .compare import compare_clauses, summarize
 from .reading import read_agreement, split_into_clauses
 
@@ -65,6 +65,8 @@ class IntakeTests(TestCase):
         self.requester = User.objects.create_user("req", password="pw", role=User.Role.REQUESTER)
         self.other = User.objects.create_user("other", password="pw", role=User.Role.REQUESTER)
         self.reviewer = User.objects.create_user("rev", password="pw", role=User.Role.REVIEWER)
+        for name in ("Acme Software", "Acme v2"):
+            Vendor.objects.create(name=name)
 
     def form_data(self, **changes):
         """A valid intake form. Pass a field name to replace one value, e.g. form_data(vendor="")."""
@@ -138,6 +140,31 @@ class IntakeTests(TestCase):
         response = self.submit_as("req", document=SimpleUploadedFile("a.doc", b"PK old format"))
         self.assertContains(response, "save as .docx")
         self.assertEqual(Agreement.objects.count(), 1)
+
+    def test_only_a_vendor_in_the_list_can_be_submitted_for(self):
+        response = self.submit_as("req", vendor="Brand New Co")
+        self.assertContains(response, "is not in the vendor list")
+        self.assertFalse(Agreement.objects.exists())
+        self.submit_as("req", vendor="  acme   software ")  # typed any way: stored as the list's spelling
+        agreement = Agreement.objects.get()
+        self.assertEqual(agreement.vendor, "Acme Software")
+        self.assertEqual(agreement.vendor_ref.name, "Acme Software")
+        page = self.client.get(reverse("submit_agreement"))
+        self.assertContains(page, '<option value="Acme Software">')
+
+    def test_only_an_administrator_adds_vendors_and_staff_see_the_history(self):
+        User.objects.create_user("adm", password="pw", role=User.Role.ADMIN)
+        self.client.login(username="rev", password="pw")
+        self.assertEqual(self.client.post(reverse("vendors"), {"name": "Nope"}).status_code, 302)
+        self.assertFalse(Vendor.objects.filter(name="Nope").exists())
+        self.client.login(username="adm", password="pw")
+        self.client.post(reverse("vendors"), {"name": "Zed Corp"})
+        self.client.post(reverse("vendors"), {"name": "ZED corp"})  # same vendor, different capitals
+        self.assertEqual(Vendor.objects.filter(name__iexact="zed corp").count(), 1)
+        self.submit_as("req")
+        self.client.login(username="rev", password="pw")
+        vendor = Vendor.objects.get(name="Acme Software")
+        self.assertContains(self.client.get(reverse("vendor_history", args=[vendor.pk])), "Acme Software")
 
     def test_reviewers_and_approvers_cannot_submit(self):
         User.objects.create_user("app", password="pw", role=User.Role.APPROVER)

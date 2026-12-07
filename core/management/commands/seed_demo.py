@@ -14,7 +14,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from core.models import Agreement, User
+from core.models import Agreement, User, Vendor
 
 DEMO_USERS = [
     ("requester", User.Role.REQUESTER),
@@ -54,11 +54,13 @@ class Command(BaseCommand):
         requester = User.objects.get(username="requester")
         for filename, vendor, agreement_type, business_unit in SAMPLE_AGREEMENTS:
             path = SAMPLES / filename
+            vendor_row = Vendor.objects.filter(name__iexact=vendor).first() or Vendor.objects.create(name=vendor)
             if not path.exists() or Agreement.objects.filter(vendor=vendor).exists():
                 continue
             with path.open("rb") as f:
                 Agreement.objects.create(
                     vendor=vendor,
+                    vendor_ref=vendor_row,
                     agreement_type=agreement_type,
                     business_unit=business_unit,
                     needed_by=timezone.localdate() + timedelta(days=14),

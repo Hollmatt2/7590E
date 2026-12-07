@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Agreement, AgreementNote, Clause, Configuration, Disposition, Flag, FlagDecision, Provision, User
+from .models import Agreement, AgreementNote, Clause, Configuration, Disposition, Flag, FlagDecision, Provision, User, Vendor
 
 
 @admin.register(User)
@@ -53,3 +53,9 @@ class ConfigurationAdmin(admin.ModelAdmin):
 
 
 admin.site.register([Clause, FlagDecision, Disposition, AgreementNote])
+
+
+@admin.register(Vendor)
+class VendorAdmin(admin.ModelAdmin):
+    list_display = ("name", "added_by", "added_at")
+    search_fields = ("name",)
