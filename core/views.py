@@ -351,6 +351,23 @@ def reports(request):
     })
 
 
+@role_required(*STAFF_ROLES)
+def reliability(request):
+    """How far to trust each kind of finding: the measured numbers beside what reviewers have actually decided."""
+    rows = []
+    for provision in Provision.objects.order_by("name"):
+        live = provision.flags.exclude(status__in=[Flag.Status.REMOVED, Flag.Status.OPEN])
+        decided = live.count()
+        dismissed = live.filter(status=Flag.Status.DISMISSED).count()
+        rows.append({
+            "provision": provision,
+            "decided": decided,
+            "dismissed": dismissed,
+            "dismissed_percent": round(100 * dismissed / decided) if decided else None,
+        })
+    return render(request, "core/reliability.html", {"rows": rows})
+
+
 @require_POST
 @role_required(*STAFF_ROLES)
 def add_note(request, pk):

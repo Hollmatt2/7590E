@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Reliability · Calder Agreement Review{% endblock %}
+
+{% block content %}
+<h1>How far to trust each kind of finding</h1>
+<p>The system points at clauses; it does not decide. This page says how well it did for each provision, so a
+  reviewer knows where to read closely.</p>
+
+<h2>Measured on the check set</h2>
+<p>40 real contracts from the CUAD set, each clause labeled by legal experts. <strong>Found</strong> is the share of
+  real clauses the system flagged. <strong>Flags wrong</strong> is the share of its flags that pointed at a clause
+  the experts did not label. Full method and numbers: the verification document and the threshold note.</p>
+
+<h2>Measured, then watched in use</h2>
+<p>The last two columns come from real decisions on this site. A reviewer who dismisses a finding is saying it
+  was wrong, so the dismissed share is a live version of "flags wrong". It is a small sample, so it is a
+  cross-check and not a replacement for the measured figure.</p>
+<table>
+  <thead>
+    <tr><th>Provision</th><th>Method</th><th>Found (measured)</th><th>Flags wrong (measured)</th>
+      <th>Findings decided here</th><th>Dismissed here</th></tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.provision.name }}</td>
+        <td>{{ row.provision.get_method_display }}</td>
+        <td>{% if row.provision.measured_recall is not None %}{{ row.provision.measured_recall }}%{% else %}not measured{% endif %}</td>
+        <td>{% if row.provision.measured_false_flag_rate is not None %}{{ row.provision.measured_false_flag_rate }}%{% else %}—{% endif %}</td>
+        <td>{{ row.decided }}</td>
+        <td>{% if row.decided %}{{ row.dismissed }} ({{ row.dismissed_percent }}%){% else %}—{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>What it cannot do</h2>
+<ul>
+  <li>It finds a provision's topic, not which way the obligation runs. In the test on ten agreements changed on
+    purpose, a reversed assignment clause was still flagged, but the reversal was not noticed. Read the words.</li>
+  <li>Uncapped liability is the weakest: results held for provisions with their own distinctive wording, but not
+    for this one (1 of 4 found in the changed agreements). Read every liability section.</li>
+  <li>Scanned pages cannot be read. A missing finding does not mean the provision is absent.</li>
+  <li>CUAD scores are an upper bound, because models may have seen CUAD during training.</li>
+</ul>
+{% endblock %}

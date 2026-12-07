@@ -110,6 +110,18 @@ class ReviewTests(TestCase):
         self.assertContains(page, "75%")
         self.assertContains(page, "Treat this one as a hint")
 
+    def test_the_reliability_page_shows_measured_and_live_figures(self):
+        provision = Flag.objects.first().provision
+        provision.measured_recall, provision.measured_false_flag_rate = 26, 75
+        provision.save()
+        Flag.objects.filter(provision=provision).update(status=Flag.Status.DISMISSED)
+        page = self.client.get(reverse("reliability"))
+        self.assertContains(page, "26%")
+        self.assertContains(page, "75%")
+        self.assertContains(page, "(100%)")  # every decided finding of this kind was dismissed here
+        self.client.login(username="req", password="pw")
+        self.assertEqual(self.client.get(reverse("reliability")).status_code, 302)
+
     def test_only_the_approver_decides_an_escalated_agreement(self):
         Flag.objects.update(status=Flag.Status.ACCEPTED)
         Agreement.objects.filter(pk=self.agreement.pk).update(status=Agreement.Status.ESCALATED)

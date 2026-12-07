@@ -8,6 +8,7 @@ urlpatterns = [
     path("queue/", views.work_queue, name="work_queue"),
     path("decided/", views.decided, name="decided"),
     path("reports/", views.reports, name="reports"),
+    path("reliability/", views.reliability, name="reliability"),
     path("agreements/new/", views.submit_agreement, name="submit_agreement"),
     path("agreements/mine/", views.my_submissions, name="my_submissions"),
     path("agreements/<int:pk>/", views.agreement_detail, name="agreement_detail"),

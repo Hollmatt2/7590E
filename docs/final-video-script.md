@@ -66,6 +66,17 @@ This is the manual path. I highlight words in a clause and tag which provision t
 up the text directly at the technical presentation, and I built it that evening. It also means the whole
 system still works with the AI switched off.
 
+**[Review page, then the Reliability page]**
+
+Under each finding the review page says how that kind of finding did on my check set, for example that uncapped
+liability is found 26% of the time and about 75% of its flags are wrong, with a warning to read the clause. The
+Reliability page in the menu shows all ten provisions in one table, with the measured figures next to what
+reviewers have actually dismissed on this site, so I can see whether use matches the test. It is a small sample
+and the page says so. It also lists what the system cannot do.
+
+When a revised agreement comes in, "See what changed" shows the added, removed and reworded clauses against the
+earlier version, so the reviewer reads the differences and not the whole contract again.
+
 **[Approver window]**
 
 Because something was escalated, only the approver can finish it. I clear it with conditions, which requires
