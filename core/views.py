@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from .compare import compare_clauses, summarize
 from .forms import AgreementForm, DecisionForm, DispositionForm, FindingForm, NoteForm
-from .models import Agreement, Flag, Provision, Vendor
+from .models import Agreement, Disposition, Flag, Provision, Vendor
 from .permissions import REVIEW_ROLES, STAFF_ROLES, SUBMIT_ROLES, can_review, can_view_agreement, role_required
 from .review import (
     ReviewError, allowed_outcomes, audit_history, record_decision, record_disposition, undecided_count,
@@ -138,11 +138,33 @@ def agreement_document(request, pk):
     return FileResponse(agreement.document.open("rb"), filename=filename)
 
 
+def triage(agreement):
+    """A plain, written-out rule for which agreement a reviewer should open first. Returns (rank, reason).
+
+    No scores and no AI. "No findings" ranks above lower-severity findings on purpose: the system misses most
+    uncapped-liability clauses, so an agreement with nothing flagged still needs a person to read it.
+    """
+    flags = list(agreement.live_flags)
+    if any(flag.status == Flag.Status.ESCALATED for flag in flags):
+        return 4, "An escalated finding"
+    high = [flag for flag in flags if flag.severity == "high"]
+    if high:
+        return 3, f"{len(high)} high-severity finding{'s' if len(high) != 1 else ''}"
+    if not flags and agreement.status in (Agreement.Status.AWAITING_IDENTIFICATION, Agreement.Status.IN_REVIEW):
+        return 2, "No findings, which does not mean safe: read it for uncapped liability"
+    return 1, "Lower-severity findings only" if flags else "Not read yet"
+
+
 @role_required(*STAFF_ROLES)
 def work_queue(request):
     """Every agreement that still needs someone, grouped by what it is waiting for, most urgent first."""
     statuses = [status for _, group in QUEUE_SECTIONS for status in group]
     open_agreements = list(Agreement.objects.filter(status__in=statuses).order_by("needed_by"))
+    for agreement in open_agreements:
+        agreement.triage_rank, agreement.triage_reason = triage(agreement)
+    # Within each section: escalated findings first, then high severity, then no findings, then the rest;
+    # ties go to the earliest needed-by date (the list is already in that order and the sort is stable).
+    open_agreements.sort(key=lambda agreement: -agreement.triage_rank)
     sections = [
         (heading, [agreement for agreement in open_agreements if agreement.status in group])
         for heading, group in QUEUE_SECTIONS
@@ -249,7 +271,7 @@ def render_review(request, agreement, bound_forms=None, disposition_form=None, f
     )
     # Low-confidence AI findings are listed last (and marked in the page): the app's low-confidence behavior.
     flags = sorted(flags, key=lambda flag: flag.is_low_confidence)
-    items = [(flag, bound_forms.get(flag.pk) or DecisionForm(prefix=f"flag{flag.pk}")) for flag in flags]
+    items = [(flag, bound_forms.get(flag.pk) or DecisionForm(prefix=f"flag{flag.pk}", flag=flag)) for flag in flags]
     return render(request, "core/review.html", {
         "agreement": agreement,
         "items": items,
@@ -268,10 +290,11 @@ def decide_flag(request, pk, flag_pk):
     flag = get_object_or_404(Flag.objects.select_related("agreement", "provision"), pk=flag_pk, agreement_id=pk)
     if not can_review(request.user, flag.agreement):
         raise PermissionDenied(REVIEW_REFUSAL)
-    form = DecisionForm(request.POST, prefix=f"flag{flag.pk}")
+    form = DecisionForm(request.POST, prefix=f"flag{flag.pk}", flag=flag)
     if not form.is_valid():
         return render_review(request, flag.agreement, bound_forms={flag.pk: form})
-    record_decision(flag, request.user, form.cleaned_data["action"], form.cleaned_data["reason"])
+    record_decision(flag, request.user, form.cleaned_data["action"], form.cleaned_data["reason"],
+                    form.cleaned_data.get("contract_end"), form.cleaned_data.get("notice_days"))
     messages.success(request, f"Recorded: {flag.provision}, {flag.get_status_display().lower()}.")
     return redirect("review", pk=pk)
 
@@ -351,6 +374,59 @@ def reports(request):
         "median_turnaround": median(turnaround) if turnaround else None,
         "provisions": provisions,
     })
+
+
+@login_required
+def agreement_summary(request, pk):
+    """A one-page printable record of an agreement for Legal: findings, decisions, outcome and audit."""
+    agreement = get_object_or_404(Agreement, pk=pk)
+    if request.user.role not in STAFF_ROLES:
+        raise PermissionDenied("The printable review record is for reviewers and approvers.")
+    return render(request, "core/summary.html", {
+        "agreement": agreement,
+        "outcome": agreement.dispositions.last(),
+        "flags": agreement.live_flags.select_related("provision", "clause").prefetch_related("decisions__decided_by"),
+        "removed": agreement.removed_flags,
+        "notes": agreement.notes.select_related("written_by"),
+        "history": audit_history(agreement),
+        "printed": timezone.now(),
+    })
+
+
+@role_required(*STAFF_ROLES)
+def digest(request):
+    """A one-screen summary of the week: what is waiting, what is late, what was decided, what renewals are due."""
+    today = timezone.localdate()
+    week_ago = timezone.now() - timezone.timedelta(days=7)
+    open_statuses = [status for _, group in QUEUE_SECTIONS for status in group]
+    open_agreements = Agreement.objects.filter(status__in=open_statuses)
+    decided = Disposition.objects.filter(decided_at__gte=week_ago)
+    soon = [r for r in Flag.objects.filter(status=Flag.Status.ACCEPTED, contract_end__isnull=False, notice_days__isnull=False)
+            .select_related("agreement") if 0 <= (r.notice_deadline - today).days <= 30]
+    return render(request, "core/digest.html", {
+        "waiting": [(heading, open_agreements.filter(status__in=group).count()) for heading, group in QUEUE_SECTIONS],
+        "overdue": open_agreements.filter(needed_by__lt=today).order_by("needed_by"),
+        "due_soon": open_agreements.filter(needed_by__gte=today, needed_by__lte=today + timezone.timedelta(days=7)).order_by("needed_by"),
+        "decided_week": [(label, decided.filter(outcome=value).count()) for value, label in Disposition.Outcome.choices],
+        "renewals_soon": sorted(soon, key=lambda f: f.notice_deadline),
+        "today": today,
+    })
+
+
+@role_required(*STAFF_ROLES)
+def renewals(request):
+    """The renewal calendar: for every accepted auto-renewal finding, the last day to give notice."""
+    today = timezone.localdate()
+    flags = (Flag.objects.filter(status=Flag.Status.ACCEPTED, contract_end__isnull=False, notice_days__isnull=False)
+             .select_related("agreement", "provision"))
+    rows = []
+    for flag in flags:
+        deadline = flag.notice_deadline
+        days_left = (deadline - today).days
+        state = "passed" if days_left < 0 else "soon" if days_left <= 30 else "later"
+        rows.append({"flag": flag, "deadline": deadline, "days_left": days_left, "state": state})
+    rows.sort(key=lambda row: row["deadline"])
+    return render(request, "core/renewals.html", {"rows": rows, "today": today})
 
 
 @role_required(*STAFF_ROLES)

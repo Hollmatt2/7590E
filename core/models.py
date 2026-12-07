@@ -251,6 +251,17 @@ class Flag(models.Model):
     )
     removed_at = models.DateTimeField(null=True, blank=True)
     removed_reason = models.TextField(blank=True)
+    # Entered by the reviewer when accepting an auto-renewal finding (the AI does not extract dates).
+    contract_end = models.DateField(null=True, blank=True)
+    notice_days = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    @property
+    def notice_deadline(self):
+        """The last day to give notice of non-renewal, or None when the reviewer has not entered both numbers."""
+        if self.contract_end is None or self.notice_days is None:
+            return None
+        from datetime import timedelta
+        return self.contract_end - timedelta(days=self.notice_days)
 
     class Meta:
         constraints = [

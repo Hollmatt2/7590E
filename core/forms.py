@@ -157,6 +157,26 @@ class DecisionForm(forms.Form):
     action = forms.ChoiceField(choices=FlagDecision.Action.choices, widget=forms.RadioSelect, label="Decision")
     reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 2}), label="Reason")
 
+    def __init__(self, *args, flag=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Accepting an auto-renewal finding needs the dates: this is what feeds the renewal calendar.
+        self.needs_renewal = flag is not None and flag.provision.cuad_category == "Renewal Term"
+        if self.needs_renewal:
+            self.fields["contract_end"] = forms.DateField(
+                required=False, label="Contract end date (renewal date)", widget=forms.DateInput(attrs={"type": "date"}),
+                help_text="Required when you accept this finding. Read it from the contract.")
+            self.fields["notice_days"] = forms.IntegerField(
+                required=False, min_value=0, max_value=3650, label="Days of notice needed to stop the renewal",
+                help_text="Required when you accept this finding. Use the notice period in the contract.")
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.needs_renewal and cleaned.get("action") == FlagDecision.Action.ACCEPT:
+            for name, label in (("contract_end", "the contract end date"), ("notice_days", "the days of notice")):
+                if cleaned.get(name) in (None, ""):
+                    self.add_error(name, f"Enter {label} to accept an auto-renewal finding.")
+        return cleaned
+
 
 class DispositionForm(forms.Form):
     """The outcome for the whole agreement. Only the outcomes the rules allow right now are offered."""

@@ -18,13 +18,17 @@ class ReviewError(Exception):
     """A review step the rules do not allow right now. The message is shown to the user."""
 
 
-def record_decision(flag, user, action, reason):
+def record_decision(flag, user, action, reason, contract_end=None, notice_days=None):
     """Add a decision on one flag. An earlier decision stays in the record; the newest one counts."""
     action = FlagDecision.Action(action)
     with transaction.atomic():
         decision = FlagDecision.objects.create(flag=flag, decided_by=user, action=action, reason=reason)
         flag.status = STATUS_AFTER[action]
-        flag.save(update_fields=["status"])
+        fields = ["status"]
+        if action == FlagDecision.Action.ACCEPT and contract_end is not None and notice_days is not None:
+            flag.contract_end, flag.notice_days = contract_end, notice_days
+            fields += ["contract_end", "notice_days"]
+        flag.save(update_fields=fields)
     return decision
 
 

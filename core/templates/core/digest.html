@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}This week · Calder Agreement Review{% endblock %}
+
+{% block content %}
+<h1>This week</h1>
+<p>As of {{ today|date:"l, M j, Y" }}. This page counts what the system can see. It cannot see agreements signed
+  outside it, so it says nothing about those.</p>
+
+<h2>Waiting now</h2>
+<table>
+  <thead><tr><th>Stage</th><th>Agreements</th></tr></thead>
+  <tbody>{% for heading, count in waiting %}<tr><td>{{ heading }}</td><td>{{ count }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Past their needed-by date ({{ overdue|length }})</h2>
+<ul>{% for a in overdue %}<li><a href="{% url 'agreement_detail' a.pk %}">{{ a.vendor }}</a>, needed by {{ a.needed_by|date:"M j" }}, {{ a.get_status_display|lower }}</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+
+<h2>Needed within 7 days ({{ due_soon|length }})</h2>
+<ul>{% for a in due_soon %}<li><a href="{% url 'agreement_detail' a.pk %}">{{ a.vendor }}</a>, needed by {{ a.needed_by|date:"M j" }}, {{ a.get_status_display|lower }}</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+
+<h2>Decided in the last 7 days</h2>
+<table>
+  <thead><tr><th>Outcome</th><th>Agreements</th></tr></thead>
+  <tbody>{% for label, count in decided_week %}<tr><td>{{ label }}</td><td>{{ count }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Renewal notices due within 30 days ({{ renewals_soon|length }})</h2>
+<ul>{% for f in renewals_soon %}<li>{{ f.notice_deadline|date:"M j" }}: <a href="{% url 'agreement_detail' f.agreement.pk %}">{{ f.agreement.vendor }}</a></li>{% empty %}<li>None. <a href="{% url 'renewals' %}">Renewal calendar</a></li>{% endfor %}</ul>
+{% endblock %}

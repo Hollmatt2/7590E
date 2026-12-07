@@ -4,7 +4,7 @@
 
 {% block content %}
 <h1>Work queue</h1>
-<p>Open agreements, grouped by what they are waiting for. The earliest needed-by date is first.</p>
+<p>Open agreements, grouped by what they are waiting for. Within each group the order is: an escalated finding first, then high-severity findings, then agreements with no findings (which still need reading, because the system misses most uncapped liability), then the rest. Ties go to the earliest needed-by date. The last column says why.</p>
 
 {% for heading, agreements in sections %}
   <h2>{{ heading }} ({{ agreements|length }})</h2>
@@ -15,7 +15,7 @@
   {% if agreements %}
     <table>
       <thead>
-        <tr><th>Vendor</th><th>Type</th><th>Business unit</th><th>Needed by</th><th>Waiting</th></tr>
+        <tr><th>Vendor</th><th>Type</th><th>Business unit</th><th>Needed by</th><th>Waiting</th><th>Why this position</th></tr>
       </thead>
       <tbody>
         {% for agreement in agreements %}
@@ -25,6 +25,7 @@
             <td>{{ agreement.business_unit }}</td>
             <td>{{ agreement.needed_by|date:"M j, Y" }}</td>
             <td>{{ agreement.submitted_at|timesince }}</td>
+            <td>{{ agreement.triage_reason }}</td>
           </tr>
         {% endfor %}
       </tbody>

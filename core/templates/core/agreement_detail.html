@@ -37,6 +37,7 @@
   <p class="errorlist">The document could not be read. {{ agreement.read_error }}</p>
 {% endif %}
 
+{% if show_findings %}<p><a href="{% url 'agreement_summary' agreement.pk %}">Printable review record (one page for Legal)</a></p>{% endif %}
 {% if can_identify %}
   <p><a href="{% url 'identify' agreement.pk %}">Identify provisions in this agreement</a></p>
 {% endif %}

@@ -1,4 +1,6 @@
 """Checks for review, outcomes, the audit record and reports. Run them with:  python manage.py test"""
+from datetime import timedelta
+
 from django.db.models import ProtectedError
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -121,6 +123,31 @@ class ReviewTests(TestCase):
         self.assertContains(page, "(100%)")  # every decided finding of this kind was dismissed here
         self.client.login(username="req", password="pw")
         self.assertEqual(self.client.get(reverse("reliability")).status_code, 302)
+
+    def test_accepting_an_auto_renewal_finding_needs_the_dates_and_feeds_the_calendar(self):
+        provision = Flag.objects.first().provision
+        provision.cuad_category = "Renewal Term"
+        provision.save()
+        flag = Flag.objects.first()
+        url = reverse("decide_flag", args=[self.agreement.pk, flag.pk])
+        prefix = f"flag{flag.pk}"
+        self.client.post(url, {f"{prefix}-action": "accept", f"{prefix}-reason": "Right."})
+        flag.refresh_from_db()
+        self.assertEqual(flag.status, Flag.Status.OPEN)  # no dates, no acceptance
+        end = timezone.localdate() + timedelta(days=100)
+        self.client.post(url, {f"{prefix}-action": "accept", f"{prefix}-reason": "Right.",
+                               f"{prefix}-contract_end": end.isoformat(), f"{prefix}-notice_days": "90"})
+        flag.refresh_from_db()
+        self.assertEqual(flag.notice_deadline, end - timedelta(days=90))
+        self.assertContains(self.client.get(reverse("renewals")), self.agreement.vendor)
+        self.assertContains(self.client.get(reverse("digest")), "Renewal notices due within 30 days (1)")
+
+    def test_the_queue_explains_its_order_and_the_summary_prints(self):
+        page = self.client.get(reverse("work_queue"))
+        self.assertContains(page, "Why this position")
+        self.assertContains(self.client.get(reverse("agreement_summary", args=[self.agreement.pk])), "Review record")
+        self.client.login(username="req", password="pw")
+        self.assertEqual(self.client.get(reverse("agreement_summary", args=[self.agreement.pk])).status_code, 302)
 
     def test_only_the_approver_decides_an_escalated_agreement(self):
         Flag.objects.update(status=Flag.Status.ACCEPTED)

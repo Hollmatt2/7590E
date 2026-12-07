@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Renewals · Calder Agreement Review{% endblock %}
+
+{% block content %}
+<h1>Renewal calendar</h1>
+<p>For each auto-renewal finding a reviewer accepted, the last day to give notice so the agreement does not renew
+  by itself. The dates are typed in by the reviewer from the contract; the system does not read them. Today is
+  {{ today|date:"M j, Y" }}.</p>
+<table>
+  <thead><tr><th>Give notice by</th><th>Days left</th><th>Agreement</th><th>Contract ends</th><th>Notice needed</th><th>Entered by</th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.deadline|date:"M j, Y" }}</td>
+        <td{% if row.state == "passed" %} class="errorlist"{% endif %}>{% if row.state == "passed" %}Passed {{ row.days_left|cut:"-" }} days ago{% else %}{{ row.days_left }}{% if row.state == "soon" %} (soon){% endif %}{% endif %}</td>
+        <td><a href="{% url 'agreement_detail' row.flag.agreement.pk %}">{{ row.flag.agreement.vendor }}</a></td>
+        <td>{{ row.flag.contract_end|date:"M j, Y" }}</td>
+        <td>{{ row.flag.notice_days }} days</td>
+        <td>{% with d=row.flag.decisions.last %}{{ d.decided_by.username }}{% endwith %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">No renewal dates entered yet. They appear when a reviewer accepts an auto-renewal finding.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
