@@ -66,5 +66,5 @@ CUAD may be in the AI's training data, so the check set can flatter it. I took t
 ## Not done
 
 - **Brief 6.1 label spot-check: not done.** I have not checked a sample of CUAD's labels against the Labeling Handbook (`docs/verification.md`, 6.1, notes blank).
-- Usability sessions with outside people: not done as of 2026-11-23 (`docs/risk-log.md`, risk 12; `docs/usability-sessions.md`). [CONFIRM: update if sessions happen before 12/8.]
+- Usability sessions with outside people: not done as of 2026-11-23 (`docs/risk-log.md`, risk 12; `docs/usability-sessions.md`). Role-play testing on 2026-12-06 found two faults, both fixed; it is not a substitute.
 - The AI's confidence score as a predictor of correctness has only been checked on the check set, not on reviewer experience.

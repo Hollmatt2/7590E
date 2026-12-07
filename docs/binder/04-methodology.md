@@ -4,7 +4,7 @@
 I worked alone and did not use Scrum or any other named framework. There were no sprints, no standups and no task board. The approach was incremental and driven by measurement, using the brief and its change notice as the plan.
 
 1. **Read the brief for what was undecided.** The brief says the ambiguities are left open on purpose. I kept an ambiguity log: question, options, decision, reasoning, consequence. It has 18 entries, the brief's 8 plus 10 found while building (`docs/ambiguity-log.md`).
-2. **Control changes in writing.** Change Notice 1 and my own scope decisions went into a change log (4 entries). Risks went into a risk log (12 entries).
+2. **Control changes in writing.** Change Notice 1 and my own scope decisions went into a change log (9 entries). Risks went into a risk log (14 entries).
 3. **Build the application first, with manual identification.** Change Notice 1 advised this: intake, segmentation, a screen where a person marks which provisions a contract contains, flag generation, queue, disposition, audit record, reporting, roles, deployed. I built it that way (work dated 12-14 Sep, deployed 15 Sep).
 4. **Add the AI second.** The fields the manual screen collects became the fields the model returns. The AI step was added on 15 Sep. The manual path stayed, and is the answer to what happens when the AI is down.
 5. **Decide each provision by measurement.** I ran text rules and the AI on the same 40 CUAD contracts and compared found and wrong-flag rates per category. The method with the better result for Calder's concern was chosen for each category. Insurance stayed on rules because rules found more (41% against 26%) and Calder's stated fear is a miss.

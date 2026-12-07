@@ -7,7 +7,7 @@ The schedule below was reconstructed in November from git commits, dated documen
 Owner of every task: Matt Holliday (solo team). "Claude drafted" means Claude Code wrote the first version under my direction and I reviewed it.
 
 1. **Project management**
-   1.1 Read the brief; keep ambiguity log (18 entries). Claude drafted entries 9-18; Matt confirms.
+   1.1 Read the brief; keep ambiguity log (18 entries). Claude drafted entries 9-18; Matt reviewed and confirmed them on 2026-12-07, and changed entries 11, 14, 16, 17 and 18.
    1.2 Change log, risk log, provenance log. Claude drafted; Matt confirms.
    1.3 Presentations: technical (17 Sep), managerial (7 Oct), final practice (18 Nov), final video
    1.4 Peer evaluations #1 (6 Oct) and #2 (8 Dec)
@@ -84,7 +84,7 @@ I did not keep an agile task board. [Matt: add screenshot if you create one.] Th
 | Run usability sessions with people outside the team (plan in `docs/usability-sessions.md`); record what I observed and changed | Not started |
 | Record the managerial presentation video (script in `docs/managerial-presentation-script.md`) and upload to the eLC dropbox | Script written, not recorded |
 | Spot-check labels against the CUAD Labeling Handbook (brief 6.1) | Not done |
-| Check ambiguity log entries 9-18 and risk log ratings | Drafted, not confirmed |
+| Check ambiguity log entries 9-18 and risk log ratings | Done 2026-12-07 |
 | Update the deployment runbook, which still describes Railway | Not done |
 | Write the binder (sections 1-14 of the syllabus outline) | In progress |
 | Record the final presentation video | Not started |

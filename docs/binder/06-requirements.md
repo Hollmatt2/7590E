@@ -6,7 +6,7 @@ There were no client interviews. Calder Industrial Supply is a fictional client,
 
 - **The project brief (v1)** and **Change Notice 1** (2026-09-09). The brief marks Sections 3, 4, 5, 6 and 9 as fixed. Change Notice 1 moved comparison to standard positions, deviation characterization and gap detection to stretch, and required that submission and analysis not run in the same request. I treat "Fixed" brief items as Must.
 - **Instructor feedback at the 9/17 technical presentation.** He said the system "needed to make more decisions." He also asked for direct text markup. That produced the manual highlight-to-tag screen (REQ-24) and the rules, keyword and AI identification steps.
-- **The ambiguity log** (`docs/ambiguity-log.md`, 18 entries). The brief lists eight open questions (Section 10). I decided each one and recorded the reasoning. Entries 9 to 18 came up while building. Several decisions became requirements, for example reviewer notes hidden from requesters, per-agreement-type playbooks, and document retention.
+- **The ambiguity log** (`docs/ambiguity-log.md`, 18 entries). The brief lists eight open questions (Section 10). I decided each one and recorded the reasoning. Entries 9 to 18 came up while building; I reviewed them on 2026-12-07 and changed five (11, 14, 16, 17, 18). Several decisions became requirements, for example reviewer notes hidden from requesters, per-agreement-type playbooks, and document retention.
 - **The syllabus**, for graded deliverables (presentations, binder, final video).
 
 Requirement IDs below are mine. They follow the rows of `docs/requirements-checklist.md` (status as of 2026-09-17, with the deployment URL updated). The checklist has no stories, so I wrote the user stories from the brief's wording.
@@ -98,7 +98,7 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 
 | ID | User story | Priority | Brief | Implemented in | Status | Test status |
 |---|---|---|---|---|---|---|
-| REQ-48 | As the sponsor, I want an ambiguity log: question, options, decision, reasoning, consequence. | Must | 10 | `docs/ambiguity-log.md`, 18 entries | Done | Manual. Entries 9 to 18 and the risk-log judgments were drafted by AI and need my confirmation [CONFIRM] |
+| REQ-48 | As the sponsor, I want an ambiguity log: question, options, decision, reasoning, consequence. | Must | 10 | `docs/ambiguity-log.md`, 18 entries | Done | Manual. Entries 9 to 18 and the risk-log ratings were drafted by AI and confirmed by me on 2026-12-07 (five entries changed) |
 | REQ-49 | As the sponsor, I want usability sessions with people outside the team before 10/7. | Must | 11 | `docs/usability-sessions.md` (plan only) | Not done | None. No sessions were held |
 | REQ-50 | As the sponsor, I want what I observed in the sessions and what I changed documented. | Must | 11 | Template only | Not done | None (depends on REQ-49) |
 | REQ-51 | As a new developer, I want a README for setup from a clean machine, with seed data and a path to a local instance. | Must | 11 | `README.md`, `seed_demo` | Done | Manual |
