@@ -10,19 +10,19 @@ evenly: 172 sit at 0.9 or above, and only 9 fall below 0.5.
 
 | Confidence band | Findings | Of those, wrong |
 |---|---|---|
-| 0.9 and above | 162 located in the contract text | 14 (9%) |
-| Below 0.9 | 66 | 50 (76%) |
+| 0.9 and above | 172 | 15 (9%) |
+| Below 0.9 | 71 | 54 (76%) |
 
 Moving the bar changes both numbers together, measured across the eight AI categories:
 
 | Bar | Labeled clauses found | Flags raised | Flags wrong |
 |---|---|---|---|
-| Show everything | 165 of 260 (63%) | 228 | 64 (28%) |
-| 0.5 | 164 (63%) | 220 | 57 (26%) |
-| 0.8 | 161 (62%) | 196 | 36 (18%) |
-| 0.9 | 149 (57%) | 162 | 14 (9%) |
+| Show everything | 175 of 280 (63%) | 243 | 69 (28%) |
+| 0.5 | 174 (62%) | 234 | 61 (26%) |
+| 0.8 | 171 (61%) | 210 | 40 (19%) |
+| 0.9 | 158 (56%) | 172 | 15 (9%) |
 
-Reading that: going from "trust everything" to "trust only 0.9 and above" removes 50 wrong flags and loses 16
+Reading that: going from "trust everything" to "trust only 0.9 and above" removes 54 wrong flags and loses 17
 real clauses.
 
 ## 1. Where the threshold sits, and why
@@ -62,8 +62,8 @@ read. Between a reviewer's hour and an unlimited liability, Calder chose the hou
   those contain most of what is wrong.
 - The system finds about 63% of the clauses the expert labels say are there, across the eight AI categories.
   That number is the one that matters, and it is not near 100%.
-- It varies enormously by category: governing law 90%, renewal notice 88%, auto-renewal 85%, assignment 62%,
-  change of control 64%, termination for convenience 63%, cap on liability 46%, uncapped liability 30%.
+- It varies enormously by category: governing law 90%, renewal notice 88%, auto-renewal 86%, assignment 62%,
+  change of control 60%, termination for convenience 60%, cap on liability 48%, uncapped liability 26%.
 - So roughly a third of what the labels call a provision does not reach a reviewer as an automatic finding.
   For uncapped liability, Calder's own stated problem, it is closer to two thirds.
 - Text rules cover the other two categories (insurance 41% found, audit rights 32%), and a reviewer can add
