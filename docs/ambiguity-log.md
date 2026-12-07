@@ -206,16 +206,21 @@ Is a review complete when every flag has a disposition, or when the Reviewer say
   approver then decides the agreement as a whole.
 
 ### 16. Who may submit agreements?
-- What the app does now: any logged-in user, not only requesters.
-- Options considered: only requesters submit; any logged-in user submits.
-- Decision: any logged-in user (2026-09-14, drafted; confirm).
-- Reasoning: at Calder the person who needs an agreement signed might be a regional manager, a department
-  head, or an attorney who received it directly. Restricting intake to one role would push people back to
-  email, which is the behaviour the system exists to replace. Review permissions stay strict; intake does not
-  need to be.
-- Consequence for the design: the intake view requires a login and nothing more, and every agreement records
-  who submitted it. Because nobody reviews their own submission, a reviewer who submits one simply cannot
-  review it.
+- What the app does now: requesters. An administrator may submit as an exception, and then must give initials and
+  a written reason, tick a box saying they understand a requester should normally submit, and sees a warning.
+  Reviewers and approvers cannot submit.
+- Options considered: any logged-in user; requesters only; requesters and administrators.
+- Decision: requesters, plus administrators by exception with initials and a reason (first drafted 2026-09-14 as
+  "any logged-in user"; changed by Matt 2026-12-07, who wanted intake to be safer and the administrator route
+  heavily discouraged).
+- Reasoning: an agreement's record should show who wanted it reviewed. If reviewers or approvers could submit,
+  the person deciding could also be the person asking, which entry 9 already forbids at review time. An
+  administrator sometimes has to act for someone who cannot log in, so that route exists, but it carries friction
+  and a record so it is not used casually. The cost is that an attorney who receives a contract directly needs a
+  Requester account to submit it.
+- Consequence for the design: `SUBMIT_ROLES` in `core/permissions.py`; the intake view is limited to them
+  (anyone else is returned to their starting page with a message). `Agreement.admin_initials` and
+  `admin_reason` (migration 0010) are shown on the agreement page and in the history to staff.
 
 ### 17. Which file types are accepted?
 - What the app does now: PDF and plain text, up to 20 MB. Scanned PDFs cannot be read.

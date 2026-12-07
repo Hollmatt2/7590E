@@ -4,6 +4,13 @@
 
 {% block content %}
 <h1>Submit an agreement</h1>
+{% if as_admin %}
+  <div class="errorlist">
+    <strong>Administrators should not normally submit agreements.</strong>
+    Requesters submit their own, so the record shows who wanted each contract reviewed. Use this only when the requester
+    truly cannot. Your initials and your reason are saved on the agreement and shown to every reviewer in its history.
+  </div>
+{% endif %}
 {# enctype="multipart/form-data" is required, or the browser sends the form without the file. #}
 <form method="post" enctype="multipart/form-data">
   {% csrf_token %}

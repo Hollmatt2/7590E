@@ -8,8 +8,8 @@ Demo logins: `requester`, `reviewer`, `approver` (password from your administrat
 
 | | Requester | Reviewer | Approver |
 |---|---|---|---|
-| Submit an agreement | yes | yes | yes |
-| My submissions | yes | yes | yes |
+| Submit an agreement | yes | no | no |
+| My submissions | yes | no | no |
 | Work queue and Reports | no | yes | yes |
 | Open any agreement | only your own | any | any |
 | See findings, notes and history | no (status and outcome only) | yes | yes |

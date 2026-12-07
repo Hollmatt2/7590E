@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import AgreementForm, DecisionForm, DispositionForm, FindingForm, NoteForm
 from .models import Agreement, Flag, Provision
-from .permissions import REVIEW_ROLES, STAFF_ROLES, can_review, can_view_agreement, role_required
+from .permissions import REVIEW_ROLES, STAFF_ROLES, SUBMIT_ROLES, can_review, can_view_agreement, role_required
 from .review import (
     ReviewError, allowed_outcomes, audit_history, record_decision, record_disposition, undecided_count,
 )
@@ -40,7 +40,7 @@ def home(request):
     return render(request, "core/home.html")
 
 
-@login_required
+@role_required(*SUBMIT_ROLES)
 def submit_agreement(request):
     """Intake, workflow stage 1: the agreement's details and the document itself."""
     if request.method == "POST":
@@ -48,6 +48,9 @@ def submit_agreement(request):
         if form.is_valid():
             agreement = form.save(commit=False)
             agreement.submitted_by = request.user
+            if request.user.role == "admin":
+                agreement.admin_initials = form.cleaned_data["admin_initials"].upper()
+                agreement.admin_reason = form.cleaned_data["admin_reason"]
             agreement.save()
             # The document is read later, outside this request (Change Notice 1). It starts as "Submitted".
             messages.success(request, f"Submitted {agreement.vendor}. The system will read it, then a reviewer will check it. "
@@ -55,7 +58,7 @@ def submit_agreement(request):
             return redirect("agreement_detail", pk=agreement.pk)
     else:
         form = AgreementForm(user=request.user)
-    return render(request, "core/submit.html", {"form": form})
+    return render(request, "core/submit.html", {"form": form, "as_admin": request.user.role == "admin"})
 
 
 @login_required

@@ -139,6 +139,9 @@ class Agreement(models.Model):
     submitted_at = models.DateTimeField(auto_now_add=True)
     # Set when this is a revised version of an earlier submission (ambiguity log, question 14). Both
     # agreements and both reviews stay as they are; the link only connects them.
+    # Only filled in when an administrator submits (ambiguity log, question 16): who vouched, and why.
+    admin_initials = models.CharField(max_length=5, blank=True)
+    admin_reason = models.TextField(blank=True)
     supersedes = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="revisions"
     )

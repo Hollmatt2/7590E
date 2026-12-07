@@ -18,6 +18,10 @@
   </td></tr>
 </table>
 
+{% if agreement.admin_reason and show_findings %}
+  <p class="errorlist">Submitted by an administrator as an exception (initials {{ agreement.admin_initials }}).
+    Reason given: {{ agreement.admin_reason }}</p>
+{% endif %}
 {% if agreement.supersedes %}
   <p>This is a revised version of
     {% if can_see_earlier %}<a href="{% url 'agreement_detail' agreement.supersedes.pk %}">{{ agreement.supersedes.vendor }}, submitted {{ agreement.supersedes.submitted_at|date:"M j, Y" }}</a>

@@ -86,3 +86,4 @@ appendix, is an open question for Dr. Srinivasan.
 | `core/middleware.py` | Friendly refusal: message and redirect instead of 403 | Predominantly AI-generated | 2026-12-07 |
 | `core/models.py`, `core/forms.py`, `core/views.py`, `core/templates/core/agreement_detail.html`, `core/migrations/0009_agreement_supersedes.py` (2026-12-07 changes) | Revision link (`supersedes`), form field, detail-page text, refusal messages | Predominantly AI-generated | 2026-12-07 |
 | `core/tests.py`, `core/test_review.py` (2026-12-07 changes) | Refusal tests expect a redirect; new tests for the message and the revision link | Predominantly AI-generated | 2026-12-07 |
+| `core/permissions.py`, `core/forms.py`, `core/views.py`, `core/review.py`, `core/models.py`, `core/templates/`, `core/migrations/0010_agreement_admin_submission.py` (2026-12-07 submit-role change) | `SUBMIT_ROLES`, administrator exception fields, warning, history row | Predominantly AI-generated | 2026-12-07 |

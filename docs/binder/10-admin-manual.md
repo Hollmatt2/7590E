@@ -1,6 +1,6 @@
 # 10. Administrator manual (outline)
 
-For the administrator role. In the live site you also have the same pages as a reviewer: Work queue, Reports, Submit an agreement and My submissions. The site shows button and menu names in capital letters; this manual writes them as they are in the page text.
+For the administrator role. In the live site you also have the same pages as a reviewer: Work queue and Reports. You can also submit an agreement on someone's behalf, but only as an exception: the form asks for your initials and a written reason, and shows a warning. The initials and reason are saved on the agreement and appear in its history for every reviewer. Normally the requester submits their own. The site shows button and menu names in capital letters; this manual writes them as they are in the page text.
 
 Screens you use are in Django's built-in admin at `/admin/` (add `/admin/` to the site address). Only a user with the Administrator role can open it. Log out with the Log out button at the top right.
 

@@ -129,6 +129,36 @@ class IntakeTests(TestCase):
         response = self.client.get(reverse("work_queue"), follow=True)
         self.assertContains(response, "not part of the Requester role")
 
+    def test_reviewers_and_approvers_cannot_submit(self):
+        User.objects.create_user("app", password="pw", role=User.Role.APPROVER)
+        for name in ("rev", "app"):
+            response = self.submit_as(name)
+            self.assertEqual(response.status_code, 302)
+            self.assertFalse(Agreement.objects.exists())
+
+    def test_an_administrator_must_give_initials_a_reason_and_confirm(self):
+        User.objects.create_user("adm", password="pw", role=User.Role.ADMIN)
+        page = self.client.get(reverse("submit_agreement"))  # not logged in yet: login page
+        self.client.login(username="adm", password="pw")
+        page = self.client.get(reverse("submit_agreement"))
+        self.assertContains(page, "should not normally submit")
+        response = self.submit_as("adm")
+        self.assertContains(response, "This field is required")
+        self.assertFalse(Agreement.objects.exists())
+        reason = "The regional manager is travelling and asked me to send the Acme renewal."
+        response = self.submit_as("adm", admin_initials="mh", admin_reason=reason, admin_confirm="on")
+        agreement = Agreement.objects.get()
+        self.assertEqual(agreement.admin_initials, "MH")
+        self.assertEqual(agreement.admin_reason, reason)
+        self.client.login(username="rev", password="pw")
+        page = self.client.get(reverse("agreement_detail", args=[agreement.pk]))
+        self.assertContains(page, "Submitted by an administrator as an exception")
+        self.assertContains(page, "regional manager is travelling")
+
+    def test_requesters_are_not_asked_for_a_reason(self):
+        self.submit_as("req")
+        self.assertEqual(Agreement.objects.get().admin_reason, "")
+
     def test_a_revision_links_to_the_original_and_back(self):
         self.submit_as("req")
         original = Agreement.objects.get()

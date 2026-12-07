@@ -50,7 +50,7 @@ Built from `config/urls.py` and `core/urls.py`. Solid arrows are links a user fo
 flowchart TD
     H["/ Landing page<br/>public"] --> L["/accounts/login/"]
     L --> MY["/agreements/mine/<br/>My submissions<br/>any"]
-    MY --> NEW["/agreements/new/<br/>Submit an agreement<br/>any"]
+    MY --> NEW["/agreements/new/<br/>Submit an agreement<br/>requester; admin by exception"]
     NEW -.->|"saved"| MY
     MY --> DET["/agreements/id/<br/>Agreement detail<br/>any, own or staff"]
     DET --> DOC["/agreements/id/document/<br/>file download"]

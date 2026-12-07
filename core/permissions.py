@@ -10,6 +10,9 @@ from .models import Agreement, User
 STAFF_ROLES = {User.Role.REVIEWER, User.Role.APPROVER, User.Role.ADMIN}
 # Roles that identify provisions and review flags.
 REVIEW_ROLES = {User.Role.REVIEWER, User.Role.APPROVER}
+# Roles that may submit an agreement. Reviewers and approvers never do (separation of duties), and an
+# administrator may do so only with initials and a written reason (ambiguity log, question 16).
+SUBMIT_ROLES = {User.Role.REQUESTER, User.Role.ADMIN}
 
 
 def can_view_agreement(user, agreement):

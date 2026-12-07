@@ -62,6 +62,10 @@ def audit_history(agreement):
     events = []
     for flag in agreement.flags.filter(created_by__isnull=False).select_related("provision", "created_by"):
         events.append((flag.created_at, flag.created_by.username, f"Marked {flag.provision} present", ""))
+    if agreement.admin_reason:
+        events.append((agreement.submitted_at, agreement.submitted_by.username,
+                       f"Submitted by an administrator as an exception (initials {agreement.admin_initials})",
+                       agreement.admin_reason))
     decisions = FlagDecision.objects.filter(flag__agreement=agreement).select_related("flag__provision", "decided_by")
     for decision in decisions:
         what = f"{decision.get_action_display()}: {decision.flag.provision}"

@@ -42,9 +42,9 @@
           <a href="{% url 'decided' %}"{% if page == "decided" %} aria-current="page"{% endif %}>Decided</a>
           <a href="{% url 'reports' %}"{% if page == "reports" %} aria-current="page"{% endif %}>Reports</a>
         {% endif %}
-        {# Approvers review agreements; they do not submit them, so these two links are hidden for them. #}
-        {% if user.role != "approver" %}
-          <a href="{% url 'submit_agreement' %}"{% if page == "submit_agreement" %} aria-current="page"{% endif %}>Submit an agreement</a>
+        {# Only requesters submit. An administrator can, as an exception, so that link says so and is plain text weight. #}
+        {% if user.role == "requester" or user.role == "admin" %}
+          <a href="{% url 'submit_agreement' %}"{% if page == "submit_agreement" %} aria-current="page"{% endif %}>{% if user.role == "admin" %}Submit on someone's behalf (exception){% else %}Submit an agreement{% endif %}</a>
           <a href="{% url 'my_submissions' %}"{% if page == "my_submissions" %} aria-current="page"{% endif %}>My submissions</a>
         {% endif %}
       {% else %}

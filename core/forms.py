@@ -43,6 +43,18 @@ class AgreementForm(forms.ModelForm):
         if user is not None and user.role not in {"reviewer", "approver", "admin"}:
             earlier = earlier.filter(submitted_by=user)
         self.fields["supersedes"].queryset = earlier
+        # An administrator submitting is an exception that must be explained (ambiguity log, question 16).
+        self.by_admin = user is not None and user.role == "admin"
+        if self.by_admin:
+            self.fields["admin_initials"] = forms.CharField(
+                label="Your initials", max_length=5, min_length=2,
+                help_text="Initials show that you, personally, are vouching for this exception.")
+            self.fields["admin_reason"] = forms.CharField(
+                label="Why is an administrator submitting this?", min_length=30, widget=forms.Textarea(attrs={"rows": 3}),
+                help_text="Say who the agreement is for and why they could not submit it. At least a sentence.")
+            self.fields["admin_confirm"] = forms.BooleanField(
+                label="I understand a requester should normally submit their own agreements, "
+                      "and that this is recorded on the agreement and in its history.")
         # The model allows an empty document (it is deleted later under the retention rule),
         # but a new submission must always have one.
         self.fields["document"].required = True
