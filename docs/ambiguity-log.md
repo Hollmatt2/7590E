@@ -236,15 +236,16 @@ Is a review complete when every flag has a disposition, or when the Reviewer say
   into nonsense. Listed in known issues.
 
 ### 18. What happens to automatic findings a person removes before review?
-- What the app does now: they are deleted and do not appear in the record.
-- Options considered: delete removed findings; keep them with a "removed" status so the record shows what
-  the automatic methods produced.
-- Decision: delete them for now, and treat it as a known gap (2026-09-14, drafted; confirm).
-- Reasoning: the identification screen exists so a person can clear out obvious noise before review, and a
-  reviewer does not want dozens of dead findings in the record of a contract. The cost is that the record no
-  longer shows everything the rules and the model produced, which is exactly what the evaluation work needs
-  to be honest about. The evaluation measures the methods directly against CUAD, which is why this is
-  tolerable.
-- Consequence for the design: removal deletes the flag, and only flags with decisions are protected from
-  deletion. Keeping them with a status would be a small change if a usability session shows reviewers want
-  to see what was thrown away.
+- What the app does now: removing one requires a written reason. The finding is kept, marked "Removed before
+  review" with who removed it, when and why. It is not shown for review and is not counted in the reports. It
+  appears in a separate audit section on the agreement page (staff only) and in the agreement's history.
+- Options considered: delete removed findings; keep them with a "removed" status so the record shows what the
+  automatic methods produced; keep them but without a reason.
+- Decision: keep them, require a reason, show them in a separate audit section (first drafted 2026-09-14 as
+  "delete them"; changed by Matt 2026-12-07).
+- Reasoning: a reviewer still does not want dozens of dead findings in front of them, so removed ones are out of
+  the review list. But an auditor asking "what did the system produce, and who threw this away and why" needs the
+  answer, and a person who must explain a removal is less likely to remove a real finding casually.
+- Consequence for the design: `Flag.Status.REMOVED` with `removed_by`, `removed_at` and `removed_reason`
+  (migration 0011). Removal is a status change, not a delete. `Agreement.live_flags` is what review and reports
+  use; `removed_flags` feeds the audit section. Removal is allowed only during identification.

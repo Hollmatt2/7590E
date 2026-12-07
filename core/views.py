@@ -171,7 +171,8 @@ def identify(request, pk):
         "agreement": agreement,
         "form": form,
         "clauses": agreement.clauses.all(),
-        "findings": agreement.flags.select_related("provision", "clause"),
+        "findings": agreement.live_flags.select_related("provision", "clause"),
+        "removed": agreement.removed_flags,
     })
 
 
@@ -182,8 +183,17 @@ def remove_finding(request, pk, flag_pk):
     flag = get_object_or_404(Flag, pk=flag_pk, agreement_id=pk)
     if flag.agreement.status != Agreement.Status.AWAITING_IDENTIFICATION:
         raise PermissionDenied("Findings cannot be removed once review has started; they are part of the record.")
-    flag.delete()
-    messages.success(request, f"Removed {flag.provision}.")
+    reason = " ".join(request.POST.get("reason", "").split())
+    if len(reason) < 5:
+        messages.error(request, "Say why you are removing this finding (a few words at least). Nothing was removed.")
+        return redirect("identify", pk=pk)
+    # The finding is kept, marked removed, with who, when and why, so the audit section can show it.
+    flag.status = Flag.Status.REMOVED
+    flag.removed_by = request.user
+    flag.removed_at = timezone.now()
+    flag.removed_reason = reason
+    flag.save()
+    messages.success(request, f"Removed {flag.provision}. It stays in the agreement's audit record.")
     return redirect("identify", pk=pk)
 
 
@@ -211,7 +221,7 @@ def review(request, pk):
 def render_review(request, agreement, bound_forms=None, disposition_form=None, finding_form=None, note_form=None):
     """Show the review page. Forms that failed their checks are passed in, so their errors show."""
     bound_forms = bound_forms or {}
-    flags = agreement.flags.select_related("provision", "clause", "created_by").prefetch_related(
+    flags = agreement.live_flags.select_related("provision", "clause", "created_by").prefetch_related(
         "decisions__decided_by"
     )
     # Low-confidence AI findings are listed last (and marked in the page): the app's low-confidence behavior.
@@ -305,8 +315,8 @@ def reports(request):
     turnaround = [(agreement.first_outcome - agreement.submitted_at).days for agreement in finished]
 
     provisions = Provision.objects.annotate(
-        found=Count("flags"),
-        agreements=Count("flags__agreement", distinct=True),
+        found=Count("flags", filter=~Q(flags__status=Flag.Status.REMOVED)),
+        agreements=Count("flags__agreement", filter=~Q(flags__status=Flag.Status.REMOVED), distinct=True),
         accepted=Count("flags", filter=Q(flags__status=Flag.Status.ACCEPTED)),
         dismissed=Count("flags", filter=Q(flags__status=Flag.Status.DISMISSED)),
         escalated=Count("flags", filter=Q(flags__status=Flag.Status.ESCALATED)),

@@ -18,8 +18,8 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
   insurance and audit rights. Measured on the 40-contract check set on 2026-09-17
   (`docs/evaluation-ai-2026-09-17.md`). Without an API key those eight categories wait for a person.
 - The AI's confidence score is its own estimate. How well it predicts correctness has not been measured yet.
-- Findings removed on the identification screen are deleted, so the record does not keep wrong automatic
-  findings that were removed before review.
+- Findings removed on the identification screen are kept with a reason and shown in an audit section (changed
+  2026-12-07). They cannot be restored; a reviewer who removes one by mistake adds it again by hand.
 - Playbook keywords are only as good as the words chosen. They are searched literally, so a category whose
   clauses share no common phrasing (uncapped liability) gains nothing from them; see `docs/playbook-selection.md`.
 

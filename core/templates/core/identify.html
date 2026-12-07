@@ -31,12 +31,24 @@
         <strong>{{ flag.provision }}</strong>, clause {{ flag.clause.position }} · {{ flag.get_source_display }}
         <blockquote>{{ flag.source_text }}</blockquote>
         <form method="post" action="{% url 'remove_finding' agreement.pk flag.pk %}">
-          {% csrf_token %}<button type="submit">Remove</button>
+          {% csrf_token %}
+          <input type="text" name="reason" required minlength="5" placeholder="Why remove it? (required)" aria-label="Reason for removing this finding">
+          <button type="submit">Remove</button>
         </form>
       </div>
     {% empty %}
       <p>None yet.</p>
     {% endfor %}
+
+    {% if removed %}
+      <h2>Removed ({{ removed|length }})</h2>
+      <p>These stay in the record with the reason. They do not go to review.</p>
+      {% for flag in removed %}
+        <div class="finding"><strong>{{ flag.provision }}</strong>, clause {{ flag.clause.position }} · {{ flag.get_source_display }}
+          <blockquote>{{ flag.source_text }}</blockquote>
+          Removed by {{ flag.removed_by.username }}: {{ flag.removed_reason }}</div>
+      {% endfor %}
+    {% endif %}
 
     <form method="post" action="{% url 'finish_identification' agreement.pk %}">
       {% csrf_token %}

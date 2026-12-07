@@ -51,7 +51,7 @@
 {% endwith %}
 
 {% if show_findings %}
-  {% with findings=agreement.flags.all %}
+  {% with findings=agreement.live_flags %}
     {% if findings %}
       <h2>Findings ({{ findings|length }})</h2>
       <table>
@@ -67,6 +67,25 @@
               <td>{{ flag.source_text }}</td>
               <td>{{ flag.get_source_display }}{% if flag.created_by %} ({{ flag.created_by.username }}){% endif %}</td>
               <td>{{ flag.get_status_display }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  {% endwith %}
+
+  {% with gone=agreement.removed_flags %}
+    {% if gone %}
+      <h2>Removed before review, for audit ({{ gone|length }})</h2>
+      <p>These findings were produced, then taken out during identification. They did not go to review.</p>
+      <table>
+        <thead><tr><th>Provision</th><th>Clause</th><th>Supporting text</th><th>Found by</th><th>Removed by</th><th>When</th><th>Reason</th></tr></thead>
+        <tbody>
+          {% for flag in gone %}
+            <tr>
+              <td>{{ flag.provision }}</td><td>{{ flag.clause.position|default:"—" }}</td><td>{{ flag.source_text }}</td>
+              <td>{{ flag.get_source_display }}</td><td>{{ flag.removed_by.username }}</td>
+              <td>{{ flag.removed_at|date:"M j, Y, g:i a" }}</td><td>{{ flag.removed_reason }}</td>
             </tr>
           {% endfor %}
         </tbody>

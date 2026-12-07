@@ -336,7 +336,7 @@ The review logic lives in modules, not model classes: `core/review.py` (decision
 
 ## 6.8 Data model (ER diagram)
 
-Seven tables in `core/models.py`, plus the user table. `Configuration` is a single row. `FlagDecision`, `Disposition` and `AgreementNote` are add-only. `Flag.clause` uses SET_NULL; decisions use PROTECT, so a flag with a decision cannot be deleted.
+Seven tables in `core/models.py`, plus the user table. `Configuration` is a single row. `FlagDecision`, `Disposition` and `AgreementNote` are add-only. `Flag.clause` uses SET_NULL; decisions use PROTECT, so a flag with a decision cannot be deleted. A finding removed during identification is not deleted: it gets the status "removed" with who, when and why, and appears in the audit section.
 
 ```mermaid
 erDiagram

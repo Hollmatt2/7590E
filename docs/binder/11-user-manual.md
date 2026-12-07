@@ -46,7 +46,7 @@ An agreement "Waiting for identification" has had the text rules and AI run wher
 1. Open the agreement and select "Identify provisions in this agreement".
 2. The screen "Identify provisions" lists the clauses on the left and the findings so far on the right, each with who or what found it (Text rule, Playbook keyword, AI model, Marked by a person).
 3. To add a finding, highlight the words in one clause. A box appears: choose the provision under "This is" and select Add finding. (The form on the right does the same: choose Provision, Clause and Supporting text, then Add finding. The text must appear in the chosen clause.) A selection that crosses two clauses is ignored.
-4. To drop a wrong automatic finding, select Remove under it.
+4. To drop a wrong automatic finding, type why in the box under it (required) and select Remove. The finding does not go to review, but it stays in the agreement's record with your name and reason, in a "Removed before review, for audit" section on the agreement page and in its history.
 5. When done, select "Finish identification and send to review". The agreement moves to In review and the findings become part of the record.
 
 ## 5. Reviewer or approver: review and record the outcome

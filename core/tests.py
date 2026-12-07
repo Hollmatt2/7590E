@@ -416,11 +416,33 @@ class IdentificationTests(TestCase):
         response = self.client.get(reverse("identify", args=[self.agreement.pk]))
         self.assertRedirects(response, reverse("agreement_detail", args=[self.agreement.pk]))
 
+    def test_removing_a_finding_needs_a_reason_and_keeps_it_for_audit(self):
+        self.add_finding("governed by the laws of the State of Georgia")
+        flag = Flag.objects.get()
+        url = reverse("remove_finding", args=[self.agreement.pk, flag.pk])
+        self.client.post(url, {"reason": ""})
+        flag.refresh_from_db()
+        self.assertEqual(flag.status, Flag.Status.OPEN)  # no reason, nothing removed
+        self.client.post(url, {"reason": "This is a notice clause, not governing law."})
+        flag.refresh_from_db()
+        self.assertEqual(flag.status, Flag.Status.REMOVED)
+        self.assertEqual(flag.removed_by, self.reviewer)
+        self.assertIn("notice clause", flag.removed_reason)
+        # It is gone from the working list and from review, and present in the audit section and history.
+        self.assertNotContains(self.client.get(reverse("identify", args=[self.agreement.pk])), "Findings so far (1)")
+        page = self.client.get(reverse("agreement_detail", args=[self.agreement.pk]))
+        self.assertContains(page, "Removed before review, for audit (1)")
+        self.assertContains(page, "notice clause")
+        self.assertNotContains(page, "Findings (1)")
+        from .review import audit_history, undecided_count
+        self.assertTrue(any("Removed finding before review" in row[2] for row in audit_history(self.agreement)))
+        self.assertEqual(undecided_count(self.agreement), 0)
+
     def test_findings_cannot_be_removed_once_review_starts(self):
         self.add_finding("governed by the laws of the State of Georgia")
         flag = Flag.objects.get()
         Agreement.objects.filter(pk=self.agreement.pk).update(status=Agreement.Status.IN_REVIEW)
-        response = self.client.post(reverse("remove_finding", args=[self.agreement.pk, flag.pk]))
+        response = self.client.post(reverse("remove_finding", args=[self.agreement.pk, flag.pk]), {"reason": "a test reason"})
         self.assertEqual(response.status_code, 302)  # refused: redirected with a message, not a 403 error
         self.assertTrue(Flag.objects.filter(pk=flag.pk).exists())
 

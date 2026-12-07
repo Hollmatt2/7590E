@@ -147,6 +147,16 @@ class Agreement(models.Model):
     )
 
     @property
+    def live_flags(self):
+        """The findings that count: everything except those removed during identification."""
+        return self.flags.exclude(status=Flag.Status.REMOVED)
+
+    @property
+    def removed_flags(self):
+        """Findings removed during identification, kept for the audit section."""
+        return self.flags.filter(status=Flag.Status.REMOVED).select_related("provision", "clause", "removed_by")
+
+    @property
     def status_help(self):
         """One plain sentence saying what the status means and whether the requester has to do anything."""
         return STATUS_HELP[self.status]
@@ -189,6 +199,9 @@ class Flag(models.Model):
         ACCEPTED = "accepted", "Accepted"
         DISMISSED = "dismissed", "Dismissed"
         ESCALATED = "escalated", "Escalated"
+        # Taken out during identification, with a reason. Kept so the record shows what the methods produced
+        # (ambiguity log, question 18); it is never shown for review or counted in the reports.
+        REMOVED = "removed", "Removed before review"
 
     agreement = models.ForeignKey(Agreement, on_delete=models.CASCADE, related_name="flags")
     provision = models.ForeignKey(Provision, on_delete=models.PROTECT, related_name="flags")
@@ -209,6 +222,12 @@ class Flag(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="flags_marked"
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    # Filled in only when the finding is removed during identification.
+    removed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="flags_removed"
+    )
+    removed_at = models.DateTimeField(null=True, blank=True)
+    removed_reason = models.TextField(blank=True)
 
     class Meta:
         constraints = [

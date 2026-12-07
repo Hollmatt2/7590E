@@ -62,6 +62,9 @@ def audit_history(agreement):
     events = []
     for flag in agreement.flags.filter(created_by__isnull=False).select_related("provision", "created_by"):
         events.append((flag.created_at, flag.created_by.username, f"Marked {flag.provision} present", ""))
+    for flag in agreement.removed_flags:
+        events.append((flag.removed_at, flag.removed_by.username, f"Removed finding before review: {flag.provision}",
+                       flag.removed_reason))
     if agreement.admin_reason:
         events.append((agreement.submitted_at, agreement.submitted_by.username,
                        f"Submitted by an administrator as an exception (initials {agreement.admin_initials})",
