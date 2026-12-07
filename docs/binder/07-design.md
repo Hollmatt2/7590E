@@ -124,3 +124,159 @@ Django's built-in admin screens, not custom pages. Provisions: list with a form 
 
 ![Administration, Provisions list](screenshots/10-admin-provisions.png)
 ![Administration, Configuration](screenshots/11-admin-configuration.png)
+
+
+## Database design (added 2026-12-07)
+
+The live site runs on Postgres 17; the laptop and the tests use SQLite. The diagram below was generated from the
+Django models, so it matches the code.
+
+```mermaid
+erDiagram
+    USER {
+        bigauto id PK
+        char password
+        datetime last_login
+        boolean is_superuser
+        char username
+        char first_name
+        char last_name
+        char email
+        boolean is_staff
+        boolean is_active
+        datetime date_joined
+        char role
+    }
+    PROVISION {
+        bigauto id PK
+        char name
+        char cuad_category
+        text definition
+        positivesmallinteger measured_recall
+        positivesmallinteger measured_false_flag_rate
+        char default_severity
+        char method
+        char agreement_types
+        text keywords
+        text standard_position
+        boolean required
+    }
+    CONFIGURATION {
+        bigauto id PK
+        float ai_low_confidence
+        positiveinteger document_retention_days
+        datetime updated_at
+    }
+    VENDOR {
+        bigauto id PK
+        char name
+        foreignkey added_by FK
+        datetime added_at
+    }
+    AGREEMENT {
+        bigauto id PK
+        char vendor
+        foreignkey vendor_ref FK
+        char agreement_type
+        char business_unit
+        date needed_by
+        file document
+        datetime document_removed_at
+        text extracted_text
+        text read_error
+        char status
+        foreignkey submitted_by FK
+        datetime submitted_at
+        char admin_initials
+        text admin_reason
+        foreignkey supersedes FK
+    }
+    CLAUSE {
+        bigauto id PK
+        foreignkey agreement FK
+        positiveinteger position
+        text text
+    }
+    FLAG {
+        bigauto id PK
+        foreignkey agreement FK
+        foreignkey provision FK
+        foreignkey clause FK
+        char kind
+        char severity
+        text source_text
+        text reason
+        float confidence
+        char source
+        char status
+        foreignkey created_by FK
+        datetime created_at
+        foreignkey removed_by FK
+        datetime removed_at
+        text removed_reason
+        date contract_end
+        positivesmallinteger notice_days
+    }
+    FLAGDECISION {
+        bigauto id PK
+        foreignkey flag FK
+        foreignkey decided_by FK
+        char action
+        text reason
+        datetime decided_at
+    }
+    DISPOSITION {
+        bigauto id PK
+        foreignkey agreement FK
+        foreignkey decided_by FK
+        char outcome
+        text conditions
+        datetime decided_at
+    }
+    AGREEMENTNOTE {
+        bigauto id PK
+        foreignkey agreement FK
+        foreignkey written_by FK
+        text text
+        datetime written_at
+    }
+    AGREEMENT ||--o{ AGREEMENT : "supersedes"
+    AGREEMENT ||--o{ AGREEMENTNOTE : "agreement"
+    AGREEMENT ||--o{ CLAUSE : "agreement"
+    AGREEMENT ||--o{ DISPOSITION : "agreement"
+    AGREEMENT ||--o{ FLAG : "agreement"
+    CLAUSE ||--o{ FLAG : "clause"
+    FLAG ||--o{ FLAGDECISION : "flag"
+    PROVISION ||--o{ FLAG : "provision"
+    USER ||--o{ AGREEMENT : "submitted_by"
+    USER ||--o{ AGREEMENTNOTE : "written_by"
+    USER ||--o{ DISPOSITION : "decided_by"
+    USER ||--o{ FLAG : "created_by"
+    USER ||--o{ FLAG : "removed_by"
+    USER ||--o{ FLAGDECISION : "decided_by"
+    USER ||--o{ VENDOR : "added_by"
+    VENDOR ||--o{ AGREEMENT : "vendor_ref"
+```
+
+
+Decisions about the database, each with its cost:
+
+- **The decision record cannot be changed.** Decisions on findings (`core_flagdecision`), outcomes
+  (`core_disposition`) and notes (`core_agreementnote`) are guarded by database triggers that refuse any update
+  or delete, whoever asks. The application never edited them anyway; the trigger makes that a property of the
+  data and not a habit of the code. The cost: an agreement that has history cannot be deleted without
+  deliberately dropping the trigger (documented in the runbook). Checked on the live database: an `UPDATE` on
+  `core_disposition` returns "The decision record is append-only".
+- **Two reporting views in plain SQL:** `v_provision_reliability` and `v_agreement_summary`. The Reliability
+  numbers and the "Ask the data" page read from them, so the reporting logic is visible as SQL.
+- **"Ask the data"** is six fixed, read-only queries shown with their SQL. There is no free SQL box, because the
+  tables hold contract text.
+- **Clause search uses Postgres full-text search** (word endings ignored, best match first) on the live database,
+  and falls back to exact-word matching on SQLite or if the database feature fails. No index was added: with 135
+  clauses `EXPLAIN` shows a sequential scan, which is the right plan at this size. An index would be worth
+  adding at tens of thousands of clauses.
+- **Vendors are a table.** Intake only accepts a vendor already in the list; an administrator adds new ones first.
+  Names are unique ignoring capitals, which a database constraint enforces.
+- **Backup and restore tested** on the live database on 2026-12-07: a `pg_dump` restored into a scratch database
+  had the same row counts as the live one (agreements 5, findings 19, decisions 6, outcomes 2, clauses 135,
+  vendors 5), then the scratch database was dropped. Server snapshots also exist.

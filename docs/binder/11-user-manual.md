@@ -68,6 +68,14 @@ An agreement "Waiting for identification" has had the text rules and AI run wher
 ## 7. Reports (reviewer and approver)
 Select Reports for waiting agreements by stage and the provisions found most often, with how many were Accepted, Dismissed and Escalated. Chapter 10, section 5, explains the columns.
 
+## 7b. Vendors, renewals, this week, printable record, Ask the data
+- **Vendors:** requesters can only submit for a vendor on this list. An administrator adds a new vendor first, on the Vendors page. Each vendor links to every agreement with them and how each ended.
+- **Renewals:** accepting an auto-renewal finding requires the contract end date and the days of notice, typed from the contract. The Renewals page lists the last day to give notice for each, soonest first.
+- **This week:** what is waiting at each stage, what is past its needed-by date, what was decided in the last 7 days, and renewal notices due in 30 days. It counts only what the system can see.
+- **Work queue order:** an escalated finding first, then high-severity findings, then agreements with no findings (still read them: the system misses most uncapped liability), then the rest. The last column says why.
+- **Printable review record:** on an agreement page, one page for Legal with findings, decisions, outcome, the removed-findings audit and history. Use Print or save as PDF.
+- **Ask the data:** six fixed questions with the SQL that answers each.
+
 ## 7a. Reliability and "What changed" (reviewer and approver)
 Select Reliability to see, for each provision, how much of it the system found on the check set, how many of its flags were wrong, and how many findings reviewers on this site have dismissed. Under each finding on the review page the same figures appear, with a warning for weak categories. On a revised agreement, "See what changed" compares it clause by clause with the version it replaces.
 

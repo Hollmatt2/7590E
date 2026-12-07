@@ -48,6 +48,7 @@ Push to the main branch, and Railway redeploys. `start.sh` applies database chan
 |---|---|
 | "Set DJANGO_SECRET_KEY before running with DEBUG off" | The variable is missing. |
 | 400 Bad Request | The address is not an allowed host. Set `DJANGO_ALLOWED_HOSTS`. |
+| An agreement with history cannot be deleted | The decision record is guarded by triggers. To remove one on purpose, drop the three `*_append_only` triggers on Postgres (`DROP TRIGGER core_disposition_append_only ON core_disposition;` and the same for `core_flagdecision` and `core_agreementnote`), delete, then run `python manage.py migrate core 0015 && python manage.py migrate core` to put them back. |
 | 403 when submitting a form | The https address is not trusted for forms; it comes from the allowed hosts. |
 | Agreements stay "Not read yet" | The reading step stopped. The service restarts when either process stops; read the logs. |
 | Build fails on Python 3.14 | Change `.python-version` to `3.13`. |

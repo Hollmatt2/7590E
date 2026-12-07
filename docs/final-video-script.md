@@ -77,6 +77,20 @@ and the page says so. It also lists what the system cannot do.
 When a revised agreement comes in, "See what changed" shows the added, removed and reworded clauses against the
 earlier version, so the reviewer reads the differences and not the whole contract again.
 
+**[Work queue, Renewals, Vendors]**
+
+The queue now says why each agreement sits where it does: an escalated finding first, then high severity, then
+agreements with no findings, because this system misses most uncapped liability and nothing flagged does not mean
+safe. When a reviewer accepts an auto-renewal finding they must type the contract end date and the notice days,
+and the Renewals page shows the last day to give notice, which is the eleven-days-late story. Requesters can only
+submit for a vendor in the vendor list, which an administrator maintains, so each vendor has one history page.
+
+**[Ask the data]**
+
+This page runs six fixed questions and shows the SQL beside each answer. The decisions table cannot be edited:
+the database itself refuses updates and deletes, so even an administrator can't rewrite the record. Clause search
+uses Postgres full-text search. I restored a backup into a scratch database and the counts matched.
+
 **[Approver window]**
 
 Because something was escalated, only the approver can finish it. I clear it with conditions, which requires
