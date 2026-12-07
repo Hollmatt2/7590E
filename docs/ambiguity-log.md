@@ -223,17 +223,20 @@ Is a review complete when every flag has a disposition, or when the Reviewer say
   `admin_reason` (migration 0010) are shown on the agreement page and in the history to staff.
 
 ### 17. Which file types are accepted?
-- What the app does now: PDF and plain text, up to 20 MB. Scanned PDFs cannot be read.
+- What the app does now: PDF, Word (.docx) and plain text, up to 20 MB. Scanned pages cannot be read.
 - Options considered: PDF only; PDF and plain text; add Word documents; add scanned PDFs through text
   recognition.
-- Decision: PDF and plain text, up to 20 MB (2026-09-14, drafted; confirm).
-- Reasoning: PDF is what vendors send. Plain text is accepted because the corpus ships that way and the brief
-  calls switching to it a defensible scoping decision. Word documents would mean another parser for a format
-  Calder rarely receives from vendors, and text recognition for scans is a project of its own with its own
-  accuracy problem underneath this one.
-- Consequence for the design: the intake form checks the extension, the size, and that a PDF really starts
-  with %PDF. A scan is detected by having almost no text and is reported as unreadable rather than processed
-  into nonsense. Listed in known issues.
+- Decision: accept any readable document: PDF, Word .docx and plain text (first drafted 2026-09-14 as PDF and
+  plain text; changed by Matt 2026-12-07, who wanted any readable document accepted).
+- Reasoning: vendors send PDFs, but Calder's own staff and some vendors send Word drafts, and a revised
+  agreement (entry 14) is often a Word file. Refusing them would push people back to converting by hand. Word
+  files are real text, so reading them is reliable; scans are pictures of text, and recognizing them is a project
+  of its own with its own accuracy problem underneath this one, so they are still refused with a clear message.
+  Older .doc files are refused too, with the instruction to save as .docx.
+- Consequence for the design: `ALLOWED_EXTENSIONS` in `core/forms.py` and `docx_text` in `core/reading.py`
+  (python-docx; paragraphs and table cells in reading order). The form checks the extension, the size, and that
+  the bytes match the type (PDF starts with %PDF, .docx with PK). A scan is detected by having almost no text
+  and is reported as unreadable. Other formats are future work.
 
 ### 18. What happens to automatic findings a person removes before review?
 - What the app does now: removing one requires a written reason. The finding is kept, marked "Removed before

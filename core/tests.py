@@ -129,6 +129,15 @@ class IntakeTests(TestCase):
         response = self.client.get(reverse("work_queue"), follow=True)
         self.assertContains(response, "not part of the Requester role")
 
+    def test_the_intake_form_takes_word_files_and_refuses_other_types(self):
+        ok = self.submit_as("req", document=SimpleUploadedFile("a.docx", b"PK\x03\x04 stand-in"))
+        self.assertEqual(Agreement.objects.count(), 1)
+        response = self.submit_as("req", document=SimpleUploadedFile("a.docx", b"not a zip"))
+        self.assertContains(response, "not a readable Word")
+        response = self.submit_as("req", document=SimpleUploadedFile("a.doc", b"PK old format"))
+        self.assertContains(response, "save as .docx")
+        self.assertEqual(Agreement.objects.count(), 1)
+
     def test_reviewers_and_approvers_cannot_submit(self):
         User.objects.create_user("app", password="pw", role=User.Role.APPROVER)
         for name in ("rev", "app"):
@@ -338,6 +347,28 @@ class ReadingTests(TestCase):
         agreement = read_agreement(self.make_agreement("msa.txt", content).pk)
         self.assertEqual(agreement.status, Agreement.Status.AWAITING_IDENTIFICATION)
         self.assertEqual(agreement.clauses.count(), 5)
+
+    def test_a_word_file_is_read_including_tables(self):
+        import io
+        import docx as word
+        document = word.Document()
+        for line in SAMPLE_LINES[:4]:
+            document.add_paragraph(line)
+        table = document.add_table(rows=1, cols=2)
+        table.rows[0].cells[0].text = "3. Limitation of Liability. Neither party is liable for indirect damages."
+        table.rows[0].cells[1].text = "Fees are due in thirty days."
+        document.add_paragraph(SAMPLE_LINES[6])
+        buffer = io.BytesIO()
+        document.save(buffer)
+        agreement = read_agreement(self.make_agreement("msa.docx", buffer.getvalue()).pk)
+        self.assertEqual(agreement.status, Agreement.Status.AWAITING_IDENTIFICATION)
+        self.assertIn("Limitation of Liability", agreement.extracted_text)
+        self.assertIn("Governing Law", agreement.extracted_text)
+
+    def test_a_broken_word_file_fails_with_a_reason(self):
+        agreement = read_agreement(self.make_agreement("bad.docx", b"PK not really a zip").pk)
+        self.assertEqual(agreement.status, Agreement.Status.READ_FAILED)
+        self.assertIn("Word file", agreement.read_error)
 
     def test_a_pdf_with_no_text_fails_with_a_reason(self):
         agreement = read_agreement(self.make_agreement("scan.pdf", make_pdf([])).pk)

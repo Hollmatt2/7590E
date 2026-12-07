@@ -73,7 +73,7 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 
 | ID | User story | Priority | Brief | Implemented in | Status | Test status |
 |---|---|---|---|---|---|---|
-| REQ-33 | As a requester, I want to upload PDFs and have the text extracted. | Must | 8 | `core/reading.py` `extract_text` | Done | Unit: `ReadingTests` |
+| REQ-33 | As a requester, I want to upload PDFs or Word files and have the text extracted. | Must | 8 | `core/reading.py` `extract_text` | Done | Unit: `ReadingTests` (PDF, text and Word, including tables) |
 | REQ-34 | As a reviewer, I want clauses segmented. | Must | 8 | `core/reading.py` `split_into_clauses` | Done | Unit: `SplittingTests` |
 | REQ-35 | As an administrator, I want a defined playbook subset with a reason for each category. | Must | 8 | Ten categories in `Provision`; `docs/playbook-selection.md`; `load_playbook` command | Done | Eval; manual |
 | REQ-36 | As Calder, I want a per-agreement-type playbook. | Should (ambiguity 3) | 10 | `Provision.agreement_types`, `applies_to` | Done | Unit: `AutomaticIdentificationTests`, including `test_a_provision_is_skipped_for_an_agreement_type_it_does_not_apply_to` |

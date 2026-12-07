@@ -8,6 +8,10 @@ import re
 from pathlib import Path
 
 import pdfplumber
+import docx
+from docx.table import Table
+from docx.text.paragraph import Paragraph
+from zipfile import BadZipFile
 from django.db import transaction
 from pdfminer.pdfdocument import PDFPasswordIncorrect
 from pdfplumber.utils.exceptions import MalformedPDFException, PdfminerException
@@ -75,8 +79,28 @@ def mark_failed(agreement, reason):
 
 # Step 1: get the text out of the file
 
+def docx_text(stream):
+    """The text of a Word file in reading order: paragraphs and table cells, one line each."""
+    try:
+        document = docx.Document(stream)
+    except (BadZipFile, KeyError, ValueError) as error:
+        raise ReadError("The Word file is damaged or is not a .docx file, and could not be opened.") from error
+    lines = []
+    for child in document.element.body.iterchildren():
+        if child.tag.endswith("}p"):
+            lines.append(Paragraph(child, document).text)
+        elif child.tag.endswith("}tbl"):
+            for row in Table(child, document).rows:
+                cells = []
+                for cell in row.cells:
+                    if cell.text not in cells:  # a merged cell is repeated by python-docx
+                        cells.append(cell.text)
+                lines.append(" ".join(cells))
+    return "\n".join(lines)
+
+
 def extract_text(stream, filename):
-    """Return the plain text of a PDF or .txt file. Raise ReadError when there is no usable text."""
+    """Return the plain text of a PDF, Word (.docx) or .txt file. Raise ReadError when there is no usable text."""
     suffix = Path(filename).suffix.lower()
     if suffix == ".txt":
         raw = stream.read()
@@ -92,6 +116,8 @@ def extract_text(stream, filename):
             raise ReadError("The PDF is password-protected.") from error
         except (PdfminerException, MalformedPDFException) as error:
             raise ReadError("The PDF is damaged and could not be opened.") from error
+    elif suffix == ".docx":
+        text = docx_text(stream)
     else:
         raise ReadError(f"Files ending in {suffix or '(nothing)'} cannot be read.")
 

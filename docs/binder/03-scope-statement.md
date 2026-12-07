@@ -3,7 +3,7 @@
 Scope comes from Project Brief v1 (Section 8), as amended by Change Notice 1 (9 Sep 2026).
 
 ## In scope (required baseline)
-- Intake: vendor, agreement type, business unit, needed-by date, document (PDF or plain text, up to 20 MB).
+- Intake: vendor, agreement type, business unit, needed-by date, document (PDF, Word .docx or plain text, up to 20 MB).
 - Text extraction and clause segmentation.
 - Identification of whether each playbook provision is present, with the supporting text and a confidence indicator.
 - Ten playbook provisions: uncapped liability, cap on liability, notice period to stop renewal, auto-renewal, termination for convenience, change of control, assignment restriction, insurance requirement, governing law, audit rights.
@@ -40,6 +40,7 @@ Scope comes from Project Brief v1 (Section 8), as amended by Change Notice 1 (9 
 - A chat interface over a contract, and any AI disposition of a flag without a person (brief Section 5).
 
 ## Deliberately not built, and known gaps
+- Older Word .doc files, images and other formats: refused with a message that says how to convert them. Word .docx is read.
 - Scanned PDFs: no OCR. They are marked "Could not read document" and wait for a person.
 - No email notifications.
 - A finished review cannot be reopened. A revised contract is a separate agreement linked to the original; the app does not compare the two texts.

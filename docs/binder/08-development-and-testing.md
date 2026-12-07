@@ -6,7 +6,7 @@ A web application, the Vendor Agreement Review Assistant, for Calder Industrial 
 
 - Django 6, Python 3.14, Postgres on the live site (SQLite on a laptop).
 - Four roles: requester, reviewer, approver, administrator.
-- Flow: a requester submits an agreement (PDF or .txt). A background step reads it and splits it into clauses. Text rules and Claude Haiku 4.5 find the playbook provisions. A reviewer decides on every finding (accept, dismiss or escalate, with a reason) and records an outcome: cleared, cleared with conditions, or escalated to the approver.
+- Flow: a requester submits an agreement (PDF, Word .docx or .txt). A background step reads it and splits it into clauses. Text rules and Claude Haiku 4.5 find the playbook provisions. A reviewer decides on every finding (accept, dismiss or escalate, with a reason) and records an outcome: cleared, cleared with conditions, or escalated to the approver.
 - The ten playbook provisions are in `seed/playbook.csv`. Two use text rules (insurance, audit rights); eight use the AI step.
 - The app works with the AI switched off. The provisions the AI looks for then wait on the manual screen, where a reviewer highlights words in a clause and tags them.
 - Findings with AI confidence below 0.9 are marked "check carefully" and listed last. Nothing is hidden.

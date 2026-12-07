@@ -25,9 +25,9 @@ You cannot review an agreement you submitted yourself.
 
 ## 2. Requester: submit an agreement
 1. Select Submit an agreement in the top menu.
-2. Fill in the form: Vendor, Agreement type, Business unit, Needed by, and the Document (a PDF or .txt file; scanned PDFs cannot be read).
+2. Fill in the form: Vendor, Agreement type, Business unit, Needed by, and the Document (a PDF, Word .docx or .txt file; scanned pages cannot be read).
 3. Select Submit. A message confirms it is waiting to be read.
-   - The needed-by date cannot be in the past. Files that are not PDF or .txt, are too large, or are not really PDFs are refused with a message.
+   - The needed-by date cannot be in the past. Files that are not PDF, .docx or .txt, are too large, or are not really the type their name says are refused (an old .doc file: save it as .docx first) with a message.
 4. Select My submissions to follow it. The Status column shows where it is:
    - Submitted, Reading document: the system is reading it. This takes seconds to a minute.
    - Waiting for identification, In review: a reviewer is working on it.

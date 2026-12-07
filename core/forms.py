@@ -7,8 +7,8 @@ from django.utils import timezone
 
 from .models import Agreement, AgreementNote, Disposition, Flag, FlagDecision, Provision
 
-# PDFs, plus plain text: the brief allows switching to the corpus's plain-text files (section 9).
-ALLOWED_EXTENSIONS = {".pdf", ".txt"}
+# PDFs and Word files (what vendors send), plus plain text (the corpus ships that way; brief section 9).
+ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
 
 
 def squash(text):
@@ -31,7 +31,7 @@ class AgreementForm(forms.ModelForm):
         help_texts = {
             "needed_by": "The date by which you need the answer, not the date the agreement is signed.",
             "business_unit": "The part of Calder that wants this agreement, for example Atlanta DC.",
-            "document": "A PDF or plain-text (.txt) file, up to 20 MB.",
+            "document": "A PDF, Word (.docx) or plain-text (.txt) file, up to 20 MB. Scanned pages (pictures of text) cannot be read.",
             "supersedes": "Leave blank for a new agreement. If this is a new draft of one you sent before, pick it, "
                           "and reviewers will see the earlier version and its outcome.",
         }
@@ -70,10 +70,10 @@ class AgreementForm(forms.ModelForm):
         """Refuse files that are the wrong type, too large, or not really PDFs."""
         document = self.cleaned_data.get("document")
         if not document:
-            raise forms.ValidationError("Attach the agreement (a PDF or .txt file).")
+            raise forms.ValidationError("Attach the agreement (a PDF, Word .docx or .txt file).")
         extension = Path(document.name).suffix.lower()
         if extension not in ALLOWED_EXTENSIONS:
-            raise forms.ValidationError("Upload a PDF or a plain-text (.txt) file.")
+            raise forms.ValidationError("Upload a PDF, a Word (.docx) file or a plain-text (.txt) file. Older Word .doc files: open them in Word and save as .docx first.")
         if document.size > settings.MAX_UPLOAD_MB * 1024 * 1024:
             raise forms.ValidationError(f"The file is larger than {settings.MAX_UPLOAD_MB} MB.")
         if extension == ".pdf":
@@ -82,6 +82,12 @@ class AgreementForm(forms.ModelForm):
             document.seek(0)
             if not first_bytes.startswith(b"%PDF"):
                 raise forms.ValidationError("That file is not a readable PDF.")
+        if extension == ".docx":
+            # A .docx file is a zip archive, which starts with "PK". A renamed file does not.
+            first_bytes = document.read(2)
+            document.seek(0)
+            if first_bytes != b"PK":
+                raise forms.ValidationError("That file is not a readable Word .docx file.")
         return document
 
 
