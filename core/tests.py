@@ -248,12 +248,12 @@ class IntakeTests(TestCase):
         url = reverse("agreement_detail", args=[agreement.pk])
 
         response = self.client.get(url, {"q": "INDEMNIFY"})  # capitals do not matter
-        self.assertContains(response, "1 of 2 clauses contain")
+        self.assertContains(response, "1 of 2 clauses")
         self.assertContains(response, "<mark>indemnify</mark>", html=False)
         self.assertNotContains(response, "laws of Georgia")
 
         empty = self.client.get(url, {"q": "arbitration"})
-        self.assertContains(empty, "0 of 2 clauses contain")
+        self.assertContains(empty, "0 of 2 clauses")
 
     def test_reviewers_can_open_any_agreement(self):
         self.submit_as("req")
@@ -600,14 +600,34 @@ class AdministratorSettingsTests(TestCase):
         self.assertNotContains(page, "Called the vendor")
         self.assertEqual(self.client.post(reverse("add_note", args=[self.agreement.pk]), {"text": "mine"}).status_code, 302)  # refused: redirected with a message, not a 403 error
 
+    def test_the_database_refuses_to_change_or_delete_the_decision_record(self):
+        from django.db import DatabaseError, connection
+        Disposition = self.agreement.dispositions.model
+        disposition = Disposition.objects.create(
+            agreement=self.agreement, decided_by=self.reviewer, outcome=Disposition.Outcome.CLEARED)
+        note = AgreementNote.objects.create(agreement=self.agreement, written_by=self.reviewer, text="first")
+        for change in (lambda: Disposition.objects.filter(pk=disposition.pk).update(conditions="edited"),
+                       lambda: Disposition.objects.filter(pk=disposition.pk).delete(),
+                       lambda: AgreementNote.objects.filter(pk=note.pk).update(text="edited")):
+            with self.assertRaises(DatabaseError):
+                with transaction.atomic():
+                    change()
+        note.refresh_from_db()
+        self.assertEqual(note.text, "first")
+        with connection.cursor() as cursor:  # the reporting views exist and answer
+            cursor.execute("SELECT COUNT(*) FROM v_agreement_summary")
+            self.assertEqual(cursor.fetchone()[0], 1)
+
     def test_documents_are_deleted_only_after_the_retention_period(self):
         from django.core.management import call_command
         from io import StringIO
         Disposition = self.agreement.dispositions.model
-        disposition = Disposition.objects.create(
-            agreement=self.agreement, decided_by=self.reviewer, outcome=Disposition.Outcome.CLEARED,
-        )
-        Disposition.objects.filter(pk=disposition.pk).update(decided_at=timezone.now() - timedelta(days=400))
+        from unittest import mock
+        # Dispositions cannot be updated (a database trigger refuses), so make this one old by creating it "then".
+        with mock.patch("django.utils.timezone.now", return_value=timezone.now() - timedelta(days=400)):
+            Disposition.objects.create(
+                agreement=self.agreement, decided_by=self.reviewer, outcome=Disposition.Outcome.CLEARED,
+            )
         self.agreement.status = Agreement.Status.CLEARED
         self.agreement.save(update_fields=["status"])
 

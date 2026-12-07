@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Ask the data · Calder Agreement Review{% endblock %}
+
+{% block content %}
+<h1>Ask the data</h1>
+<p>Questions the database can answer, each with the SQL that answers it. They are fixed and read-only: there is no
+  place to type SQL here, because the tables hold contract text. Two of them read from database views
+  (<code>v_provision_reliability</code> and <code>v_agreement_summary</code>). The decision record the answers come
+  from cannot be changed: the database itself refuses updates and deletes on it. Running on {{ engine }}.</p>
+
+{% for r in results %}
+  <section class="finding">
+    <h2>{{ r.title }}</h2>
+    <p>{{ r.question }}</p>
+    <pre><code>{{ r.sql }}</code></pre>
+    {% if r.rows %}
+      <table>
+        <thead><tr>{% for c in r.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in r.rows %}<tr>{% for cell in row %}<td>{{ cell|default_if_none:"—" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    {% else %}
+      <p>No rows.</p>
+    {% endif %}
+  </section>
+{% endfor %}
+{% endblock %}

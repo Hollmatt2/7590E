@@ -149,6 +149,14 @@ class ReviewTests(TestCase):
         self.client.login(username="req", password="pw")
         self.assertEqual(self.client.get(reverse("agreement_summary", args=[self.agreement.pk])).status_code, 302)
 
+    def test_ask_the_data_runs_every_saved_query_for_staff_only(self):
+        page = self.client.get(reverse("ask_the_data"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "v_provision_reliability")
+        self.assertContains(page, "Which provisions do reviewers dismiss most?")
+        self.client.login(username="req", password="pw")
+        self.assertEqual(self.client.get(reverse("ask_the_data")).status_code, 302)
+
     def test_only_the_approver_decides_an_escalated_agreement(self):
         Flag.objects.update(status=Flag.Status.ACCEPTED)
         Agreement.objects.filter(pk=self.agreement.pk).update(status=Agreement.Status.ESCALATED)

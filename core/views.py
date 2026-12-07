@@ -6,6 +6,8 @@ import re
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
+from django.db import connection
 from django.db.models import Count, Min, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -83,14 +85,27 @@ def agreement_detail(request, pk):
     # provision the automatic methods are weak at, and to answer "is that word anywhere in here?".
     search = request.GET.get("q", "").strip()
     clauses = list(agreement.clauses.all())
+    search_mode = "exact"
     if search:
-        pattern = re.compile(r"\s+".join(re.escape(piece) for piece in search.split()), re.IGNORECASE)
-        matches = [clause for clause in clauses if pattern.search(clause.text)]
+        matches = None
+        if connection.vendor == "postgresql":
+            # Postgres full-text search: word endings are ignored ("renew" finds "renewal"), best match first.
+            try:
+                query = SearchQuery(search, config="english", search_type="websearch")
+                found = agreement.clauses.annotate(rank=SearchRank(SearchVector("text", config="english"), query)).filter(
+                    rank__gt=0).order_by("-rank", "position")
+                matches, search_mode = list(found), "ranked"
+            except Exception:  # never lose the search because of the database feature
+                matches = None
+        if matches is None:
+            pattern = re.compile(r"\s+".join(re.escape(piece) for piece in search.split()), re.IGNORECASE)
+            matches = [clause for clause in clauses if pattern.search(clause.text)]
     else:
         matches = clauses
     return render(request, "core/agreement_detail.html", {
         "agreement": agreement,
         "search": search,
+        "search_mode": search_mode,
         "clauses": matches,
         "clause_total": len(clauses),
         "show_findings": show_findings,
@@ -411,6 +426,54 @@ def digest(request):
         "renewals_soon": sorted(soon, key=lambda f: f.notice_deadline),
         "today": today,
     })
+
+
+# Saved questions for the "Ask the data" page. Each is fixed SQL written here, run as a read-only query:
+# there is no box for typing SQL, because the tables hold contract text. (title, plain question, SQL, parameter name)
+ASK_THE_DATA = [
+    ("Which provisions do reviewers dismiss most?",
+     "A high count means that kind of finding is often wrong in practice.",
+     "SELECT provision, decided, dismissed FROM v_provision_reliability WHERE decided > 0 ORDER BY dismissed DESC, provision",
+     None),
+    ("Which agreements have waited more than 7 days?",
+     "Agreements still open a week after they were submitted.",
+     "SELECT vendor, status, needed_by FROM v_agreement_summary WHERE submitted_at < %s AND status IN "
+     "('submitted', 'processing', 'read_failed', 'awaiting_id', 'in_review', 'escalated') ORDER BY needed_by",
+     "week_ago"),
+    ("How many decisions has each person made?",
+     "Reviewer and approver workload, counted from the add-only decision record.",
+     "SELECT u.username, COUNT(*) AS decisions FROM core_flagdecision d JOIN core_user u ON u.id = d.decided_by_id "
+     "GROUP BY u.username ORDER BY decisions DESC",
+     None),
+    ("Which vendors have more than one agreement?",
+     "Vendors with a history worth reading before the next review.",
+     "SELECT v.name, COUNT(*) AS agreements FROM core_vendor v JOIN core_agreement a ON a.vendor_ref_id = v.id "
+     "GROUP BY v.name HAVING COUNT(*) > 1 ORDER BY agreements DESC",
+     None),
+    ("What was removed before review, and why?",
+     "Findings taken out during identification, kept for audit.",
+     "SELECT a.vendor, p.name AS provision, f.removed_reason FROM core_flag f JOIN core_agreement a ON a.id = f.agreement_id "
+     "JOIN core_provision p ON p.id = f.provision_id WHERE f.status = 'removed' ORDER BY f.removed_at DESC",
+     None),
+    ("How many findings does each agreement have?",
+     "From the agreement summary view; removed findings are counted separately.",
+     "SELECT vendor, status, findings, removed_findings FROM v_agreement_summary ORDER BY findings DESC, vendor",
+     None),
+]
+
+
+@role_required(*STAFF_ROLES)
+def ask_the_data(request):
+    """Run the saved questions and show each one's SQL beside its result."""
+    parameters = {"week_ago": timezone.now() - timezone.timedelta(days=7)}
+    results = []
+    with connection.cursor() as cursor:
+        for title, question, sql, parameter in ASK_THE_DATA:
+            cursor.execute(sql, [parameters[parameter]] if parameter else None)
+            columns = [column[0] for column in cursor.description]
+            results.append({"title": title, "question": question, "sql": sql, "columns": columns,
+                            "rows": cursor.fetchall()})
+    return render(request, "core/ask_the_data.html", {"results": results, "engine": connection.vendor})
 
 
 @role_required(*STAFF_ROLES)

@@ -131,8 +131,8 @@
     {% if search %}<a href="{% url 'agreement_detail' agreement.pk %}">Clear</a>{% endif %}
   </form>
   {% if search %}
-    <p>{{ clauses|length }} of {{ clause_total }} clause{{ clause_total|pluralize }} contain
-      &ldquo;{{ search }}&rdquo;.</p>
+    <p>{{ clauses|length }} of {{ clause_total }} clause{{ clause_total|pluralize }}
+      {% if search_mode == "ranked" %}match &ldquo;{{ search }}&rdquo; by meaning of the words (endings ignored, best match first){% else %}contain the exact words &ldquo;{{ search }}&rdquo;{% endif %}.</p>
   {% endif %}
   <ol class="clauses">
     {% for clause in clauses %}

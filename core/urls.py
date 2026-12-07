@@ -10,6 +10,7 @@ urlpatterns = [
     path("reports/", views.reports, name="reports"),
     path("digest/", views.digest, name="digest"),
     path("agreements/<int:pk>/summary/", views.agreement_summary, name="agreement_summary"),
+    path("data/", views.ask_the_data, name="ask_the_data"),
     path("renewals/", views.renewals, name="renewals"),
     path("vendors/", views.vendors, name="vendors"),
     path("vendors/<int:pk>/", views.vendor_history, name="vendor_history"),

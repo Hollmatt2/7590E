@@ -45,6 +45,7 @@
           <a href="{% url 'vendors' %}"{% if page == "vendors" %} aria-current="page"{% endif %}>Vendors</a>
           <a href="{% url 'renewals' %}"{% if page == "renewals" %} aria-current="page"{% endif %}>Renewals</a>
           <a href="{% url 'digest' %}"{% if page == "digest" %} aria-current="page"{% endif %}>This week</a>
+          <a href="{% url 'ask_the_data' %}"{% if page == "ask_the_data" %} aria-current="page"{% endif %}>Ask the data</a>
         {% endif %}
         {# Only requesters submit. An administrator can, as an exception, so that link says so and is plain text weight. #}
         {% if user.role == "requester" or user.role == "admin" %}
