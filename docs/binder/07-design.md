@@ -70,7 +70,7 @@ flowchart TD
     L --> ADM["/admin/<br/>Provisions, Users, Configuration<br/>administrator"]
 ```
 
-The review page returns 403 unless `can_review` is true: the user is a reviewer or approver (an approver only for escalated agreements), the agreement is in a reviewable status, and the user did not submit it. Requesters see the outcome and conditions on the detail page, not the findings.
+The review page refuses the request (a redirect to the starting page with a message, not an error page) unless `can_review` is true: the user is a reviewer or approver (an approver only for escalated agreements), the agreement is in a reviewable status, and the user did not submit it. Requesters see the outcome and conditions on the detail page, not the findings.
 
 ## 7.3 Wireframes
 

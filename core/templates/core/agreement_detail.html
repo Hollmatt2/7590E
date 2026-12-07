@@ -18,6 +18,15 @@
   </td></tr>
 </table>
 
+{% if agreement.supersedes %}
+  <p>This is a revised version of
+    {% if can_see_earlier %}<a href="{% url 'agreement_detail' agreement.supersedes.pk %}">{{ agreement.supersedes.vendor }}, submitted {{ agreement.supersedes.submitted_at|date:"M j, Y" }}</a>
+    ({{ agreement.supersedes.get_status_display }}){% else %}an earlier submission{% endif %}.</p>
+{% endif %}
+{% for later in later_versions %}
+  <p>A revised version was submitted: <a href="{% url 'agreement_detail' later.pk %}">{{ later.vendor }}, {{ later.submitted_at|date:"M j, Y" }}</a> ({{ later.get_status_display }}).</p>
+{% endfor %}
+
 {% if agreement.read_error %}
   <p class="errorlist">The document could not be read. {{ agreement.read_error }}</p>
 {% endif %}

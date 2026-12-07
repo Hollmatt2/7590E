@@ -117,12 +117,42 @@ class IntakeTests(TestCase):
         self.assertContains(response, "already past")
         self.assertFalse(Agreement.objects.exists())
 
+    def test_a_refused_page_explains_itself_instead_of_showing_an_error(self):
+        self.submit_as("req")
+        agreement = Agreement.objects.get()
+        self.client.login(username="other", password="pw")
+        response = self.client.get(reverse("agreement_detail", args=[agreement.pk]), follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "submitted by someone else")
+        self.assertContains(response, "not a fault")
+        self.client.login(username="req", password="pw")
+        response = self.client.get(reverse("work_queue"), follow=True)
+        self.assertContains(response, "not part of the Requester role")
+
+    def test_a_revision_links_to_the_original_and_back(self):
+        self.submit_as("req")
+        original = Agreement.objects.get()
+        response = self.submit_as("req", supersedes=original.pk, vendor="Acme v2")
+        revision = Agreement.objects.get(vendor="Acme v2")
+        self.assertEqual(revision.supersedes, original)
+        page = self.client.get(reverse("agreement_detail", args=[revision.pk]))
+        self.assertContains(page, "This is a revised version of")
+        page = self.client.get(reverse("agreement_detail", args=[original.pk]))
+        self.assertContains(page, "A revised version was submitted")
+
+    def test_a_requester_cannot_link_to_someone_elses_agreement(self):
+        self.submit_as("other")
+        theirs = Agreement.objects.get()
+        response = self.submit_as("req", supersedes=theirs.pk)
+        self.assertContains(response, "Select a valid choice")
+        self.assertEqual(Agreement.objects.count(), 1)
+
     def test_requesters_cannot_open_someone_elses_agreement(self):
         self.submit_as("req")
         agreement = Agreement.objects.get()
         self.client.login(username="other", password="pw")
-        self.assertEqual(self.client.get(reverse("agreement_detail", args=[agreement.pk])).status_code, 403)
-        self.assertEqual(self.client.get(reverse("agreement_document", args=[agreement.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("agreement_detail", args=[agreement.pk])).status_code, 302)  # refused: redirected with a message, not a 403 error
+        self.assertEqual(self.client.get(reverse("agreement_document", args=[agreement.pk])).status_code, 302)  # refused: redirected with a message, not a 403 error
 
     def test_the_identification_page_offers_tagging(self):
         """Clauses carry their id so highlighted words can be tagged without retyping them."""
@@ -345,7 +375,7 @@ class IdentificationTests(TestCase):
 
     def test_requesters_cannot_identify(self):
         self.client.login(username="req", password="pw")
-        self.assertEqual(self.client.get(reverse("identify", args=[self.agreement.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("identify", args=[self.agreement.pk])).status_code, 302)  # refused: redirected with a message, not a 403 error
 
     def test_finishing_sends_the_agreement_to_review(self):
         self.add_finding("governed by the laws of the State of Georgia")
@@ -361,13 +391,13 @@ class IdentificationTests(TestCase):
         flag = Flag.objects.get()
         Agreement.objects.filter(pk=self.agreement.pk).update(status=Agreement.Status.IN_REVIEW)
         response = self.client.post(reverse("remove_finding", args=[self.agreement.pk, flag.pk]))
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 302)  # refused: redirected with a message, not a 403 error
         self.assertTrue(Flag.objects.filter(pk=flag.pk).exists())
 
     def test_the_work_queue_is_for_staff_only(self):
         self.assertContains(self.client.get(reverse("work_queue")), "Acme")
         self.client.login(username="req", password="pw")
-        self.assertEqual(self.client.get(reverse("work_queue")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("work_queue")).status_code, 302)  # refused: redirected with a message, not a 403 error
 
     def test_the_database_refuses_a_confidence_above_one(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
@@ -413,7 +443,7 @@ class AdministratorSettingsTests(TestCase):
         self.client.login(username="req", password="pw")
         page = self.client.get(reverse("agreement_detail", args=[self.agreement.pk]))
         self.assertNotContains(page, "Called the vendor")
-        self.assertEqual(self.client.post(reverse("add_note", args=[self.agreement.pk]), {"text": "mine"}).status_code, 403)
+        self.assertEqual(self.client.post(reverse("add_note", args=[self.agreement.pk]), {"text": "mine"}).status_code, 302)  # refused: redirected with a message, not a 403 error
 
     def test_documents_are_deleted_only_after_the_retention_period(self):
         from django.core.management import call_command

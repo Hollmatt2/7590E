@@ -19,6 +19,10 @@ from .review import (
     ReviewError, allowed_outcomes, audit_history, record_decision, record_disposition, undecided_count,
 )
 
+# Said when someone cannot review an agreement right now: wrong role, wrong stage, or their own submission.
+REVIEW_REFUSAL = ("You cannot review that agreement. Review is for reviewers and approvers, only while the agreement "
+                  "is in review (escalated ones: approvers only), and never for the person who submitted it.")
+
 # The work queue's sections, in order: a heading, and the statuses listed under it.
 QUEUE_SECTIONS = [
     ("Waiting for identification", [Agreement.Status.AWAITING_IDENTIFICATION]),
@@ -40,7 +44,7 @@ def home(request):
 def submit_agreement(request):
     """Intake, workflow stage 1: the agreement's details and the document itself."""
     if request.method == "POST":
-        form = AgreementForm(request.POST, request.FILES)
+        form = AgreementForm(request.POST, request.FILES, user=request.user)
         if form.is_valid():
             agreement = form.save(commit=False)
             agreement.submitted_by = request.user
@@ -50,7 +54,7 @@ def submit_agreement(request):
                 f"No email is sent: look at My submissions for its status.")
             return redirect("agreement_detail", pk=agreement.pk)
     else:
-        form = AgreementForm()
+        form = AgreementForm(user=request.user)
     return render(request, "core/submit.html", {"form": form})
 
 
@@ -66,7 +70,7 @@ def agreement_detail(request, pk):
     """One agreement: details, outcome, findings, history and clauses. Requesters can open only their own."""
     agreement = get_object_or_404(Agreement, pk=pk)
     if not can_view_agreement(request.user, agreement):
-        raise PermissionDenied
+        raise PermissionDenied("That agreement was submitted by someone else, so it is not in your list.")
     # Requesters see the status and the outcome, not the findings. This is a default; see the ambiguity log.
     show_findings = request.user.role in STAFF_ROLES
     # Searching the clauses: exact words, any spacing, capitals ignored. A reviewer uses it to check a
@@ -84,6 +88,8 @@ def agreement_detail(request, pk):
         "clauses": matches,
         "clause_total": len(clauses),
         "show_findings": show_findings,
+        "can_see_earlier": bool(agreement.supersedes) and can_view_agreement(request.user, agreement.supersedes),
+        "later_versions": [a for a in agreement.revisions.all() if can_view_agreement(request.user, a)],
         # Reviewer notes are internal: a requester sees the outcome, not the deliberation (ambiguity log, question 6).
         "notes": agreement.notes.select_related("written_by") if show_findings else [],
         "history": audit_history(agreement) if show_findings else [],
@@ -99,7 +105,7 @@ def agreement_document(request, pk):
     """Send the uploaded file after the same permission check. Documents are never public (brief, section 3)."""
     agreement = get_object_or_404(Agreement, pk=pk)
     if not can_view_agreement(request.user, agreement):
-        raise PermissionDenied
+        raise PermissionDenied("That agreement was submitted by someone else, so it is not in your list.")
     if not agreement.document:
         raise Http404("The document was deleted under the retention rule; the review record remains.")
     filename = agreement.document.name.rsplit("/", 1)[-1]
@@ -172,7 +178,7 @@ def remove_finding(request, pk, flag_pk):
     """Undo a finding added by mistake. Only allowed before review starts."""
     flag = get_object_or_404(Flag, pk=flag_pk, agreement_id=pk)
     if flag.agreement.status != Agreement.Status.AWAITING_IDENTIFICATION:
-        raise PermissionDenied  # once review starts, findings are part of the record
+        raise PermissionDenied("Findings cannot be removed once review has started; they are part of the record.")
     flag.delete()
     messages.success(request, f"Removed {flag.provision}.")
     return redirect("identify", pk=pk)
@@ -195,7 +201,7 @@ def review(request, pk):
     """Review, workflow stages 7 and 8: decide each finding, then record the agreement's outcome."""
     agreement = get_object_or_404(Agreement, pk=pk)
     if not can_review(request.user, agreement):
-        raise PermissionDenied
+        raise PermissionDenied(REVIEW_REFUSAL)
     return render_review(request, agreement)
 
 
@@ -225,7 +231,7 @@ def decide_flag(request, pk, flag_pk):
     """Record one decision (accept, dismiss or escalate) on one finding, with its reason."""
     flag = get_object_or_404(Flag.objects.select_related("agreement", "provision"), pk=flag_pk, agreement_id=pk)
     if not can_review(request.user, flag.agreement):
-        raise PermissionDenied
+        raise PermissionDenied(REVIEW_REFUSAL)
     form = DecisionForm(request.POST, prefix=f"flag{flag.pk}")
     if not form.is_valid():
         return render_review(request, flag.agreement, bound_forms={flag.pk: form})
@@ -240,7 +246,7 @@ def add_missed_finding(request, pk):
     """During review, add a provision that identification missed. It starts open, like every other finding."""
     agreement = get_object_or_404(Agreement, pk=pk)
     if not can_review(request.user, agreement):
-        raise PermissionDenied
+        raise PermissionDenied(REVIEW_REFUSAL)
     form = FindingForm(request.POST, agreement=agreement)
     if not form.is_valid():
         return render_review(request, agreement, finding_form=form)
@@ -257,7 +263,7 @@ def dispose(request, pk):
     """Record the outcome for the whole agreement: cleared, cleared with conditions, or escalated."""
     agreement = get_object_or_404(Agreement, pk=pk)
     if not can_review(request.user, agreement):
-        raise PermissionDenied
+        raise PermissionDenied(REVIEW_REFUSAL)
     form = DispositionForm(request.POST, outcomes=allowed_outcomes(agreement))
     if not form.is_valid():
         return render_review(request, agreement, disposition_form=form)

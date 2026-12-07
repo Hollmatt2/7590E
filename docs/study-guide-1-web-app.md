@@ -239,7 +239,7 @@ def role_required(*roles):
     return decorator
 ```
 A decorator is a wrapper placed above a function with `@`. This one wraps a page so that visitors who are not
-logged in go to the login page, and logged-in users with the wrong role get a 403 "Forbidden" page.
+logged in go to the login page, and logged-in users with the wrong role are sent back to their starting page with a plain message (`core/middleware.py`), not an error page.
 
 ---
 

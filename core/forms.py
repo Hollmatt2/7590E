@@ -21,17 +21,28 @@ class AgreementForm(forms.ModelForm):
 
     class Meta:
         model = Agreement
-        fields = ["vendor", "agreement_type", "business_unit", "needed_by", "document"]
+        fields = ["vendor", "agreement_type", "business_unit", "needed_by", "supersedes", "document"]
         widgets = {"needed_by": forms.DateInput(attrs={"type": "date"})}  # the browser shows a date picker
-        labels = {"needed_by": "Needed by (when you need the review finished)", "document": "Agreement file"}
+        labels = {
+            "needed_by": "Needed by (when you need the review finished)",
+            "document": "Agreement file",
+            "supersedes": "Revised version of an earlier submission (optional)",
+        }
         help_texts = {
             "needed_by": "The date by which you need the answer, not the date the agreement is signed.",
             "business_unit": "The part of Calder that wants this agreement, for example Atlanta DC.",
             "document": "A PDF or plain-text (.txt) file, up to 20 MB.",
+            "supersedes": "Leave blank for a new agreement. If this is a new draft of one you sent before, pick it, "
+                          "and reviewers will see the earlier version and its outcome.",
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        # Staff can link to any agreement; a requester only to their own, so the list never reveals others.
+        earlier = Agreement.objects.order_by("-submitted_at")
+        if user is not None and user.role not in {"reviewer", "approver", "admin"}:
+            earlier = earlier.filter(submitted_by=user)
+        self.fields["supersedes"].queryset = earlier
         # The model allows an empty document (it is deleted later under the retention rule),
         # but a new submission must always have one.
         self.fields["document"].required = True

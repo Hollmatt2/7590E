@@ -38,7 +38,7 @@ manages users and the playbook.
 **`core/views.py`**: one function per page. Each one checks who is asking before doing anything: login first
 (`@login_required`), then role or ownership. Submitting only saves the file; reading happens elsewhere. Bad
 input: an unknown agreement number gives "404 Not Found"; the wrong role or someone else's agreement gives
-"403 Forbidden"; invalid form input redisplays the page with the error.
+a redirect to the starting page with a message (core/middleware.py); invalid form input redisplays the page with the error.
 
 **`core/forms.py`**: the intake form (refuses the wrong file type, files over 20 MB, a non-PDF renamed to
 .pdf, a needed-by date in the past), the findings form (refuses supporting words that are not in the chosen

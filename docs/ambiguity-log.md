@@ -123,7 +123,7 @@ Is a review complete when every flag has a disposition, or when the Reviewer say
 ### 9. Can a Reviewer approve an agreement they submitted? (brief, section 3)
 - What the app does now: no. Nobody reviews an agreement they submitted.
 - Options considered: allow it, since a small team may have nobody else free; forbid it.
-- Decision: forbid it (2026-09-14, drafted from the app's behavior; confirm).
+- Decision: forbid it (2026-09-14; confirmed by Matt 2026-12-07).
 - Reasoning: separation of duties. The person who wants the contract signed has an interest in it clearing,
   and a record showing the requester cleared their own agreement is worth nothing to Legal. Calder has two
   attorneys but also a procurement team, so somebody else is always available.
@@ -135,7 +135,7 @@ Is a review complete when every flag has a disposition, or when the Reviewer say
 - What the app does now: four separate roles.
 - Options considered: four roles as the brief lists them; three, with Approver as a permission some Reviewers
   hold.
-- Decision: keep four (2026-09-14, drafted; confirm).
+- Decision: keep four (2026-09-14; confirmed by Matt 2026-12-07).
 - Reasoning: the brief allows three if it can be justified, and the argument for merging is that Calder has
   one Associate General Counsel, so the Approver role has one holder. The argument against is stronger here:
   final disposition on escalated items is exactly the boundary Legal cares about, and a role makes that
@@ -145,20 +145,26 @@ Is a review complete when every flag has a disposition, or when the Reviewer say
   not a redesign.
 
 ### 11. What does a user see without permission: hidden, or visible but locked? (section 3)
-- What the app does now: links are hidden; opening the address directly gives a "403 Forbidden" page.
-- Options considered: hide what a user cannot use; show it disabled with an explanation.
-- Decision: hide the links, and refuse the address with 403 Forbidden (2026-09-14, drafted; confirm).
-- Reasoning: showing a requester a Work queue link they cannot open teaches them the tool is not for them.
-  Hiding keeps each role's screen to what that role does. The permission check lives on the server either
-  way, so hiding is presentation, not protection.
-- Consequence for the design: the navigation is built per role in `base.html`; every view carries its own
-  `role_required` check, so typing an address gives 403 rather than a page.
+- What the app does now: links a role cannot use are hidden. If the person opens the address anyway, they go back
+  to their own starting page with a message saying the page is not part of their role and that this is how the
+  app is set up, not a fault.
+- Options considered: hide what a user cannot use; show it disabled with an explanation; refuse the address with
+  a "403 Forbidden" error page.
+- Decision: hide the links, and answer a typed address with a plain message, not an error page (first drafted
+  2026-09-14 with the 403 page; changed by Matt 2026-12-07).
+- Reasoning: Matt's objection to the 403 page was that people read an error as "maybe I do have access and
+  something is broken". A message that says the page belongs to another role and that nothing is wrong answers
+  that. Hiding the links keeps each role's screen to what that role does. The permission check still runs on the
+  server for every page, so hiding is presentation and the check is the protection.
+- Consequence for the design: `FriendlyRefusalMiddleware` (`core/middleware.py`) catches a refusal, adds the
+  message and redirects to `home`, which sends each role to its own start page. The refused action does not run,
+  so a refused POST changes no data. Tests assert a redirect and the message.
 
 ### 12. Is escalation a state or a separate queue? (section 4)
 - What the app does now: a status, shown as its own section of the work queue. Only the approver finishes it.
 - Options considered: escalation as a status on the agreement; escalation as a separate queue with its own
   list and rules.
-- Decision: a status, shown as its own section of the work queue (2026-09-14, drafted; confirm).
+- Decision: a status, shown as its own section of the work queue (2026-09-14; confirmed by Matt 2026-12-07).
 - Reasoning: the agreement is still the unit of work, and a second queue would mean two places to look and
   two things to keep in step. A status with its own section in the queue gives the approver the same view
   without splitting the model.
@@ -168,7 +174,7 @@ Is a review complete when every flag has a disposition, or when the Reviewer say
 ### 13. Can a completed review be reopened, and what happens to the earlier record? (section 4)
 - What the app does now: it cannot be reopened.
 - Options considered: allow reopening, keeping the earlier record; allow it and replace the record; forbid it.
-- Decision: forbid reopening for now (2026-09-14, drafted; confirm).
+- Decision: forbid reopening for now (2026-09-14; confirmed by Matt 2026-12-07).
 - Reasoning: the value of the record is that it cannot be edited after the fact. A revised contract is a new
   agreement, not a rewrite of the old review. The honest cost is a reviewer who records the wrong outcome and
   cannot correct it, which a usability session may well raise; the answer would be a correcting entry, never
@@ -176,22 +182,24 @@ Is a review complete when every flag has a disposition, or when the Reviewer say
 - Consequence for the design: statuses move forward only, and dispositions are add-only rows. If reopening is
   added later it will be a new disposition on top of the old one, leaving both in the history.
 
-### 14. How does a revised resubmission relate to the original agreement? (section 4)
-- What the app does now: it is a separate agreement with no link to the original.
+### 14. How does a revised resubmission relate to the original agreement? (brief, section 4)
+- What the app does now: the intake form has an optional "Revised version of an earlier submission" field. The
+  new agreement stores a link (`Agreement.supersedes`). Its page says "This is a revised version of..." with the
+  earlier agreement's status, and the earlier page says that a revised version was submitted.
 - Options considered: a resubmission is an unrelated agreement; a resubmission links to the original as a new
   version.
-- Decision: unrelated for now, and worth fixing (2026-09-14, drafted; confirm).
-- Reasoning: it is the one place where the current design loses something real. Calder's reviewers will ask
-  what changed since the last draft, and today they have to find the earlier agreement by name. The work is a
-  link between agreements and a way to show the earlier review, which is stretch alongside vendor history.
-- Consequence for the design: nothing in the schema stops it later; adding a nullable `supersedes` link to
-  Agreement would be one migration. Recorded in the known-issues list so it is not discovered in December.
+- Decision: link to the original (first drafted 2026-09-14 as unrelated; changed by Matt 2026-12-07, who said a
+  revision should attach to the original).
+- Reasoning: Calder's reviewers will ask what changed since the last draft. Both agreements and both reviews
+  stay whole, so the record of the first review is never edited; the link only connects them.
+- Consequence for the design: nullable self-link, migration 0009. A requester can link only to their own
+  agreements; staff can link to any. Not built: a side-by-side comparison of the two texts, which stays future work.
 
 ### 15. If one finding is escalated, must the whole agreement be escalated?
 - What the app does now: yes.
 - Options considered: one escalated finding escalates the agreement; the reviewer chooses the outcome
   regardless of individual findings.
-- Decision: one escalated finding escalates the agreement (2026-09-14, drafted; confirm).
+- Decision: one escalated finding escalates the agreement (2026-09-14; confirmed by Matt 2026-12-07).
 - Reasoning: escalation means "somebody senior has to see this". Letting a reviewer clear an agreement that
   contains an escalated finding would make escalation advisory, and the point of the flag is that it is not.
 - Consequence for the design: `allowed_outcomes` returns only Escalated while any flag is escalated, and the

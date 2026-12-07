@@ -23,5 +23,5 @@
 
 ## Cost
 - No project budget was set. Running costs I can state: AI evaluation of 40 contracts with Haiku 4.5 cost $0.88 (`docs/evaluation-ai-2026-09-17.md`).
-- [CONFIRM: monthly cost of the Lightsail server, if you want to report it. It is not recorded in the repo.]
+- The Lightsail server that hosts the app costs about $44 a month.
 - No dollar figure for time saved is claimed. The brief gives no data to support one.

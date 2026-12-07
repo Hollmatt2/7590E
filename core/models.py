@@ -137,6 +137,11 @@ class Agreement(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="submitted_agreements"
     )
     submitted_at = models.DateTimeField(auto_now_add=True)
+    # Set when this is a revised version of an earlier submission (ambiguity log, question 14). Both
+    # agreements and both reviews stay as they are; the link only connects them.
+    supersedes = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="revisions"
+    )
 
     @property
     def status_help(self):

@@ -69,7 +69,7 @@ An agreement "Waiting for identification" has had the text rules and AI run wher
 Select Reports for waiting agreements by stage and the provisions found most often, with how many were Accepted, Dismissed and Escalated. Chapter 10, section 5, explains the columns.
 
 ## 8. If something goes wrong
-- "Forbidden" page: you do not have that role, or you are trying to review your own submission.
+- A message saying a page "is not part of your role": you opened a page that belongs to another role, or you tried to review your own submission. Nothing is broken, and you are returned to your starting page.
 - An agreement stays under "Not read yet": tell the administrator. The reading step may have stopped.
 - No findings on an agreement you expected to have some: the AI may have been unavailable. Use the clause search and "Add a finding identification missed".
 - No email notifications are sent. Check the Work queue or My submissions.

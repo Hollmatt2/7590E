@@ -42,5 +42,5 @@ Scope comes from Project Brief v1 (Section 8), as amended by Change Notice 1 (9 
 ## Deliberately not built, and known gaps
 - Scanned PDFs: no OCR. They are marked "Could not read document" and wait for a person.
 - No email notifications.
-- A finished review cannot be reopened. A revised contract is a separate agreement.
+- A finished review cannot be reopened. A revised contract is a separate agreement linked to the original; the app does not compare the two texts.
 - Full list: `docs/known-issues.md`.

@@ -104,14 +104,14 @@ class ReviewTests(TestCase):
     def test_only_the_approver_decides_an_escalated_agreement(self):
         Flag.objects.update(status=Flag.Status.ACCEPTED)
         Agreement.objects.filter(pk=self.agreement.pk).update(status=Agreement.Status.ESCALATED)
-        self.assertEqual(self.dispose("cleared").status_code, 403)  # the reviewer is refused
+        self.assertEqual(self.dispose("cleared").status_code, 302)  # refused: redirected with a message, not a 403 error  # the reviewer is refused
         self.client.login(username="app", password="pw")
         self.dispose("cleared")
         self.assertEqual(self.status(), Agreement.Status.CLEARED)
 
     def test_nobody_reviews_an_agreement_they_submitted(self):
         Agreement.objects.filter(pk=self.agreement.pk).update(submitted_by=self.reviewer)
-        self.assertEqual(self.client.get(reverse("review", args=[self.agreement.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("review", args=[self.agreement.pk])).status_code, 302)  # refused: redirected with a message, not a 403 error
 
     def test_a_finding_with_decisions_cannot_be_deleted(self):
         self.decide(self.cap, "accept")
@@ -130,7 +130,7 @@ class ReviewTests(TestCase):
     def test_reports_count_the_provisions_found_and_are_for_staff_only(self):
         self.assertContains(self.client.get(reverse("reports")), "<td>Cap on liability</td><td>1</td>")
         self.client.login(username="req", password="pw")
-        self.assertEqual(self.client.get(reverse("reports")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("reports")).status_code, 302)  # refused: redirected with a message, not a 403 error
 
     def test_a_reviewer_can_add_a_finding_identification_missed(self):
         missed = Provision.objects.create(name="Assignment restriction")
@@ -184,7 +184,7 @@ class DecidedListTests(TestCase):
 
     def test_requesters_cannot_open_the_decided_list(self):
         self.client.login(username="req", password="pw")
-        self.assertEqual(self.client.get(reverse("decided")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("decided")).status_code, 302)  # refused: redirected with a message, not a 403 error
 
     def test_an_approver_does_not_see_the_requester_links(self):
         self.client.login(username="app", password="pw")
