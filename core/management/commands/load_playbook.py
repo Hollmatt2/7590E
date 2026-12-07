@@ -44,10 +44,16 @@ class Command(BaseCommand):
             keywords = "\n".join(k.strip() for k in (row.get("keywords") or "").split(";") if k.strip())
             # Agreement types are semicolon-separated in the CSV; empty means every type.
             types = ",".join(t.strip() for t in (row.get("agreement_types") or "").split(";") if t.strip())
+            def percent(column):
+                value = (row.get(column) or "").strip()
+                return int(value) if value else None
+
             _, created = Provision.objects.update_or_create(
                 name=name,
                 defaults={"cuad_category": category, "default_severity": severity, "method": method,
-                          "definition": definition, "keywords": keywords, "agreement_types": types},
+                          "definition": definition, "keywords": keywords, "agreement_types": types,
+                          "measured_recall": percent("measured_recall"),
+                          "measured_false_flag_rate": percent("measured_false_flags")},
             )
             self.stdout.write(f"{'Added' if created else 'Updated'} {name} ({method})")
 

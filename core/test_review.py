@@ -101,6 +101,15 @@ class ReviewTests(TestCase):
         self.dispose("escalated")
         self.assertEqual(self.status(), Agreement.Status.ESCALATED)
 
+    def test_the_review_page_shows_how_reliable_each_kind_of_finding_is(self):
+        provision = Flag.objects.first().provision
+        provision.measured_recall, provision.measured_false_flag_rate = 26, 75
+        provision.save()
+        page = self.client.get(reverse("review", args=[self.agreement.pk]))
+        self.assertContains(page, "26%")
+        self.assertContains(page, "75%")
+        self.assertContains(page, "Treat this one as a hint")
+
     def test_only_the_approver_decides_an_escalated_agreement(self):
         Flag.objects.update(status=Flag.Status.ACCEPTED)
         Agreement.objects.filter(pk=self.agreement.pk).update(status=Agreement.Status.ESCALATED)

@@ -11,6 +11,7 @@ urlpatterns = [
     path("agreements/new/", views.submit_agreement, name="submit_agreement"),
     path("agreements/mine/", views.my_submissions, name="my_submissions"),
     path("agreements/<int:pk>/", views.agreement_detail, name="agreement_detail"),
+    path("agreements/<int:pk>/compare/", views.compare_versions, name="compare_versions"),
     path("agreements/<int:pk>/document/", views.agreement_document, name="agreement_document"),
     path("agreements/<int:pk>/identify/", views.identify, name="identify"),
     path("agreements/<int:pk>/identify/finish/", views.finish_identification, name="finish_identification"),

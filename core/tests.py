@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import Agreement, AgreementNote, Clause, Configuration, Flag, Provision, Severity, User
+from .compare import compare_clauses, summarize
 from .reading import read_agreement, split_into_clauses
 
 # Tests save uploads in a throwaway folder, never in the real media/ folder.
@@ -232,6 +233,50 @@ class IntakeTests(TestCase):
         agreement = Agreement.objects.get()
         self.client.login(username="rev", password="pw")
         self.assertEqual(self.client.get(reverse("agreement_detail", args=[agreement.pk])).status_code, 200)
+
+
+class CompareTests(TestCase):
+    OLD = [(1, "1. Term. One year."), (2, "2. Fees. Payable in thirty days."), (3, "3. Governing Law. Georgia."),
+           (4, "4. Notices. In writing.")]
+    NEW = [(1, "1. Term. One year."), (2, "2. Fees. Payable in sixty days."), (3, "3. Governing Law. Georgia."),
+           (4, "4. Insurance. Each party keeps cover."), (5, "5. Notices. In writing.")]
+
+    def test_it_finds_changed_added_removed_and_unchanged_clauses(self):
+        counts = summarize(compare_clauses(self.OLD, self.NEW))
+        self.assertEqual(counts, {"same": 3, "changed": 1, "added": 1, "removed": 0})
+        counts = summarize(compare_clauses(self.OLD, self.NEW[:3]))
+        self.assertEqual(counts["removed"], 1)
+
+    def test_reworded_words_are_marked_and_markup_is_escaped(self):
+        rows = compare_clauses([(1, "Pay in <b>thirty</b> days within the term of this agreement.")],
+                               [(1, "Pay in <b>sixty</b> days within the term of this agreement.")])
+        row = rows[0]
+        self.assertEqual(row["kind"], "changed")
+        self.assertIn("<del>&lt;b&gt;thirty&lt;/b&gt;</del>", row["old_html"])
+        self.assertIn("<ins>&lt;b&gt;sixty&lt;/b&gt;</ins>", row["new_html"])
+
+    def test_the_page_compares_a_revision_with_the_original(self):
+        req = User.objects.create_user("req", password="pw", role=User.Role.REQUESTER)
+        other = User.objects.create_user("other", password="pw", role=User.Role.REQUESTER)
+        def make(text_pairs, **extra):
+            a = Agreement.objects.create(vendor="Acme", agreement_type="services", business_unit="HQ",
+                                         needed_by=timezone.localdate(), submitted_by=req, **extra)
+            for pos, text in text_pairs:
+                Clause.objects.create(agreement=a, position=pos, text=text)
+            return a
+        first = make(self.OLD)
+        second = make(self.NEW, supersedes=first)
+        self.client.login(username="req", password="pw")
+        page = self.client.get(reverse("compare_versions", args=[second.pk]))
+        self.assertContains(page, "1 reworded")
+        self.assertContains(page, "1 added")
+        self.assertContains(page, "<ins>sixty</ins>")
+        self.assertContains(self.client.get(reverse("agreement_detail", args=[second.pk])), "See what changed")
+        self.client.login(username="other", password="pw")  # someone else's agreements: refused with a message
+        self.assertEqual(self.client.get(reverse("compare_versions", args=[second.pk])).status_code, 302)
+        self.client.login(username="req", password="pw")
+        page = self.client.get(reverse("compare_versions", args=[first.pk]), follow=True)  # not a revision
+        self.assertContains(page, "nothing to compare")
 
 
 class SplittingTests(SimpleTestCase):

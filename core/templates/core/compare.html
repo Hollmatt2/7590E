@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}What changed · {{ agreement.vendor }} · Calder Agreement Review{% endblock %}
+
+{% block content %}
+<h1>What changed: {{ agreement.vendor }}</h1>
+<p>Comparing <a href="{% url 'agreement_detail' agreement.pk %}">this version</a> (submitted
+  {{ agreement.submitted_at|date:"M j, Y" }}) with <a href="{% url 'agreement_detail' earlier.pk %}">the earlier one</a>
+  (submitted {{ earlier.submitted_at|date:"M j, Y" }}, {{ earlier.get_status_display|lower }}).
+  The comparison is by words and does not say whether a change matters, so read each one.</p>
+
+{% if unread %}
+  <p class="errorlist">One of the two documents has not been read into clauses yet, so there is nothing to compare.</p>
+{% else %}
+  <p><strong>{{ counts.changed }} reworded</strong> · <strong>{{ counts.added }} added</strong> ·
+    <strong>{{ counts.removed }} removed</strong> · {{ counts.same }} unchanged</p>
+
+  {% for row in rows %}
+    {% if row.kind == "changed" %}
+      <div class="compare-row compare-changed">
+        <p><strong>Reworded</strong>: clause {{ row.old_pos }} before, clause {{ row.new_pos }} now</p>
+        <p>Before: {{ row.old_html }}</p>
+        <p>Now: {{ row.new_html }}</p>
+      </div>
+    {% elif row.kind == "added" %}
+      <div class="compare-row compare-added">
+        <p><strong>Added</strong>: clause {{ row.new_pos }}</p>
+        <p>{{ row.text }}</p>
+      </div>
+    {% elif row.kind == "removed" %}
+      <div class="compare-row compare-removed">
+        <p><strong>Removed</strong>: clause {{ row.old_pos }} of the earlier version</p>
+        <p>{{ row.text }}</p>
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  {% if counts.same %}
+    <details>
+      <summary>{{ counts.same }} clauses are unchanged. Show them.</summary>
+      {% for row in rows %}{% if row.kind == "same" %}
+        <div class="compare-row"><p><strong>Clause {{ row.new_pos }}</strong> (was {{ row.old_pos }})</p><p>{{ row.text }}</p></div>
+      {% endif %}{% endfor %}
+    </details>
+  {% endif %}
+  {% if not counts.changed and not counts.added and not counts.removed %}
+    <p>The two versions have the same text.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

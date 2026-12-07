@@ -33,6 +33,10 @@ class Provision(models.Model):
     name = models.CharField(max_length=100, unique=True)  # e.g. "Cap on liability"
     cuad_category = models.CharField(max_length=100, blank=True)  # the matching CUAD label, used when testing
     definition = models.TextField(blank=True)  # what counts as this kind of clause
+    # How well the method in use did on the 40-contract check set, in whole percent (docs/verification.md).
+    # Shown to reviewers beside each finding. Empty when the provision has not been measured.
+    measured_recall = models.PositiveSmallIntegerField(null=True, blank=True)  # share of real cases it found
+    measured_false_flag_rate = models.PositiveSmallIntegerField(null=True, blank=True)  # share of its flags that were wrong
     # How serious it is when a contract contains this provision. New flags start at this severity.
     default_severity = models.CharField(max_length=10, choices=Severity, default=Severity.MEDIUM)
     # How the system looks for it automatically: the brief's rules-versus-model split (section 9).

@@ -178,3 +178,14 @@ mark { background: var(--odyssey); color: var(--arch-black); padding: 0 0.1em; }
   tbody th { width: auto; }
   h1 { font-size: 1.7rem; }
 }
+
+/* Reliability line under each finding, and the revision comparison. */
+.reliability { border-left: 4px solid var(--odyssey); background: var(--creamery); padding: 0.4rem 0.7rem; margin: 0.5rem 0; font-size: 0.9rem; }
+.reliability-weak { border-left-color: var(--bulldog-red); }
+.compare-row { border-bottom: 1px solid var(--creamery); padding: 0.5rem 0; }
+.compare-added { border-left: 4px solid var(--olympic); padding-left: 0.6rem; }
+.compare-removed { border-left: 4px solid var(--bulldog-red); padding-left: 0.6rem; }
+.compare-changed { border-left: 4px solid var(--sanford); padding-left: 0.6rem; }
+.compare-row .clause-text, .compare-row p { font-family: var(--document); }
+ins { background: var(--odyssey); text-decoration: none; }
+del { background: var(--creamery); color: var(--bulldog-red); }

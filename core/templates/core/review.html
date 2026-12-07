@@ -25,6 +25,17 @@
       {{ flag.get_source_display }}{% if flag.created_by %} ({{ flag.created_by.username }}){% endif %}
       {% if flag.confidence is not None %}· confidence {{ flag.confidence|floatformat:2 }}{% endif %}
       · <strong>{{ flag.get_status_display }}</strong></p>
+    {% with p=flag.provision %}
+      {% if p.measured_recall is not None %}
+        <p class="reliability{% if p.measured_recall < 50 or p.measured_false_flag_rate > 40 %} reliability-weak{% endif %}">
+          How reliable is this kind of finding? On our 40-contract check set, the system found
+          {{ p.measured_recall }}% of the real {{ p.name|lower }} clauses, and {{ p.measured_false_flag_rate }}% of
+          the flags it raised for it were wrong.
+          {% if p.measured_recall < 50 or p.measured_false_flag_rate > 40 %}<strong>Treat this one as a hint. Read the
+          clause, and read the rest of the agreement for it too.</strong>{% endif %}
+        </p>
+      {% endif %}
+    {% endwith %}
     <blockquote class="clause-text">{{ flag.clause.text|highlight:flag.source_text }}</blockquote>
     {% with decisions=flag.decisions.all %}
       {% if decisions %}

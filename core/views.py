@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from .compare import compare_clauses, summarize
 from .forms import AgreementForm, DecisionForm, DispositionForm, FindingForm, NoteForm
 from .models import Agreement, Flag, Provision
 from .permissions import REVIEW_ROLES, STAFF_ROLES, SUBMIT_ROLES, can_review, can_view_agreement, role_required
@@ -100,6 +101,26 @@ def agreement_detail(request, pk):
             request.user.role in REVIEW_ROLES and agreement.status == Agreement.Status.AWAITING_IDENTIFICATION
         ),
         "can_review": can_review(request.user, agreement),
+    })
+
+
+@login_required
+def compare_versions(request, pk):
+    """What changed between a revised agreement and the earlier one it replaces, clause by clause."""
+    agreement = get_object_or_404(Agreement, pk=pk)
+    earlier = agreement.supersedes
+    if earlier is None:
+        messages.info(request, "That agreement is not a revision of an earlier one, so there is nothing to compare.")
+        return redirect("agreement_detail", pk=pk)
+    if not (can_view_agreement(request.user, agreement) and can_view_agreement(request.user, earlier)):
+        raise PermissionDenied("You can compare versions only of agreements you are allowed to open.")
+    rows = compare_clauses(
+        [(c.position, c.text) for c in earlier.clauses.all()],
+        [(c.position, c.text) for c in agreement.clauses.all()],
+    )
+    return render(request, "core/compare.html", {
+        "agreement": agreement, "earlier": earlier, "rows": rows, "counts": summarize(rows),
+        "unread": not earlier.clauses.exists() or not agreement.clauses.exists(),
     })
 
 
