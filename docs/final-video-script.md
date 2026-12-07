@@ -12,7 +12,7 @@ Before recording:
 - Open the live site in three windows: Chrome (requester), Chrome incognito (reviewer), Firefox (approver).
   Site: https://calder.100-59-211-221.nip.io. Password: /home/hollmatt1/calder-demo-password.txt
 - Have one CUAD sample PDF ready to upload (seed/sample_contracts/).
-- Fill in section 5 with the usability results once the sessions are done.
+- Have a second Word (.docx) file ready to upload, and a revised copy of one earlier submission (for the revision link).
 
 ---
 
@@ -39,7 +39,14 @@ through.
 **[Requester window]**
 
 As a requester, I upload the contract and give the vendor, agreement type, business unit and the date I need
-it by. It shows up under My submissions. The requester never sees the findings, only the status.
+it by. It takes a PDF, a Word file or plain text; scans are refused with a message. If this is a new draft of
+something I sent before, I pick the earlier one in "Revised version of", and the reviewer will see both,
+linked. It shows up under My submissions. The requester never sees the findings, only the status.
+
+Only requesters submit. A reviewer or approver who opens that page is sent back to their own start page with a
+plain message, not an error, because an error looks like something they could get fixed. An administrator can
+submit on someone's behalf, but the form warns against it and asks for initials and a written reason, and
+those are shown to every reviewer.
 
 **[Reviewer window: work queue, then the review page]**
 
@@ -51,6 +58,9 @@ I'll accept this one, dismiss this one with a reason, and escalate this one. Eve
 a reason before the agreement can move on.
 
 **[Reviewer window: identification screen]**
+
+When someone removes a finding here they have to say why. It isn't deleted: it moves to a "Removed before
+review" section on the agreement page, with who, when and why, so an auditor can see what the system produced.
 
 This is the manual path. I highlight words in a clause and tag which provision they show. You suggested marking
 up the text directly at the technical presentation, and I built it that evening. It also means the whole
@@ -120,9 +130,10 @@ why every flag shows the exact words, so the reviewer reads them.
 
 **[Slide 6: What's left, and next]**
 
-**Usability sessions.** The brief wanted these before October 7, and I ran them late.
-[Fill in after the sessions: how many people, their roles (not names), the main thing each one struggled with,
-and anything you changed because of it.]
+**Usability sessions.** The brief wanted these before October 7. I did not run them with outside people, and
+that is in the risk log as missed. What I did instead was play the requester, reviewer and approver myself on
+December 6, which found two faults, a crash when no file was attached and a visible template comment. Both are
+fixed. That is bug testing, not user research, and I'm not presenting it as the real thing.
 
 **Harder PDFs.** Scanned PDFs have no text layer. The system marks them "Could not read the document" and puts
 them in their own queue for a person, instead of guessing. There's no OCR yet; that's listed in known issues.
