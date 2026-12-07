@@ -65,7 +65,7 @@ There is no export. The app has no CSV or print export.
 ## 7. Scanned PDFs and unreadable files
 - A PDF with no text layer (a scan) cannot be read. The system has no OCR.
 - The agreement is marked "Could not read document" and appears in the Work queue under "Could not read the document". The agreement page shows the reason.
-- It cannot be retried in the app. Ask the requester to submit a text-based PDF, a Word .docx or a .txt file as a new agreement. [CONFIRM: whether Calder wants OCR added; that is future work.]
+- It cannot be retried in the app. Ask the requester to submit a text-based PDF, a Word .docx or a .txt file as a new agreement. Adding OCR is future work.
 - Accepted files: PDF, Word .docx or .txt, with a size limit set by `MAX_UPLOAD_MB`.
 
 ## 8. Routine checks

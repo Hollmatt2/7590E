@@ -36,21 +36,13 @@ All paths are in the repository `/home/hollmatt1/Projects/calder-review` (github
 - Measurements come from the project's own commands (`evaluate_identification`, `evaluate_modified`). Claude helped compute summary tables from their saved answers, and I checked the figures against the evaluation files.
 - Claude also drafted the study guides and the binder sections in this folder from the repository's own documents, and I reviewed them.
 - The product itself uses an AI model: Claude Haiku 4.5 identifies provisions in uploaded agreements. A person decides on every finding. The product works with the AI off.
-- AI-drafted text can contain errors. Items marked [CONFIRM] in the binder are claims I had not verified when drafted.
+- AI-drafted text can contain errors. I reviewed the binder and resolved every item the drafts had marked for confirmation.
 
 ### Prompts and responses
 
 The syllabus asks that AI-generated writing be cited with its prompt and response in an appendix.
 
-[Matt: decide which prompt/response pairs to include. Candidates: the prompt that produced the playbook selection and the matching response; the threshold note drafting; the code walkthrough; the binder sections 08, 09, 10, 11 and this appendix. Paste each as:]
-
-**Citation format**
-- Tool and model: Claude (Anthropic), Claude Opus 5 (September 2026) and Claude Opus 5.5 (November 2026), used through Claude Code
-- Date: [date]
-- Used for: [document or module]
-- Prompt: [paste]
-- Response: [paste or link to the saved transcript]
-- What I changed afterward: [summary]
+The prompt and response pairs, copied word for word from the saved session transcripts, are in [14-ai-citations.md](14-ai-citations.md). Tool and model: Claude Code with Claude Opus 5.5 (November 2026) and Claude Sonnet 5.5 (December 2026). The 2026-09-17 playbook session's transcript is no longer stored, so it is not quoted; its decision is in `docs/playbook-selection.md`.
 
 ### Where the AI step is specified
 - Code: `core/ai_identify.py` (prompt and answer checking), `core/auto_identify.py` (how it combines with the text rules).

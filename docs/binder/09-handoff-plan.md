@@ -54,7 +54,7 @@ For any option Calder needs: HTTPS, a daily database backup, a backup of the upl
 
 ## Training and support
 - The user manuals are chapters 10 and 11.
-- A 30-minute walkthrough per role, using the sample agreements. [CONFIRM: whether I offer a post-semester support window; as a student project there is none promised.]
+- A 30-minute walkthrough per role, using the sample agreements. As a student project, no support after the semester is promised.
 - Playbook changes go through `seed/playbook.csv` or `/admin/` (`docs/playbook-maintenance.md`).
 
 ## Decisions that belong to Calder
