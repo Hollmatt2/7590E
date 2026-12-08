@@ -168,6 +168,11 @@ class Agreement(models.Model):
     supersedes = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="revisions"
     )
+    # The CUAD contract this agreement is a copy of, when it is one (the demo agreements are). Its clauses are
+    # left out of the similar-clause matches, or every clause's closest match would be itself.
+    # Nullable on purpose: adding a NOT NULL column makes Django rebuild the table on SQLite, and the reporting
+    # views that read core_agreement (migration 0016) stop the rebuild.
+    library_twin = models.CharField(max_length=200, blank=True, null=True)
 
     @property
     def live_flags(self):
@@ -254,6 +259,8 @@ class Flag(models.Model):
     # Entered by the reviewer when accepting an auto-renewal finding (the AI does not extract dates).
     contract_end = models.DateField(null=True, blank=True)
     notice_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    # When the worker last looked up similar clauses in the clause library for this finding. Empty = not yet.
+    similar_checked_at = models.DateTimeField(null=True, blank=True)
 
     @property
     def notice_deadline(self):
@@ -339,3 +346,39 @@ class AgreementNote(models.Model):
 
     def __str__(self):
         return f"Note by {self.written_by} on {self.agreement}"
+
+
+class ClauseLibraryLoad(models.Model):
+    """One load of seed/clause_library.jsonl.gz into the database. The newest row says which file is loaded."""
+
+    sha256 = models.CharField(max_length=64)
+    clauses = models.PositiveIntegerField()
+    loaded_at = models.DateTimeField(auto_now_add=True)
+
+
+class LibraryClause(models.Model):
+    """One clause from the 510 CUAD contracts, with the CUAD categories its lawyers labeled in it.
+
+    Read-only reference data: python manage.py load_clause_library replaces the whole table from the file.
+    On Postgres a trigram index (pg_trgm, GiST) on `text` makes the closest-wording search fast.
+    """
+
+    contract = models.CharField(max_length=200)  # the CUAD title, for example "LIMEENERGYCO_09_09_1999-EX-10-..."
+    position = models.PositiveIntegerField()  # 1 = the contract's first clause
+    text = models.TextField()
+    labels = models.JSONField(default=list)  # CUAD category names, for example ["Cap On Liability"]
+
+    def __str__(self):
+        return f"{self.contract}, clause {self.position}"
+
+
+class SimilarClause(models.Model):
+    """A library clause whose wording is close to a finding's clause, found by the worker."""
+
+    flag = models.ForeignKey(Flag, on_delete=models.CASCADE, related_name="similar_clauses")
+    library_clause = models.ForeignKey(LibraryClause, on_delete=models.CASCADE, related_name="+")
+    similarity = models.FloatField()  # pg_trgm similarity: shared three-letter sequences, 1.0 = same wording
+    rank = models.PositiveSmallIntegerField()  # 1 = closest
+
+    class Meta:
+        ordering = ["flag", "rank"]

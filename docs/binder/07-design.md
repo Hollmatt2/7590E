@@ -106,6 +106,8 @@ Heading "Work queue", then one section per stage with a count, for example "In r
 
 ### Review page (`review.html`)
 Heading "Review: vendor". A line at the top linking back to the agreement details. Then one card per finding: provision name (marked if low confidence), severity, the supporting text shown highlighted in its clause (the whole clause is shown under the finding, with the supporting words highlighted), the reason, a choice of accept, dismiss or escalate, a reason box and a "Record decision" button. Below the findings: Notes with an "Add note" box, "Add a finding identification missed" (a form to add one by hand), and "Outcome for the agreement" with the allowed outcomes, a conditions box and "Record outcome". The outcome is refused until every finding is decided.
+Since 2026-12-08, under each finding's clause, a closed section headed "Similar clauses in 510 real contracts"
+lists the five closest library clauses with their CUAD labels (not in the screenshot below).
 
 ![Review page](screenshots/07-review.png)
 
@@ -190,6 +192,7 @@ erDiagram
         char admin_initials
         text admin_reason
         foreignkey supersedes FK
+        char library_twin
     }
     CLAUSE {
         bigauto id PK
@@ -216,6 +219,7 @@ erDiagram
         text removed_reason
         date contract_end
         positivesmallinteger notice_days
+        datetime similar_checked_at
     }
     FLAGDECISION {
         bigauto id PK
@@ -240,6 +244,26 @@ erDiagram
         text text
         datetime written_at
     }
+    CLAUSELIBRARYLOAD {
+        bigauto id PK
+        char sha256
+        positiveinteger clauses
+        datetime loaded_at
+    }
+    LIBRARYCLAUSE {
+        bigauto id PK
+        char contract
+        positiveinteger position
+        text text
+        json labels
+    }
+    SIMILARCLAUSE {
+        bigauto id PK
+        foreignkey flag FK
+        foreignkey library_clause FK
+        float similarity
+        positivesmallinteger rank
+    }
     AGREEMENT ||--o{ AGREEMENT : "supersedes"
     AGREEMENT ||--o{ AGREEMENTNOTE : "agreement"
     AGREEMENT ||--o{ CLAUSE : "agreement"
@@ -247,6 +271,8 @@ erDiagram
     AGREEMENT ||--o{ FLAG : "agreement"
     CLAUSE ||--o{ FLAG : "clause"
     FLAG ||--o{ FLAGDECISION : "flag"
+    FLAG ||--o{ SIMILARCLAUSE : "flag"
+    LIBRARYCLAUSE ||--o{ SIMILARCLAUSE : "library_clause"
     PROVISION ||--o{ FLAG : "provision"
     USER ||--o{ AGREEMENT : "submitted_by"
     USER ||--o{ AGREEMENTNOTE : "written_by"
@@ -275,6 +301,18 @@ Decisions about the database, each with its cost:
   and falls back to exact-word matching on SQLite or if the database feature fails. No index was added: with 135
   clauses `EXPLAIN` shows a sequential scan, which is the right plan at this size. An index would be worth
   adding at tens of thousands of clauses.
+- **A clause library with trigram search (added 2026-12-08).** `core_libraryclause` holds all 27,557 clauses of
+  the 510 CUAD contracts, split with the app's own splitter, and the CUAD categories labeled in each. Under each
+  finding, the review page lists the five library clauses with the closest wording, found by pg_trgm similarity
+  through a GiST trigram index. With the index a search takes about 0.1 s; without it, 2.5 to 5 s. The index uses
+  `siglen=2024`, because the default 12-byte signature gave no speed-up on clause-length text. The background
+  worker runs the searches and stores the results (`core_similarclause`), so the page never waits for them. When
+  the agreement is itself one of the 510 contracts, as the demo agreements are, its own clauses are left out. The
+  page shows each clause's labels without counting them into a verdict: across the check set, the share of the
+  five closest clauses carrying the same label ran from 73% for governing law down to 19% for change of control,
+  and was 41% for uncapped liability (`docs/clause-library-check-2026-12-08.md`). The cost: 75 MB of table and
+  index on the server (52 MB of it the index), a 7.4 MB file in the repository, and on SQLite the search runs in
+  Python and takes seconds.
 - **Vendors are a table.** Intake only accepts a vendor already in the list; an administrator adds new ones first.
   Names are unique ignoring capitals, which a database constraint enforces.
 - **Backup and restore tested** on the live database on 2026-12-07: a `pg_dump` restored into a scratch database

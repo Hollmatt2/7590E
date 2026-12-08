@@ -106,6 +106,9 @@ thresholds without asking the AI again. Also picks the check set.
 | `process_agreements.py` | The reading worker: reads waiting agreements and runs automatic identification. `--watch` keeps it running. |
 | `try_reading.py` | Tries reading on a folder of contracts without saving; reports clause counts and timing. |
 | `count_categories.py` | Counts CUAD's labeled clauses per category. |
+| `build_clause_library.py` | Laptop only: splits the 510 CUAD contracts into clauses and writes `seed/clause_library.jsonl.gz` with each clause's CUAD labels. |
+| `load_clause_library.py` | Loads that file into `core_libraryclause`; does nothing when the same file is already loaded. `start.sh` runs it. |
+| `check_clause_library.py` | For each provision, how many of a labeled clause's five closest library clauses carry the same label. |
 | `evaluate_identification.py` | Scores the rules or the AI on the check set and writes a report. The AI method shows a cost estimate, needs `--yes`, and saves its answers so they can be re-scored for free. |
 | `evaluate_modified.py` | Scores them on the modified standard agreements. |
 
@@ -130,3 +133,4 @@ and which Python to use. On Lightsail the files in `deploy/lightsail/` do that.
 
 **`seed/playbook.csv`**: the playbook. **`seed/check_set.txt`**: the check set. **`seed/sample_contracts/`**:
 demo contracts from CUAD. **`seed/modified_agreements/`**: the modified standard agreements and their answer key.
+**`seed/clause_library.jsonl.gz`**: the clause library, one CUAD clause per line with its labels (7.4 MB).

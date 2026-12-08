@@ -21,6 +21,7 @@ source .venv/bin/activate            # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate             # creates the database file, db.sqlite3
 python manage.py seed_demo           # demo logins, the playbook, four sample agreements
+python manage.py load_clause_library # optional: the 27,557 CUAD clauses behind "Similar clauses"
 python manage.py runserver           # the website, at http://127.0.0.1:8000
 ```
 

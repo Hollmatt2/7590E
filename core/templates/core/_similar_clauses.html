@@ -1,0 +1,35 @@
+{# Under each finding on the review page: the closest wording in the CUAD contracts (core/clause_library.py). #}
+<details class="similar">
+  <summary>Similar clauses in 510 real contracts{% if flag.similar %} ({{ flag.similar|length }}){% endif %}</summary>
+  {% if flag.similar_checked_at is None %}
+    <p>Not looked up yet. The background worker does this within a minute of a finding being made; reload the page to see them.</p>
+  {% elif not flag.similar %}
+    <p>This finding has no clause text to compare.</p>
+  {% else %}
+    <p>The clauses with the closest wording in the 510 CUAD contracts, with the categories CUAD's lawyers labeled in each.
+      Similarity is the share of three-letter sequences two clauses have in common: 1.00 is the same wording.
+      Use them to compare wording. Their labels are not a verdict on this clause.</p>
+    {% if flag.provision.cuad_category == "Uncapped Liability" %}
+      <p class="reliability reliability-weak">In our check, 41% of the clauses closest to an uncapped-liability clause
+        carried that label too. Uncapped liability is mostly written as exceptions inside a liability cap, so similar
+        wording often carries only the cap label. A cap label on a similar clause does not mean this one is capped:
+        read its exceptions.</p>
+    {% endif %}
+    {% if agreement.library_twin %}
+      <p>This agreement is itself one of the CUAD contracts ({{ agreement.library_twin }}), so its own clauses are left out.</p>
+    {% endif %}
+    <ol>
+      {% for match in flag.similar %}
+        <li>
+          <span class="score">{{ match.similarity|floatformat:2 }}</span> · {{ match.contract }}<br>
+          {% for label in match.labels %}<span class="label{% if label.same %} label-same{% endif %}">{{ label.name }}</span>{% empty %}<span class="label">No CUAD label</span>{% endfor %}
+          {% if match.text|length > 600 %}
+            <details><summary>{{ match.text|truncatechars:300 }}</summary><blockquote>{{ match.text }}</blockquote></details>
+          {% else %}
+            <blockquote>{{ match.text }}</blockquote>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+</details>

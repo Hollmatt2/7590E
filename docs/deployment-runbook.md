@@ -37,6 +37,9 @@ the uploaded files, and a Railway volume attaches to only one service, so they s
   "Not read yet" to "Waiting for identification".
 - A small PDF submitted as `requester` is read within about 10 seconds.
 - `/admin/` works for `admin` and is styled (static files are served).
+- The start log has a clause library line: "Loaded 27557 library clauses" the first time a new library file
+  starts, "Clause library already loaded" after that. A few minutes later every finding's "Similar clauses"
+  section lists five clauses.
 
 ## Updating
 
@@ -52,6 +55,7 @@ Push to the main branch, and Railway redeploys. `start.sh` applies database chan
 | 403 when submitting a form | The https address is not trusted for forms; it comes from the allowed hosts. |
 | Agreements stay "Not read yet" | The reading step stopped. The service restarts when either process stops; read the logs. |
 | Build fails on Python 3.14 | Change `.python-version` to `3.13`. |
+| `permission denied to create extension "pg_trgm"` during migrate | The database user cannot add extensions. Run `CREATE EXTENSION pg_trgm;` once as the database owner or a superuser, then start again. |
 
 Logs are in the service's Deployments tab.
 

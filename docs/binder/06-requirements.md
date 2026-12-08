@@ -108,9 +108,17 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 | REQ-55 | As the sponsor, I want a component provenance log, one row per module. | Must | 12 | `docs/provenance-log.md` | Done | Manual |
 | REQ-56 | As the sponsor, I want the author to explain any file the instructor opens, including malformed input. | Must | 12 | Study guides (`docs/study-guide-1-web-app.md`, `docs/study-guide-2-pipeline.md`), `docs/code-walkthrough.md` | Partial: written; my own understanding is what is graded | None |
 
+### Added on 2026-12-08, beyond the brief
+
+Features I chose to add once the required ones were done. They change no required behaviour.
+
+| ID | User story | Priority | Brief | Implemented in | Status | Test status |
+|---|---|---|---|---|---|---|
+| REQ-57 | As a reviewer, I want to see how lawyers labeled clauses worded like the one in front of me, so that I can compare wording before I decide. | Could | 4.6 | `core/clause_library.py`, `core/templates/core/_similar_clauses.html`, `load_clause_library` | Done | Unit: `core/test_library.py` (10 tests, run on SQLite and Postgres); check: `docs/clause-library-check-2026-12-08.md` |
+
 Not built, by decision: standard positions and deviation characterization, gap detection, playbook versioning, clause-level comments, vendor history, bulk intake (stretch); negotiation, e-signature, vendor master data, live Calder integration, mobile apps, multi-tenancy, non-English agreements (out of scope).
 
-Summary: 56 rows. Not done: REQ-19 (stretch), REQ-28, REQ-49, REQ-50. Partial: REQ-39, REQ-42, REQ-56.
+Summary (2026-12-08): 57 rows, 52 done. Not done: REQ-19 (stretch), REQ-49, REQ-50. Partial: REQ-42, REQ-56.
 
 ## 6.3 Use case diagram
 

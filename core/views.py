@@ -17,6 +17,7 @@ from django.views.decorators.http import require_POST
 from .compare import compare_clauses, summarize
 from .forms import AgreementForm, DecisionForm, DispositionForm, FindingForm, NoteForm
 from .models import Agreement, Disposition, Flag, Provision, Vendor
+from . import clause_library
 from .permissions import REVIEW_ROLES, STAFF_ROLES, SUBMIT_ROLES, can_review, can_view_agreement, role_required
 from .review import (
     ReviewError, allowed_outcomes, audit_history, record_decision, record_disposition, undecided_count,
@@ -287,6 +288,7 @@ def render_review(request, agreement, bound_forms=None, disposition_form=None, f
     # Low-confidence AI findings are listed last (and marked in the page): the app's low-confidence behavior.
     flags = sorted(flags, key=lambda flag: flag.is_low_confidence)
     items = [(flag, bound_forms.get(flag.pk) or DecisionForm(prefix=f"flag{flag.pk}", flag=flag)) for flag in flags]
+    clause_library.for_review([flag for flag, _ in items])  # similar clauses from the CUAD contracts
     return render(request, "core/review.html", {
         "agreement": agreement,
         "items": items,

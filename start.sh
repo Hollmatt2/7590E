@@ -6,6 +6,7 @@ export PYTHONUNBUFFERED=1  # print log lines immediately, so Railway's logs show
 python manage.py migrate --noinput        # apply any database changes
 python manage.py collectstatic --noinput  # gather the admin screens' CSS and JavaScript
 python manage.py seed_demo                # demo logins, the playbook, sample agreements (safe to repeat)
+python manage.py load_clause_library      # the 27,557 CUAD clauses, only when the file has changed
 
 # The reading step and the website run side by side in this one service, so both can reach the
 # uploaded files on the service's volume.

@@ -44,6 +44,11 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
 - Nothing runs `purge_documents` on a schedule yet: an administrator runs it, or it is added to the
   deployment once Calder sets a retention period.
 - A finding's text and clause cannot be edited after it is added; it can only be dismissed with a reason.
+- The similar clauses under each finding come from CUAD's own text, split by the app's splitter. 682 of the 27,557
+  library clauses (2.5%) could not be placed in their contract's text, so they show no labels even where the
+  lawyers labeled them.
+- On SQLite (a laptop, the tests) the similar-clause search runs in Python and takes seconds per finding against
+  the full library. The live site uses Postgres and its trigram index, about 0.1 s a search.
 
 ## Operations
 - The website and the reading step run in one container (`calder-web-1` on the Lightsail server). If the

@@ -189,3 +189,14 @@ mark { background: var(--odyssey); color: var(--arch-black); padding: 0 0.1em; }
 .compare-row .clause-text, .compare-row p { font-family: var(--document); }
 ins { background: var(--odyssey); text-decoration: none; }
 del { background: var(--creamery); color: var(--bulldog-red); }
+
+/* Similar clauses from the CUAD library, under each finding on the review page. */
+.similar { margin: 0.5rem 0 1rem; font-size: 0.9rem; }
+.similar > summary { cursor: pointer; font-family: var(--headline); font-weight: 500; }
+.similar ol { padding-left: 1.4rem; }
+.similar li { margin: 0.7rem 0; }
+.similar blockquote { font-family: var(--document); margin: 0.3rem 0 0; }
+.similar li > details > summary { cursor: pointer; font-family: var(--document); }
+.similar .score { font-family: var(--headline); font-weight: 500; }
+.similar .label { display: inline-block; padding: 0 0.4rem; margin: 0.2rem 0.25rem 0 0; border: 1px solid var(--stegeman); font-size: 0.8rem; }
+.similar .label-same { border-color: var(--olympic); background: var(--odyssey); font-weight: 700; }

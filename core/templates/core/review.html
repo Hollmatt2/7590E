@@ -37,6 +37,7 @@
       {% endif %}
     {% endwith %}
     <blockquote class="clause-text">{{ flag.clause.text|highlight:flag.source_text }}</blockquote>
+    {% include "core/_similar_clauses.html" %}
     {% with decisions=flag.decisions.all %}
       {% if decisions %}
         <ul>

@@ -62,6 +62,9 @@ CUAD may be in the AI's training data, so the check set can flatter it. I took t
 - Reading step trial on 30 CUAD PDFs: `docs/ingestion-trial-2026-09-14.txt`. All 30 were read; median 98% of words matched CUAD's text.
 - Reading step trial on all 510 CUAD PDFs, 8 Dec, after the sponsor asked on 17 Sep for more and harder PDFs: `docs/ingestion-trial-2026-12-08.md`. All 510 were read, a median of 40 clauses each. CUAD has no scans or locked files, so two automated tests cover those. The locked-file test found that a password-protected PDF was reported as damaged; fixed on 8 Dec.
 - Label spot-check against the CUAD Labeling Handbook (brief 6.1), 8 Dec: six notes in `docs/verification.md`, section 6.1.
+- Clause library check, 8 Dec: for each provision, the share of a labeled clause's five closest library clauses
+  that carry the same CUAD label. From 73% (governing law) to 19% (change of control); 41% for uncapped liability.
+  `docs/clause-library-check-2026-12-08.md`.
 - Each deployment is checked from outside with the list in `docs/deployment-runbook.md`.
 - Requirement-by-requirement status: `docs/requirements-checklist.md`.
 
