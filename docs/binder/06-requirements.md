@@ -11,7 +11,7 @@ There were no client interviews. Calder Industrial Supply is a fictional client,
 
 Requirement IDs below are mine. They follow the rows of `docs/requirements-checklist.md` (status as of 2026-09-17, with the deployment URL updated). The checklist has no stories, so I wrote the user stories from the brief's wording.
 
-Test status key: **Unit** = automated tests in `core/tests.py`, `core/test_review.py`, `core/test_auto.py` (63 test methods; run with `python manage.py test`). **Eval** = measured on the 40-contract check set. **Manual** = I checked it by hand or in the demo. **None** = no check yet.
+Test status key: **Unit** = automated tests in `core/tests.py`, `core/test_review.py`, `core/test_auto.py` (91 test methods; run with `python manage.py test`). **Eval** = measured on the 40-contract check set. **Manual** = I checked it by hand or in the demo. **None** = no check yet.
 
 ## 6.2 Traceability matrix
 
