@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sitrep prompter</title>
+<meta name="claude:search" content="A teleprompter-style cue card for recording a short spoken status report (a situation report) on camera. It scrolls by itself while you read and shows a running clock against the planned time for each part. Also called a script reader or speaker notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a stage prompter; quiet, high contrast, nothing to distract while talking.
+IDEA: a broadcast teleprompter with a reading line and a running clock.
+PICTURE: the scrolling cue text itself, large, with the current section lit and the others dimmed.
+COLOUR and TYPE: near-black ground in both themes, warm white text, yellow for the reading line and clock, blue for clicks; Inter.
+LAYOUT: fixed top bar (section, clock), full-height scroller, fixed bottom controls; thumb-sized on a phone.
+*/
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f4f1ea;--dim:#6d6a64;--acc:#ffd23f;--bar:#161618;--line:#2a2a2d;--fs:30px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+header{position:fixed;inset:0 0 auto 0;z-index:3;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;align-items:center;gap:12px}
+#shot{flex:1;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shot small{display:block;color:var(--dim);font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock{font:800 26px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--acc);white-space:nowrap}
+.clock span{color:var(--dim);font-size:15px;font-weight:600}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--acc);z-index:4;width:0}
+#scroller{position:absolute;inset:0;overflow-y:auto;padding:0 max(5vw,18px);scrollbar-width:none}
+#scroller::-webkit-scrollbar{display:none}
+#text{max-width:900px;margin:0 auto;padding:45vh 0 70vh}
+section{padding:28px 0 40px;opacity:.32;transition:opacity .4s;cursor:pointer}
+section.on{opacity:1}
+h2{margin:0 0 6px;font-size:calc(var(--fs)*.62);font-weight:600;color:var(--acc);line-height:1.2}
+.show{margin:0 0 16px;font-size:calc(var(--fs)*.5);color:#b9b4aa}
+ul{margin:0;padding:0;list-style:none}
+li{font-size:var(--fs);line-height:1.32;font-weight:600;margin:0 0 .55em;padding-left:.9em;position:relative}
+li::before{content:"";position:absolute;left:0;top:.55em;width:.32em;height:.32em;border-radius:50%;background:#9fe0b0}
+.cue{color:#9fd3ff;font-size:calc(var(--fs)*.8)}.cue::before{background:#9fd3ff}
+.opt{opacity:.5}.opt::after{content:" (optional, cut if long)";font-size:.5em;color:#ff9f6b;font-weight:600}
+.take{color:#ff9f6b;font-weight:800;font-size:calc(var(--fs)*.6);margin-top:.8em}.take::before{display:none}
+#reader{position:fixed;left:0;right:0;top:38vh;height:0;border-top:2px solid var(--acc);opacity:.55;z-index:2;pointer-events:none}
+#reader::before{content:"";position:absolute;left:0;top:-9px;border:8px solid transparent;border-left:12px solid var(--acc)}
+.fadeT,.fadeB{position:fixed;left:0;right:0;z-index:1;pointer-events:none}
+.fadeT{top:0;height:22vh;background:linear-gradient(var(--bg) 35%,transparent)}
+.fadeB{bottom:0;height:26vh;background:linear-gradient(transparent,var(--bg) 70%)}
+footer{position:fixed;inset:auto 0 0 0;z-index:3;background:var(--bar);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+button{font:600 16px Inter,sans-serif;color:var(--ink);background:#232326;border:1px solid #38383c;border-radius:12px;min-height:48px;min-width:48px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#play{background:var(--acc);color:#111;border-color:var(--acc);min-width:110px;font-weight:800}
+.grp{display:flex;align-items:center;gap:4px;background:#1c1c1f;border-radius:14px;padding:3px}
+.grp em{font-style:normal;font-size:13px;color:#b9b4aa;padding:0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#000d;border:1px solid var(--line);padding:18px 22px;border-radius:16px;text-align:left;font-size:16px;width:min(380px,90vw);color:#d8d3c9;cursor:pointer}
+#hint strong{display:block;color:var(--acc);font-size:20px;margin-bottom:6px}
+#hint p{margin:.4em 0}#hint .k1{color:var(--ink);font-weight:600}#hint .k2{color:#9fd3ff;font-weight:600}#hint .k3{color:#ff9f6b;font-weight:600}
+@media(max-width:600px){:root{--fs:25px}.clock{font-size:22px}button{padding:0 10px;font-size:15px}#play{min-width:92px}}
+@media(prefers-reduced-motion:reduce){section{transition:none}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<header>
+  <div id="shot">Ready<small>Press Start when you start recording</small></div>
+  <div class="clock" id="clock">0:00 <span>/ 4:25</span></div>
+</header>
+<div id="scroller"><div id="text">
+<section data-t="0" data-e="20">
+<h2>1 · Header</h2>
+<p class="show">On screen: Webcam only · start talking when you hit record</p>
+<ul>
+<li class="you">Hi, this is Matt Holliday with my situation report for the Calder vendor agreement review project.</li>
+<li class="you">This is the sitrep that was due October 28th. I'm giving it late, on December 8th, so it covers where things stand today.</li>
+</ul>
+</section>
+
+<section data-t="20" data-e="75">
+<h2>2 · 1. Situation to date</h2>
+<p class="show">On screen: Webcam</p>
+<ul>
+<li class="you">First, the situation.</li>
+<li class="you">I started in late August, working solo. Calder signs over 200 vendor agreements a year, and Legal only sees about 40 of them.</li>
+<li class="you">The job was a first-pass review assistant that points Legal at the clauses that matter.</li>
+<li class="you">Today the system is built, tested and live, and the final video and binder are due tonight.</li>
+<li class="you">Two things went wrong along the way.</li>
+<li class="you">I missed the managerial presentation on October 7th. You asked me to record it, and I'm uploading that today.</li>
+<li class="you">And on October 25th my project on Railway, the hosting service I started on, was gone. The site was down until November 3rd, when I moved it to my own server on AWS Lightsail.</li>
+</ul>
+</section>
+
+<section data-t="75" data-e="150">
+<h2>3 · 2. Actions to date</h2>
+<p class="show">On screen: Webcam</p>
+<ul>
+<li class="you">Here's what's done.</li>
+<li class="you">The whole workflow works. A requester submits an agreement, the system splits it into clauses, and text rules and the AI flag ten kinds of provisions.</li>
+<li class="you">A reviewer decides on every finding with a reason, an approver gives the outcome, and everything goes into the history and the reports.</li>
+<li class="you">I measured it on 40 contracts that lawyers already labeled, with two numbers for each provision, and on ten agreements I changed on purpose.</li>
+<li class="you">After the technical presentation you asked for three things: test a lot more PDFs, make the manual path work on the parsed clauses, and let people mark up the text directly. All three are done.</li>
+<li class="you">The reader opened all 510 contracts in the dataset, and today I spot-checked the dataset's labels against the handbook.</li>
+<li class="you">There are 91 automated tests, and they all pass. One of the new ones showed that locked PDFs were being called damaged, and that's fixed.</li>
+<li class="you">On December 6th I ran a simulated usability session, playing all three roles. It found two bugs, and both are fixed.</li>
+</ul>
+</section>
+
+<section data-t="150" data-e="180">
+<h2>4 · 3. Actions to be completed</h2>
+<p class="show">On screen: Webcam</p>
+<ul>
+<li class="you">What's left is all for tonight.</li>
+<li class="you">Record the final video and turn in the binder as one zip.</li>
+<li class="you">Upload the managerial recording.</li>
+<li class="you">And put the locked-PDF fix on the live site.</li>
+</ul>
+</section>
+
+<section data-t="180" data-e="240">
+<h2>5 · 4. Issues</h2>
+<p class="show">On screen: Webcam</p>
+<ul>
+<li class="you">Now the issues.</li>
+<li class="you">The biggest one is uncapped liability, which is Calder's first problem. The system only finds about one in four of those clauses.</li>
+<li class="you">Until that gets better, Legal has to read the liability section of every agreement.</li>
+<li class="you">Part of the reason showed up in the spot-check. Most of the uncapped liability labels I checked are the same words as a liability cap, with exceptions written into it.</li>
+<li class="you">Second, I didn't get usability sessions with people outside the project. The simulated one found bugs, but it can't show how a new user reads the screens.</li>
+<li class="you">Third, scanned PDFs can't be read yet, because there's no text recognition. They go to a person instead.</li>
+<li class="you">And the live site is on my own server. Calder would run the same setup in its own account.</li>
+<li class="you">On the good side, governing law, auto-renewal and the renewal notice period are reliable enough to act on.</li>
+</ul>
+</section>
+
+<section data-t="240" data-e="265">
+<h2>6 · 5. Decisions requested</h2>
+<p class="show">On screen: Webcam</p>
+<ul>
+<li class="you">Two decisions belong to Calder.</li>
+<li class="you">First, whether review becomes required before anyone signs.</li>
+<li class="you">Second, whether they'll take more wrong flags in exchange for fewer missed clauses.</li>
+<li class="you">That's my report. Thank you.</li>
+<li class="take">STOP RECORDING</li>
+</ul>
+</section>
+</div></div>
+<div class="fadeT"></div><div class="fadeB"></div>
+<div id="reader"></div>
+<div id="hint"><strong>Cue prompter</strong>
+<p>Start runs the clock and scrolls at the section timings (4:25 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
+<p><span class="k1">White lines</span> are what you say, in your own words. <span class="k2">Blue lines</span> are clicks. <span class="k3">Faded lines</span> are optional: skip them if you're running long.</p></div>
+<footer>
+  <button id="back" aria-label="Previous section">⏮</button>
+  <button id="play">Start</button>
+  <button id="next" aria-label="Next section">⏭</button>
+  <div class="grp"><button id="slow" aria-label="Slower">−</button><em id="spd">1.0×</em><button id="fast" aria-label="Faster">+</button></div>
+  <div class="grp"><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Larger text">A+</button></div>
+  <button id="reset" aria-label="Back to start">↺</button>
+</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const sc=$('scroller'),secs=[...document.querySelectorAll('section')];
+const T=secs.map(s=>({t:+s.dataset.t,e:+s.dataset.e,h:s.querySelector('h2').textContent,w:s.querySelector('.show').textContent}));
+const END=T[T.length-1].e;
+let el=0,run=false,last=0,speed=1,fs=null,lock=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const lineY=()=>innerHeight*.38;
+function idx(t){for(let i=0;i<T.length;i++)if(t<T[i].e)return i;return T.length-1}
+function target(t){
+  const i=idx(t),s=secs[i],f=Math.min(1,Math.max(0,(t-T[i].t)/(T[i].e-T[i].t)));
+  return s.offsetTop+f*s.offsetHeight*.85-lineY();
+}
+function paint(){
+  const i=idx(el);
+  secs.forEach((s,k)=>s.classList.toggle('on',k===i));
+  $('shot').textContent=T[i].h;
+  const sm=document.createElement('small');sm.textContent=T[i].w+' · '+fmt(T[i].e-el)+' left in this section';$('shot').append(sm);
+  $('clock').firstChild.nodeValue=fmt(el)+' ';
+  $('prog').style.width=(el/END*100)+'%';
+}
+function tick(now){
+  if(!run)return;
+  const dt=(now-last)/1000;last=now;
+  el=Math.min(END,el+dt*speed);
+  sc.scrollTop+=(target(el)-sc.scrollTop)*Math.min(1,dt*6);
+  paint();
+  if(el>=END){stop();$('play').textContent='Done';return}
+  requestAnimationFrame(tick);
+}
+async function start(){
+  $('hint').style.display='none';
+  if(el>=END)el=0;
+  run=true;last=performance.now();$('play').textContent='Pause';
+  try{lock=await navigator.wakeLock?.request('screen')}catch(e){lock=null}
+  requestAnimationFrame(tick);
+}
+function stop(){run=false;$('play').textContent='Start';try{lock&&lock.release()}catch(e){};lock=null}
+function jump(i){i=Math.max(0,Math.min(T.length-1,i));el=T[i].t;sc.scrollTo({top:target(el),behavior:'smooth'});paint()}
+$('play').onclick=()=>run?stop():start();
+$('next').onclick=()=>jump(idx(el)+1);
+$('back').onclick=()=>{const i=idx(el);jump(el-T[i].t>3?i:i-1)};
+$('reset').onclick=()=>{stop();jump(0)};
+const setSpd=v=>{speed=Math.round(Math.min(2,Math.max(.5,v))*10)/10;$('spd').textContent=speed.toFixed(1)+'×';store.set('cvp-spd',speed)};
+$('slow').onclick=()=>setSpd(speed-.1);$('fast').onclick=()=>setSpd(speed+.1);
+const setFs=v=>{fs=Math.min(56,Math.max(18,v));document.documentElement.style.setProperty('--fs',fs+'px');store.set('cvp-fs',fs);if(!run)sc.scrollTop=target(el)};
+const base=()=>fs||parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'));
+$('small').onclick=()=>setFs(base()-2);$('big').onclick=()=>setFs(base()+2);
+secs.forEach((s,i)=>s.addEventListener('click',()=>jump(i)));
+$('hint').onclick=()=>$('hint').style.display='none';
+addEventListener('keydown',e=>{
+  if(e.key===' '){e.preventDefault();run?stop():start()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowRight')jump(idx(el)+1);
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft')jump(idx(el)-1);
+});
+document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible')navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})});
+const sv=+store.get('cvp-spd');if(sv)setSpd(sv);
+const fv=+store.get('cvp-fs');if(fv)setFs(fv);
+addEventListener('resize',()=>{if(!run)sc.scrollTop=target(el)});
+requestAnimationFrame(()=>{sc.scrollTop=target(0);paint()});
+}
+</script>
+</body>
+</html>

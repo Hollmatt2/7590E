@@ -129,7 +129,8 @@ What I changed afterward: each decision above changed the app, the logs and the 
   (`docs/ingestion-trial-2026-12-08.md`, `tools/ingestion_trial.py`); the label spot-check notes in
   `docs/verification.md` 6.1; two reading tests and the fix for password-protected PDFs being reported as
   damaged (`core/reading.py`, `core/tests.py`); the managerial presentation script and prompter
-  (`docs/managerial-presentation-script.md`, `docs/managerial-presentation-prompter.html`); edits to the final
+  (`docs/managerial-presentation-script.md`, `docs/managerial-presentation-prompter.html`); the late 10/28 sitrep script
+  (`docs/sitrep-2026-10-28-script.md`); edits to the final
   video script and slides; the task board image in section 5c; and corrections in sections 1, 2, 5, 8, 9 and 12
   (the uncapped-liability rate, the miss rate, the test count, hosting).
 
@@ -140,6 +141,8 @@ What I changed afterward: each decision above changed the app, the logs and the 
 > do everything you need to make it a 100
 
 > what steps on what page? yes make script changes, elc is signed in. I'll recor dboth and send them over. i have no peers so i'll get full points
+
+> yes please (to: "I can write a 5-minute sitrep for you to record in one take")
 
 **Response**
 
