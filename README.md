@@ -36,7 +36,7 @@ Log in as `requester`, `reviewer`, `approver` or `admin`. The password is `calde
 
 ## Tests
 
-`python manage.py test` runs every automated check (127 as of 2026-12-08; about a minute on SQLite).
+`python manage.py test` runs every automated check (128 as of 2026-12-08; about 80 seconds on SQLite).
 
 ## Commands
 
