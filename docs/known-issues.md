@@ -8,8 +8,6 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
 - Scanned PDFs have no text layer and cannot be read. The agreement is marked "Could not read document";
   there is no text recognition (OCR).
 - An agreement that could not be read cannot be retried in the app. It has to be submitted again.
-- The live site reports a password-protected PDF as damaged. Fixed in the code with a test on 2026-12-08
-  (`core/reading.py`); the live site gets the fix at its next deploy.
 - One contract's text matched CUAD's own text for only 92% of its words (a Soupman franchise agreement).
   Not investigated.
 
@@ -60,7 +58,8 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
   the rows and labels the one-sentence description as the AI's, so a reader can check it. Accuracy on questions
   with known answers is measured by `python manage.py check_questions`; not run yet.
 - Each question is one call to Claude Opus 5.5 while the page waits. The call is stopped after 60 seconds,
-  retries included, and gunicorn allows a request 120 seconds.
+  retries included, and gunicorn allows a request 120 seconds. The first question on the live site took 2.9
+  seconds and 1,408 tokens, under one cent.
 - Each question is billed by tokens; the record of questions (`core_dataquestion`) keeps the counts.
 - On SQLite (the laptop) each question copies the six views into a new in-memory database. That is quick at demo
   size and would be slow on a large database. The live site uses Postgres, where the query runs as the

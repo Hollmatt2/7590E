@@ -68,6 +68,11 @@ CUAD may be in the AI's training data, so the check set can flatter it. I took t
 - Migration rehearsal, 8 Dec: the pre-recording dump of the live database restored on the laptop, then migrations
   0017 to 0019 applied (the library loaded in 5 s; similar clauses for all 19 findings in 4.6 s), and on a second
   database rolled back to 0016 and applied again.
+- Deployment, 8 Dec, after a backup: the three migrations applied on the live database, the library loaded in
+  11 s and the reading step looked up similar clauses for all 19 findings. Checked as `reviewer`: every review
+  page lists similar clauses, Renewals has the Outlook section, and the first question asked on the live site
+  ("How many agreements are there in each status?") came back with correct SQL and four rows in 2.9 s. A backup
+  taken after the deploy was restored twice on the laptop, the second time with `--clean` as a reset does.
 - Each deployment is checked from outside with the list in `docs/deployment-runbook.md`.
 - Requirement-by-requirement status: `docs/requirements-checklist.md`.
 
