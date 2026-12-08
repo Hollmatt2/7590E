@@ -166,8 +166,9 @@ AI_LOW_CONFIDENCE = float(os.environ.get('AI_LOW_CONFIDENCE', '0.9'))
 # The model that turns a plain-English question on "Ask the data" into SQL (core/questions.py). Separate from
 # AI_MODEL so the identification step, whose numbers were measured on AI_MODEL, does not change with it.
 AI_QUESTION_MODEL = os.environ.get('AI_QUESTION_MODEL', 'claude-opus-5-5')
-# Its effort setting (low, medium, high); empty means the model's default.
-AI_QUESTION_EFFORT = os.environ.get('AI_QUESTION_EFFORT', '')
+# Its effort setting (low, medium, high; empty means the model's default). Low: on 8 Dec it answered 11 of 11
+# questions with known answers, the default 10 of 11, and it is a little faster (docs/question-box-check-2026-12-08.md).
+AI_QUESTION_EFFORT = os.environ.get('AI_QUESTION_EFFORT', 'low')
 
 
 # Logging in and out

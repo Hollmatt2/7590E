@@ -11,7 +11,7 @@ There were no client interviews. Calder Industrial Supply is a fictional client,
 
 Requirement IDs below are mine. They follow the rows of `docs/requirements-checklist.md` (status as of 2026-09-17, with the deployment URL updated). The checklist has no stories, so I wrote the user stories from the brief's wording.
 
-Test status key: **Unit** = automated tests in `core/tests.py`, `core/test_review.py`, `core/test_auto.py`, `core/test_library.py`, `core/test_calendar.py`, `core/test_questions.py` (128 test methods on 2026-12-08; run with `python manage.py test`). **Eval** = measured on the 40-contract check set. **Manual** = I checked it by hand or in the demo. **None** = no check yet.
+Test status key: **Unit** = automated tests in `core/tests.py`, `core/test_review.py`, `core/test_auto.py`, `core/test_library.py`, `core/test_calendar.py`, `core/test_questions.py` (129 test methods on 2026-12-08; run with `python manage.py test`). **Eval** = measured on the 40-contract check set. **Manual** = I checked it by hand or in the demo. **None** = no check yet.
 
 ## 6.2 Traceability matrix
 
@@ -116,7 +116,7 @@ Features I chose to add once the required ones were done. They change no require
 |---|---|---|---|---|---|---|
 | REQ-57 | As a reviewer, I want to see how lawyers labeled clauses worded like the one in front of me, so that I can compare wording before I decide. | Could | 4.6 | `core/clause_library.py`, `core/templates/core/_similar_clauses.html`, `load_clause_library` | Done | Unit: `core/test_library.py` (10 tests, run on SQLite and Postgres); check: `docs/clause-library-check-2026-12-08.md` |
 | REQ-58 | As Procurement, I want each renewal notice deadline in my Outlook calendar, so that it reaches me without anyone opening the Renewals page. | Could | 7 | `v_renewal_deadlines` (migration 0018), `core/calendar_feed.py`, Renewals page | Done | Unit: `core/test_calendar.py` (8 tests, run on SQLite and Postgres) |
-| REQ-59 | As Procurement, I want to ask a question about the review record in plain English and see the SQL that answers it, so that I can get a number without waiting for someone who writes SQL. | Could | 7 | `core/questions.py`, migration 0019 (role `calder_reader`, function `calder_reader.answer()`, three views, `core_dataquestion`), Ask the data page | Done | Unit: `core/test_questions.py` (19 tests, run on SQLite and Postgres) |
+| REQ-59 | As Procurement, I want to ask a question about the review record in plain English and see the SQL that answers it, so that I can get a number without waiting for someone who writes SQL. | Could | 7 | `core/questions.py`, migration 0019 (role `calder_reader`, function `calder_reader.answer()`, three views, `core_dataquestion`), Ask the data page | Done | Unit: `core/test_questions.py` (20 tests, run on SQLite and Postgres); check: `docs/question-box-check-2026-12-08.md` (11 of 11 known answers right, 4 of 4 declined) |
 
 Not built, by decision: standard positions and deviation characterization, gap detection, playbook versioning, clause-level comments, vendor history, bulk intake (stretch); negotiation, e-signature, vendor master data, live Calder integration, mobile apps, multi-tenancy, non-English agreements (out of scope).
 

@@ -36,7 +36,7 @@ Log in as `requester`, `reviewer`, `approver` or `admin`. The password is `calde
 
 ## Tests
 
-`python manage.py test` runs every automated check (128 as of 2026-12-08; about 80 seconds on SQLite).
+`python manage.py test` runs every automated check (129 as of 2026-12-08; about 80 seconds on SQLite).
 
 ## Commands
 
@@ -77,7 +77,7 @@ Everything that differs between a laptop and the deployed site is an environment
 | `AI_MODEL` | `claude-haiku-4-5` | `claude-haiku-4-5` (or `claude-opus-5`) |
 | `AI_LOW_CONFIDENCE` | `0.5` | the threshold from the threshold note |
 | `AI_QUESTION_MODEL` | `claude-opus-5-5` | `claude-opus-5-5`: the model that writes SQL for the question box |
-| `AI_QUESTION_EFFORT` | empty (the model's default) | empty |
+| `AI_QUESTION_EFFORT` | `low` | `low`, chosen in `docs/question-box-check-2026-12-08.md` |
 
 Without `ANTHROPIC_API_KEY`, the app still works: the provisions the AI looks for wait for a person.
 

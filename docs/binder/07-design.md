@@ -310,7 +310,10 @@ Decisions about the database, each with its cost:
   refuses `SET ROLE` inside such a function, so a query cannot switch back to the application's own role, and the
   function refuses to run unless `calder_reader` owns it. On SQLite (laptop and tests) the query runs in a
   separate in-memory database holding only copies of the views' rows. With the AI switched off the box is hidden
-  and the fixed queries still work.
+  and the fixed queries still work. Measured on a copy of the live data (`docs/question-box-check-2026-12-08.md`):
+  at low effort the AI answered all 11 questions with known answers correctly and declined all 4 that ask for
+  contract wording or reviewers' reasons, in a median of 1.8 seconds and under one cent a question. At the
+  default effort it answered 10 of 11. The site uses low effort.
 - **Clause search uses Postgres full-text search** (word endings ignored, best match first) on the live database,
   and falls back to exact-word matching on SQLite or if the database feature fails. No index was added: with 135
   clauses `EXPLAIN` shows a sequential scan, which is the right plan at this size. An index would be worth

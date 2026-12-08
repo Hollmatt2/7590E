@@ -55,8 +55,10 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
 
 ## Question box (added 2026-12-08)
 - The AI can write a query that answers a different question from the one asked. The page shows the SQL next to
-  the rows and labels the one-sentence description as the AI's, so a reader can check it. Accuracy on questions
-  with known answers is measured by `python manage.py check_questions`; not run yet.
+  the rows and labels the one-sentence description as the AI's, so a reader can check it. Measured on 8 Dec with
+  `python manage.py check_questions` on a copy of the live data: 11 of 11 questions with known answers right at
+  low effort, the setting the site uses, and all 4 questions about contract wording or reviewers' reasons
+  declined. Eleven questions on a demo database of five agreements is a small test.
 - Each question is one call to Claude Opus 5.5 while the page waits. The call is stopped after 60 seconds,
   retries included, and gunicorn allows a request 120 seconds. The first question on the live site took 2.9
   seconds and 1,408 tokens, under one cent.

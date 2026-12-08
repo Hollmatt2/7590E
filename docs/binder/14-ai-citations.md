@@ -132,7 +132,8 @@ What I changed afterward: each decision above changed the app, the logs and the 
   (`docs/managerial-presentation-script.md`, `docs/managerial-presentation-prompter.html`); the late 10/28 sitrep script
   (`docs/sitrep-2026-10-28-script.md`); three database features added on 8 Dec (the clause library, the renewal
   calendar feed and the question box: `core/clause_library.py`, `core/calendar_feed.py`, `core/questions.py`,
-  migrations 0017 to 0019 and their tests); checking the question box against the brief's chat exclusion; edits to the final
+  migrations 0017 to 0019 and their tests), their deployment, and the question box accuracy check
+  (`docs/question-box-check-2026-12-08.md`); checking the question box against the brief's chat exclusion; edits to the final
   video script and slides; the task board image in section 5c; and corrections in sections 1, 2, 5, 8, 9 and 12
   (the uncapped-liability rate, the miss rate, the test count, hosting).
 
@@ -155,6 +156,10 @@ What I changed afterward: each decision above changed the app, the logs and the 
 > is ther eason we cant do chat bot becxause these are legal contracts and they dont want it sent over to antrhopic
 
 > why does it probihit it then
+
+> you can deploy all
+
+> yes please (to: running the question box check on the server against a throwaway copy of the database)
 
 **Response**
 
