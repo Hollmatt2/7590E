@@ -118,9 +118,11 @@ reports, highlighting, the rules, and the scoring. Run with `python manage.py te
 ## Deployment
 
 **`start.sh`**: what the deployed site runs: database changes, static files, demo data, then the website and
-the reading worker side by side. If either stops, the service stops so Railway restarts it.
+the reading worker side by side. If either stops, the container stops and Docker starts it again
+(`restart: unless-stopped` in `deploy/lightsail/docker-compose.yml`).
 
-**`Procfile`**, **`.python-version`**: tell Railway to run `start.sh` and which Python to use.
+**`Procfile`**, **`.python-version`**: left from the Railway hosting before 3 Nov, where they said to run `start.sh`
+and which Python to use. On Lightsail the files in `deploy/lightsail/` do that.
 
 **`requirements.txt`**: the Python packages, with exact versions (`pip freeze`).
 
