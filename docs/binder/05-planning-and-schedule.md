@@ -24,7 +24,7 @@ Owner of every task: Matt Holliday (solo team). "Claude drafted" means Claude Co
    3.2 AI identification step (Claude Haiku 4.5), failure handling. Claude drafted.
    3.3 Clause search, in-clause highlight tagging. Claude drafted.
 4. **Verification (brief Section 6)**
-   4.1 40-contract check set (6.1). Claude ran; spot-check of labels not done.
+   4.1 40-contract check set (6.1). Claude ran it; the label spot-check was done on 8 Dec with Claude Code.
    4.2 Per-category evaluation of rules and AI (6.2). Claude ran and tabulated; Matt decided.
    4.3 Ten modified agreements (6.3). Claude drafted the files and ran them.
    4.4 Threshold note (6.4). Claude drafted; Matt decided the threshold.

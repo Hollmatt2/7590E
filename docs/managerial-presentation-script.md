@@ -12,7 +12,7 @@ The 10/7 presentation, recorded and sent in as a video (Dr. Srinivasan asked for
 
 **[On screen: Slide 1 · start talking when you hit record]**
 
-Hi, I'm Matt Holliday. This is my managerial presentation for Calder, recorded late, the way you asked in October.
+Hi, I'm Matt Holliday, and this is my managerial presentation of the vendor agreement review assistant I built for Calder.
 
 I'm talking to Calder's Director of Procurement and Associate General Counsel, so I'll stick to the business side.
 

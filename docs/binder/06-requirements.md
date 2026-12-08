@@ -63,7 +63,7 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 | ID | User story | Priority | Brief | Implemented in | Status | Test status |
 |---|---|---|---|---|---|---|
 | REQ-27 | As the sponsor, I want a check set of at least 30 contracts covering the chosen categories. | Must | 6.1 | 40 contracts, `seed/check_set.txt`; 12+ examples per category | Done | Eval (`core/cuad.py`, `count_categories` command) |
-| REQ-28 | As the sponsor, I want the labels spot-checked against the Labeling Handbook, with what surprised me noted. | Must | 6.1 | Not started | Not done | None |
+| REQ-28 | As the sponsor, I want the labels spot-checked against the Labeling Handbook, with what surprised me noted. | Must | 6.1 | `docs/verification.md`, section 6.1 | Done | Manual: six notes, 2026-12-08 |
 | REQ-29 | As the sponsor, I want two numbers per category for each method, and no single overall accuracy figure. | Must | 6.2 | `evaluate_identification` command; `docs/evaluation-rules-*.md`, `docs/evaluation-ai-2026-09-17.md` | Done | Eval (the evaluation is the test) |
 | REQ-30 | As the sponsor, I want to know which categories are handled reliably and which are not, and why. | Must | 6.2 | `docs/verification.md` | Done | Eval |
 | REQ-31 | As the sponsor, I want ten deliberately modified agreements tested, to see whether performance holds. | Must | 6.3 | `seed/modified_agreements/`, `evaluate_modified` command, `docs/evaluation-modified-2026-09-17.md`, `docs/verification.md` | Done | Eval |
@@ -79,7 +79,7 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 | REQ-36 | As Calder, I want a per-agreement-type playbook. | Should (ambiguity 3) | 10 | `Provision.agreement_types`, `applies_to` | Done | Unit: `AutomaticIdentificationTests`, including `test_a_provision_is_skipped_for_an_agreement_type_it_does_not_apply_to` |
 | REQ-37 | As an administrator, I want my own keywords added to the text pass. | Could | 3 (configure) | `Provision.keywords`, `rules.find_with_keywords` | Done | Unit: `RuleTests`, `AutomaticIdentificationTests`, including `test_playbook_keywords_are_found_whatever_the_method` |
 | REQ-38 | As Calder, I want the app deployed at a URL with demo data and an account for each role. | Must | 8, 9 | Lightsail, https://calder.100-59-211-221.nip.io; `seed_demo` command; four demo logins | Done | Manual: deployed 2026-11-03 (Railway before that, 2026-09-15) |
-| REQ-39 | As Calder, I want verification results per Section 6. | Must | 8 | `docs/verification.md` | Partial | Only the 6.1 label spot-check (REQ-28) is outstanding |
+| REQ-39 | As Calder, I want verification results per Section 6. | Must | 8 | `docs/verification.md` | Done | 6.1 to 6.4 all done; the 6.1 spot-check on 2026-12-08 |
 
 ### Technical constraints (brief Section 9, Fixed)
 

@@ -275,7 +275,7 @@ Change Notice 1 said to build the manual screen first and keep it, and that's wh
 
 That's what I decided. Here's how well it works.
 
-First, reading the files. At the technical presentation you asked me to test a lot more PDF formats.
+First, reading the files. After the technical presentation you asked me to test a lot more PDF formats.
 
 So I ran the reader on all 510 contracts in CUAD. They're SEC filings from 1994 to 2020.
 

@@ -14,7 +14,7 @@
 - **Usability sessions are late.** The brief requires them before the managerial presentation (7 Oct). I planned two by 26 Sep and did not run them. I have no user observations from outside people. On 6 Dec I played the three roles myself, which found two faults; that is bug testing, not user research.
 - **Source control was late.** The brief requires it from Week 2. The repository was created on 15 Sep. It is recorded in the risk log.
 - **No schedule kept.** I had no plan or task board during the semester. The binder schedule is reconstructed.
-- **Open items.** The 6.1 label spot-check is not done. Scanned PDFs cannot be read. Hosting moved after a Railway outage; the runbook still describes Railway.
+- **Open items.** Scanned PDFs cannot be read. Hosting moved after a Railway outage; the runbook still describes Railway, with a note pointing to the Lightsail files.
 - **Technical presentation feedback** was that I needed to make more decisions. My response was to record decisions with their evidence in the logs and to build the highlight-to-tag screen the same day.
 
 ## What is next

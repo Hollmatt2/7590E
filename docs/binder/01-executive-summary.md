@@ -18,6 +18,6 @@
 
 **Status on 23 Nov 2026.**
 - Deployed at https://calder.100-59-211-221.nip.io on an AWS Lightsail server since 3 Nov. It moved from Railway after a Railway outage.
-- Not done: usability sessions with outside users, the 6.1 label spot-check, the recorded managerial presentation, the binder, and the final video (all due by 8 Dec).
+- Not done: usability sessions with outside users.
 
 **AI use.** Claude (Claude Code) wrote most of the code and drafted the documentation under my direction. The provenance log lists each module. I review and own everything that ships.

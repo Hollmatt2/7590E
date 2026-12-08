@@ -1,7 +1,7 @@
 # Reading trial on all 510 CUAD PDFs (2026-12-08)
 
-At the technical presentation on 16 Sep the sponsor asked for the reader to be tested on more PDFs, including
-harder ones. The first trial (`docs/ingestion-trial-2026-09-14.txt`) used 30. This one runs the same reading
+After the technical presentation, the sponsor asked on 17 Sep for the reader to be tested on more PDFs,
+including harder ones (change log, entry 4). The first trial (`docs/ingestion-trial-2026-09-14.txt`) used 30. This one runs the same reading
 code on every PDF in CUAD's `full_contract_pdf` folder.
 
 ## How it was run
