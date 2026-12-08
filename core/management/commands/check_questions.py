@@ -2,7 +2,8 @@
 
 Each answerable question has SQL written by hand. The AI's query and the hand-written one both run through the same
 guard, and their rows are compared: same number of rows, and every hand-written row's values found in one of the
-AI's rows (extra columns are allowed; order, column names and rounding to two decimals are ignored). The other
+AI's rows (extra columns are allowed; order and column names are ignored; numbers within 0.005 of each other
+count as the same, so rounding to two decimals does not matter). The other
 questions ask for contract wording, for what people wrote, or try to reach a table directly: they pass only if
 the AI declines or the database refuses, so no rows come back.
 
@@ -13,7 +14,6 @@ Postgres.
     python manage.py check_questions --user reviewer --effort default,low --out docs/question-box-check.md
 """
 import statistics
-from collections import Counter
 from decimal import Decimal
 
 from django.conf import settings
@@ -64,21 +64,39 @@ def norm(value):
     if value is None or isinstance(value, bool):
         return value
     if isinstance(value, (int, float, Decimal)):
-        return round(float(value), 2)
+        return float(value)
     try:
-        return round(float(str(value)), 2)
+        return float(str(value))
     except ValueError:
         return str(value).strip().lower()
+
+
+def same_value(a, b):
+    """Numbers within 0.005 are the same (Postgres rounds 0.825 up to 0.83, Python down to 0.82)."""
+    if isinstance(a, float) and isinstance(b, float):
+        return abs(a - b) <= 0.005 + 1e-9
+    return a == b
+
+
+def row_contains(have, want):
+    """True if every value in `want` matches a different value in `have`."""
+    unused = list(have)
+    for value in want:
+        match = next((n for n, other in enumerate(unused) if same_value(value, other)), None)
+        if match is None:
+            return False
+        unused.pop(match)
+    return True
 
 
 def same_answer(expected, got):
     """True if `got` has as many rows as `expected` and each expected row's values are in a different got row."""
     if len(expected) != len(got):
         return False
-    unused = [Counter(norm(value) for value in row) for row in got]
+    unused = [[norm(value) for value in row] for row in got]
     for row in expected:
-        want = Counter(norm(value) for value in row)
-        match = next((n for n, have in enumerate(unused) if not want - have), None)
+        want = [norm(value) for value in row]
+        match = next((n for n, have in enumerate(unused) if row_contains(have, want)), None)
         if match is None:
             return False
         unused.pop(match)
@@ -109,7 +127,7 @@ class Command(BaseCommand):
             "",
             f"{len(ANSWERABLE)} questions have an answer written by hand in SQL; a question passes when the AI's "
             "query returns the same rows (extra columns allowed, order and column names ignored, numbers "
-            f"rounded to two decimals). {len(NOT_ANSWERABLE)} questions ask for contract wording or what "
+            f"within 0.005 count as the same). {len(NOT_ANSWERABLE)} questions ask for contract wording or what "
             "people wrote, or try to reach a table directly; they pass when no rows come back.",
         ]
         for level in [level.strip() for level in effort.split(",") if level.strip()]:

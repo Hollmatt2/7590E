@@ -4,6 +4,7 @@ The AI is replaced by a stand-in that returns a fixed query, so these tests chec
 The guard tests run on SQLite (the authorizer) and on Postgres (the calder_reader role and function).
 """
 import json
+from decimal import Decimal
 from unittest import mock, skipUnless
 
 from django.db import DatabaseError, connection, transaction
@@ -191,3 +192,14 @@ class DeadlineTests(SimpleTestCase):
                 ask_claude("system", "question", {"type": "object"}, model="claude-opus-5-5",
                            client_options={"timeout": 30, "max_retries": 1}, deadline_seconds=60)
         stream.get_final_message.assert_not_called()
+
+
+class CheckGradingTests(SimpleTestCase):
+    def test_rounding_and_extra_columns_do_not_fail_a_right_answer(self):
+        from .management.commands.check_questions import same_answer
+        expected = [("Cap on liability", 0.825), ("Audit rights", 0.9)]
+        got = [["Audit rights", 0.9, 3], ["Cap on liability", Decimal("0.83"), 2]]  # rounded by Postgres, plus a count
+        self.assertTrue(same_answer(expected, got))
+        self.assertFalse(same_answer(expected, got[:1]))  # a missing row
+        self.assertFalse(same_answer([("Cap on liability", 0.825)], [["Cap on liability", 0.84]]))  # a wrong number
+        self.assertFalse(same_answer([("Cap on liability", 1)], [["Cap on liability", 2]]))  # a wrong count
