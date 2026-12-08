@@ -84,7 +84,7 @@ submission, and the table under it is the same list with dates.
 
 | Task | Status |
 |---|---|
-| Run usability sessions with people outside the team (plan in `docs/usability-sessions.md`); record what I observed and changed | Not started |
+| Run usability sessions with people outside the team (plan in `docs/usability-sessions.md`); record what I observed and changed | Simulated session on 2026-12-06 recorded; no outside participants (risk 12) |
 | Record the managerial presentation video (script in `docs/managerial-presentation-script.md`) and upload to the eLC dropbox | In progress: script and prompter rewritten 2026-12-08 |
 | Spot-check labels against the CUAD Labeling Handbook (brief 6.1) | Done 2026-12-08 |
 | Check ambiguity log entries 9-18 and risk log ratings | Done 2026-12-07 |

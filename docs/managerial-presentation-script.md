@@ -174,9 +174,9 @@ So use this to decide what to read first. Don't use it to decide an agreement is
 
 A few things are still open.
 
-**[If you ran a usability session today, say who it was (their role, not their name), where they got stuck, and what you changed or why you didn't. If not, say the next line.]**
-
 First, I didn't get to test it with people outside the project, and that's in my risk log as missed.
+
+I did run a simulated session on December 6th, playing all three roles myself, and fixed the two bugs it found.
 
 Second, scanned documents. If an agreement is a scan, the system says it couldn't read it and puts it in front of a person. It can't read scans yet.
 

@@ -18,7 +18,7 @@ All paths are in the repository `/home/hollmatt1/Projects/calder-review` (github
 | A10 | Playbook selection and CUAD category counts | `docs/playbook-selection.md`, `docs/cuad-category-counts.md` |
 | A11 | Reading trials: 30 CUAD PDFs (14 Sep) and all 510 (8 Dec) | `docs/ingestion-trial-2026-09-14.txt`, `docs/ingestion-trial-2026-12-08.md` |
 | A12 | Requirements checklist | `docs/requirements-checklist.md` |
-| A13 | Usability sessions (plan; sessions not yet run) | `docs/usability-sessions.md` |
+| A13 | Usability sessions: the plan, and the simulated session of 6 Dec | `docs/usability-sessions.md` |
 | A14 | Known issues | `docs/known-issues.md` |
 | A15 | Deployment runbook (Railway, outdated) and Lightsail notes | `docs/deployment-runbook.md`, `deploy/lightsail/README.md` |
 | A16 | Playbook maintenance | `docs/playbook-maintenance.md` |

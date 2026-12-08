@@ -77,18 +77,17 @@ Within a day, while it is fresh:
 
 ## Session records
 
-### Session 1
-- **Date:**
-- **Participant's role:**
-- **Tasks given:**
-- **What they did:**
-- **Where they struggled or were surprised:**
-- **What changed as a result** (or why nothing changed):
+### Session 1 (simulated)
+- **Date:** 2026-12-06
+- **Participant's role:** No outside participant. I played the requester, the reviewer and the approver myself on
+  the live site.
+- **Tasks given:** Each role's main path, from submitting an agreement to recording the outcome.
+- **What they did:** Went through every page each role uses, looking for anything that broke or read badly.
+- **Where they struggled or were surprised:** Submitting the form with no file attached gave a server error (500)
+  instead of a message. The identify page showed a duplicated block and a template comment as text.
+- **What changed as a result** (or why nothing changed): Both fixed the same day. The intake form now requires a
+  document (commit 642b866), and the identify page was cleaned up (14f74fc). Because I built the app, this
+  session found bugs; it could not show how a new user reads the screens (risk log, risk 12).
 
 ### Session 2
-- **Date:**
-- **Participant's role:**
-- **Tasks given:**
-- **What they did:**
-- **Where they struggled or were surprised:**
-- **What changed as a result** (or why nothing changed):
+Not run. No session with a person outside the project took place (risk log, risk 12).
