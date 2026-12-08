@@ -60,7 +60,7 @@ Push to the main branch, and Railway redeploys. `start.sh` applies database chan
 | `permission denied to create extension "pg_trgm"` during migrate | The database user cannot add extensions. Run `CREATE EXTENSION pg_trgm;` once as the database owner or a superuser, then start again. |
 | `permission denied to create role` during migrate | Migration 0019 creates the role `calder_reader`, which needs a superuser or CREATEROLE. Run `CREATE ROLE calder_reader NOLOGIN;` once as a superuser, then start again. |
 | The question box says the answer function "must be owned by the role calder_reader" | The database was restored with `pg_restore --no-owner`, or into a server without the role. Create the role if it is missing (`CREATE ROLE calder_reader NOLOGIN;`), then `ALTER FUNCTION calder_reader.answer(text) OWNER TO calder_reader;`. |
-| The question box says the AI is unavailable | No API key, the API is down, or the call took longer than 45 seconds. The saved questions still work. |
+| The question box says the AI is unavailable | No API key, the API is down, or the call took longer than 60 seconds. The saved questions still work. |
 
 Logs are in the service's Deployments tab.
 

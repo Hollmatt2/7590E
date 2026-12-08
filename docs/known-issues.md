@@ -59,8 +59,8 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
 - The AI can write a query that answers a different question from the one asked. The page shows the SQL next to
   the rows and labels the one-sentence description as the AI's, so a reader can check it. Accuracy on questions
   with known answers is measured by `python manage.py check_questions`; not run yet.
-- Each question is one call to Claude Opus 5.5 while the page waits. The call is limited to 45 seconds with one
-  retry, and gunicorn allows a request 120 seconds.
+- Each question is one call to Claude Opus 5.5 while the page waits. The call is stopped after 60 seconds,
+  retries included, and gunicorn allows a request 120 seconds.
 - Each question is billed by tokens; the record of questions (`core_dataquestion`) keeps the counts.
 - On SQLite (the laptop) each question copies the six views into a new in-memory database. That is quick at demo
   size and would be slow on a large database. The live site uses Postgres, where the query runs as the

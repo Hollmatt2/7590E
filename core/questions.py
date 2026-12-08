@@ -31,8 +31,10 @@ from .models import DataQuestion, Provision
 
 MAX_ROWS = 200
 TIMEOUT_SECONDS = 5  # for running a query
-# For writing one. A web request waits for the answer, and gunicorn stops a request after 120 seconds (start.sh).
-AI_OPTIONS = {"timeout": 45, "max_retries": 1}
+# For writing one. A web request waits for the answer, and gunicorn stops a request after 120 seconds (start.sh),
+# so the AI call is stopped after 60 seconds, retries included.
+AI_OPTIONS = {"timeout": 30, "max_retries": 1}
+AI_DEADLINE_SECONDS = 60
 
 VIEWS = {
     "v_agreements": (
@@ -99,7 +101,8 @@ def system_prompt():
 def write_sql(question):
     """Ask the AI for (sql, explanation, usage). Raises AIUnavailable."""
     text, usage = ask_claude(system_prompt(), question, SCHEMA, model=settings.AI_QUESTION_MODEL,
-                             effort=settings.AI_QUESTION_EFFORT or None, client_options=AI_OPTIONS)
+                             effort=settings.AI_QUESTION_EFFORT or None, client_options=AI_OPTIONS,
+                             deadline_seconds=AI_DEADLINE_SECONDS)
     try:
         answer = json.loads(text)
         return answer["sql"].strip(), answer["explanation"].strip(), usage

@@ -9,6 +9,7 @@ The key comes from the ANTHROPIC_API_KEY environment variable and never enters t
 import json
 import logging
 import os
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -103,11 +104,13 @@ MODELS_WITH_FALLBACKS = {"claude-opus-5", "claude-opus-5-5", "claude-sonnet-5-5"
                          "claude-fable-5-2"}
 
 
-def ask_claude(system, user, schema, model=None, effort=None, client_options=None):
+def ask_claude(system, user, schema, model=None, effort=None, client_options=None, deadline_seconds=None):
     """Send one request and return (answer text, usage). API errors become AIUnavailable.
 
     `model` defaults to settings.AI_MODEL, the identification model. `effort` sets output_config.effort when given.
-    `client_options` (timeout, max_retries) replace the client's defaults for this request.
+    `client_options` (timeout, max_retries) replace the client's defaults for this request. `deadline_seconds`
+    stops the request once that much time has passed, retries included: a streamed request has no total limit
+    otherwise, because every event it receives, pings included, restarts the read timeout.
     """
     model = model or settings.AI_MODEL
     request = {
@@ -121,6 +124,7 @@ def ask_claude(system, user, schema, model=None, effort=None, client_options=Non
     }
     if effort:
         request["output_config"]["effort"] = effort
+    stop_at = time.monotonic() + deadline_seconds if deadline_seconds else None
     try:
         client = anthropic.Anthropic()
         if client_options:
@@ -130,6 +134,10 @@ def ask_claude(system, user, schema, model=None, effort=None, client_options=Non
         else:
             manager = client.messages.stream(**request)
         with manager as stream:
+            if stop_at is not None:
+                for _event in stream:
+                    if time.monotonic() > stop_at:
+                        raise AIUnavailable(f"The AI took longer than {deadline_seconds} seconds.")
             message = stream.get_final_message()
     except anthropic.AuthenticationError as error:
         raise AIUnavailable("The Anthropic API key is missing or not valid.") from error
@@ -138,6 +146,7 @@ def ask_claude(system, user, schema, model=None, effort=None, client_options=Non
     except anthropic.APIConnectionError as error:
         raise AIUnavailable("Could not reach the Anthropic API.") from error
     except anthropic.APIStatusError as error:
+        logger.warning("Anthropic API error %s: %s", error.status_code, error.message)
         raise AIUnavailable(f"The Anthropic API returned an error ({error.status_code}).") from error
     except anthropic.AnthropicError as error:
         raise AIUnavailable(f"The AI step could not start ({error.__class__.__name__}).") from error

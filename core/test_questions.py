@@ -7,12 +7,12 @@ import json
 from unittest import mock, skipUnless
 
 from django.db import DatabaseError, connection, transaction
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from . import questions
-from .ai_identify import AIUnavailable
+from .ai_identify import AIUnavailable, ask_claude
 from .models import Agreement, Clause, DataQuestion, Flag, Provision, Severity, User, Vendor
 
 SECRET = "SECRET CONTRACT WORDING"
@@ -176,3 +176,18 @@ class QuestionTests(TestCase):
         with mock.patch("core.questions.TIMEOUT_SECONDS", 1), ai_writes(sql):
             record, _, _, _ = questions.ask("Count to a hundred million", self.reviewer)
         self.assertEqual(record.outcome, DataQuestion.Outcome.REFUSED)
+
+
+class DeadlineTests(SimpleTestCase):
+    def test_a_streamed_answer_is_stopped_at_the_deadline(self):
+        stream = mock.MagicMock()
+        stream.__iter__.return_value = iter(["ping", "ping", "ping"])  # each event would restart a read timeout
+        client = mock.MagicMock()
+        client.with_options.return_value.beta.messages.stream.return_value.__enter__.return_value = stream
+        clock = [0, 10, 70, 80, 90, 100]  # deadline set at 0; events arrive at 10 s and 70 s
+        with mock.patch("core.ai_identify.anthropic.Anthropic", return_value=client), \
+                mock.patch("core.ai_identify.time.monotonic", side_effect=clock):
+            with self.assertRaisesMessage(AIUnavailable, "The AI took longer than 60 seconds."):
+                ask_claude("system", "question", {"type": "object"}, model="claude-opus-5-5",
+                           client_options={"timeout": 30, "max_retries": 1}, deadline_seconds=60)
+        stream.get_final_message.assert_not_called()
