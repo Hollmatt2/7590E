@@ -41,7 +41,7 @@
 <body>
 
 <section class="slide on">
-  <p class="muted">MIST 7590E AI Technology Capstone · Final practice · 18 November 2026</p>
+  <p class="muted">MIST 7590E AI Technology Capstone · Final presentation · 8 December 2026</p>
   <h1 style="margin:6vh 0 3vh">Vendor Agreement<br>Review Assistant</h1>
   <p>For Calder Industrial Supply (fictional client)</p>
   <p>Matt Holliday, solo team</p>
@@ -80,7 +80,7 @@
   <h2>My decisions</h2>
   <table>
     <tr><th>Decision</th><th>Chose</th><th>Rejected</th><th>Why</th></tr>
-    <tr><td>1. Advise, don't block</td><td>Visible status; reports show who went ahead without review</td><td>Blocking signatures</td><td>Software can't stop a manager signing a PDF from email</td></tr>
+    <tr><td>1. Advise, don't block</td><td>Visible status; the digest lists agreements still open past their needed-by date</td><td>Blocking signatures</td><td>Software can't stop a manager signing a PDF from email</td></tr>
     <tr><td>2. Ten provisions</td><td>Ten, four of them high severity</td><td>Twelve (dropped exclusivity, warranty duration)</td><td>Each had to match a Calder problem and have enough examples to measure</td></tr>
     <tr><td>3. Rule or AI, by measurement</td><td>AI for 8, text rules for insurance and audit rights</td><td>One method for everything</td><td>Both ran on the same 40 contracts; governing law: AI 90% found, 5% wrong; rule 60% wrong</td></tr>
     <tr><td>4. Show everything</td><td>Below 0.9 marked "check carefully", listed last</td><td>Hiding low-confidence findings</td><td>Below 0.9, three flags in four are wrong; above it, one in eleven</td></tr>
@@ -97,14 +97,16 @@
     <tr><td>Useful with checking</td><td>Assignment, change of control, termination for convenience, cap on liability, insurance, audit rights</td></tr>
     <tr><td class="red">Not reliable</td><td>Uncapped liability: 26% found, 75% of flags wrong. Kept in and marked, because it is Calder's first problem. Until it improves, Legal reads every liability section.</td></tr>
   </table>
-  <p style="margin-top:3vh">Modified-agreement test: 10 Bonterms / Common Paper agreements changed on purpose. A reversed assignment clause was still flagged, but the system could not tell it had been reversed. That is why every flag shows the exact words.</p>
-  <p class="src">Sources: verification.md, evaluation-ai-2026-09-17.md</p>
+  <p style="margin-top:2vh">How I measured: 40 CUAD contracts with lawyers' labels. Found = labeled clauses the system flagged. Wrong = flags with no label.</p>
+  <p style="margin-top:1.5vh">Reading: all 510 CUAD contract PDFs (SEC filings, 1994 to 2020) read with no failures, a median of 40 clauses each.</p>
+  <p style="margin-top:1.5vh">Modified-agreement test: 10 Bonterms / Common Paper agreements changed on purpose. A reversed assignment clause was still flagged, but the system could not tell it had been reversed. That is why every flag shows the exact words.</p>
+  <p class="src">Sources: verification.md, evaluation-ai-2026-09-17.md, threshold-note.md</p>
 </section>
 
 <section class="slide">
   <h2>What's left, and next</h2>
   <ul>
-    <li><b>Usability sessions:</b> not run yet. Two or three with people outside the project before the final video.</li>
+    <li><b>Usability sessions:</b> not run with people outside the project (in the risk log as missed). On 6 Dec I walked through all three roles myself and fixed the two faults it found. That is bug testing, not user research.</li>
     <li><b>Scanned PDFs:</b> marked "Could not read the document" and queued for a person. No text recognition (OCR) yet.</li>
     <li><b>Uncapped liability:</b> the biggest gap that matters to Calder.</li>
     <li><b>Hosting:</b> moved from Railway to my own Lightsail server on 11/3 after Railway went down. Trade-off: I run the server.</li>
@@ -132,7 +134,7 @@
     <li><b>core/ai_identify.py</b> asks Claude Haiku, checks the quote is really in the clause</li>
     <li><b>core/rules.py</b> the text rules for insurance and audit rights</li>
     <li><b>core/review.py</b> the decision rules, e.g. nobody reviews their own submission</li>
-    <li><b>core/models.py</b> the seven database tables</li>
+    <li><b>core/models.py</b> the ten database tables</li>
   </ul>
 </section>
 

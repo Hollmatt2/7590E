@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Managerial presentation prompter</title>
+<meta name="claude:search" content="A teleprompter-style cue card for recording a ten-minute client-facing presentation with a short live software demo. It scrolls by itself while you read, marks on-screen actions and optional lines, and shows a running clock against the planned time for each part. Also called a script reader or speaker notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a stage prompter; quiet, high contrast, nothing to distract while talking.
+IDEA: a broadcast teleprompter with a reading line and a running clock.
+PICTURE: the scrolling cue text itself, large, with the current section lit and the others dimmed.
+COLOUR and TYPE: near-black ground in both themes, warm white text, yellow for the reading line and clock, blue for clicks; Inter.
+LAYOUT: fixed top bar (section, clock), full-height scroller, fixed bottom controls; thumb-sized on a phone.
+*/
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f4f1ea;--dim:#6d6a64;--acc:#ffd23f;--bar:#161618;--line:#2a2a2d;--fs:30px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+header{position:fixed;inset:0 0 auto 0;z-index:3;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;align-items:center;gap:12px}
+#shot{flex:1;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shot small{display:block;color:var(--dim);font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock{font:800 26px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--acc);white-space:nowrap}
+.clock span{color:var(--dim);font-size:15px;font-weight:600}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--acc);z-index:4;width:0}
+#scroller{position:absolute;inset:0;overflow-y:auto;padding:0 max(5vw,18px);scrollbar-width:none}
+#scroller::-webkit-scrollbar{display:none}
+#text{max-width:900px;margin:0 auto;padding:45vh 0 70vh}
+section{padding:28px 0 40px;opacity:.32;transition:opacity .4s;cursor:pointer}
+section.on{opacity:1}
+h2{margin:0 0 6px;font-size:calc(var(--fs)*.62);font-weight:600;color:var(--acc);line-height:1.2}
+.show{margin:0 0 16px;font-size:calc(var(--fs)*.5);color:#b9b4aa}
+ul{margin:0;padding:0;list-style:none}
+li{font-size:var(--fs);line-height:1.32;font-weight:600;margin:0 0 .55em;padding-left:.9em;position:relative}
+li::before{content:"";position:absolute;left:0;top:.55em;width:.32em;height:.32em;border-radius:50%;background:#9fe0b0}
+.cue{color:#9fd3ff;font-size:calc(var(--fs)*.8)}.cue::before{background:#9fd3ff}
+.opt{opacity:.5}.opt::after{content:" (optional, cut if long)";font-size:.5em;color:#ff9f6b;font-weight:600}
+.take{color:#ff9f6b;font-weight:800;font-size:calc(var(--fs)*.6);margin-top:.8em}.take::before{display:none}
+#reader{position:fixed;left:0;right:0;top:38vh;height:0;border-top:2px solid var(--acc);opacity:.55;z-index:2;pointer-events:none}
+#reader::before{content:"";position:absolute;left:0;top:-9px;border:8px solid transparent;border-left:12px solid var(--acc)}
+.fadeT,.fadeB{position:fixed;left:0;right:0;z-index:1;pointer-events:none}
+.fadeT{top:0;height:22vh;background:linear-gradient(var(--bg) 35%,transparent)}
+.fadeB{bottom:0;height:26vh;background:linear-gradient(transparent,var(--bg) 70%)}
+footer{position:fixed;inset:auto 0 0 0;z-index:3;background:var(--bar);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+button{font:600 16px Inter,sans-serif;color:var(--ink);background:#232326;border:1px solid #38383c;border-radius:12px;min-height:48px;min-width:48px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#play{background:var(--acc);color:#111;border-color:var(--acc);min-width:110px;font-weight:800}
+.grp{display:flex;align-items:center;gap:4px;background:#1c1c1f;border-radius:14px;padding:3px}
+.grp em{font-style:normal;font-size:13px;color:#b9b4aa;padding:0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#000d;border:1px solid var(--line);padding:18px 22px;border-radius:16px;text-align:left;font-size:16px;width:min(380px,90vw);color:#d8d3c9;cursor:pointer}
+#hint strong{display:block;color:var(--acc);font-size:20px;margin-bottom:6px}
+#hint p{margin:.4em 0}#hint .k1{color:var(--ink);font-weight:600}#hint .k2{color:#9fd3ff;font-weight:600}#hint .k3{color:#ff9f6b;font-weight:600}
+@media(max-width:600px){:root{--fs:25px}.clock{font-size:22px}button{padding:0 10px;font-size:15px}#play{min-width:92px}}
+@media(prefers-reduced-motion:reduce){section{transition:none}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<header>
+  <div id="shot">Ready<small>Press Start when you start recording</small></div>
+  <div class="clock" id="clock">0:00 <span>/ 10:20</span></div>
+</header>
+<div id="scroller"><div id="text">
+<section data-t="0" data-e="30">
+<h2>1 · Opening</h2>
+<p class="show">On screen: Slide 1 · start talking when you hit record</p>
+<ul>
+<li class="you">Hi, I'm Matt Holliday. This is my managerial presentation for Calder, recorded late, the way you asked in October.</li>
+<li class="you">I'm talking to Calder's Director of Procurement and Associate General Counsel, so I'll stick to the business side.</li>
+<li class="you">I'll cover your problem, what changes once this is running, five decisions I made, how well it works, and what's left.</li>
+</ul>
+</section>
+
+<section data-t="30" data-e="90">
+<h2>2 · Your problem</h2>
+<p class="show">On screen: Slide 2</p>
+<ul>
+<li class="you">You sign over 200 vendor agreements a year, and Legal sees about 40 of them.</li>
+<li class="you">The rest get signed by a regional manager who scrolled to the signature block.</li>
+<li class="you">Last spring that cost you twice. Three business units signed agreements with uncapped indemnification.</li>
+<li class="you">And one agreement renewed itself because nobody tracked a 90-day notice window. You caught it 11 days late.</li>
+<li class="you">You didn't ask me to replace your attorneys. You asked for a first pass that says which agreements need one, and why.</li>
+<li class="you">And you gave one warning. If it misses something real, people stop trusting it, and you're worse off than before.</li>
+<li class="you">That warning drove most of my decisions.</li>
+</ul>
+</section>
+
+<section data-t="90" data-e="210">
+<h2>3 · What changes for each of you</h2>
+<p class="show">On screen: Slide 3 for one sentence, then the live site</p>
+<ul>
+<li class="you">Here's the whole path. Someone submits an agreement, the system points at the clauses that matter, a reviewer checks each one, and an approver gives the outcome.</li>
+<li class="cue">Chrome as requester · My submissions</li>
+<li class="you">For a regional manager, not much changes, and that's on purpose.</li>
+<li class="you">They upload the agreement, pick the vendor, the type, their business unit and when they need it by.</li>
+<li class="you">Then they check this one page to see where it stands. They don't have to wait on anything.</li>
+<li class="cue">Incognito as reviewer · work queue, then open Mossimo</li>
+<li class="you">For Legal, what changes is what lands on your desk.</li>
+<li class="you">Every agreement comes in already split into clauses, with ten kinds of provisions flagged.</li>
+<li class="you">Each flag shows the exact words in the contract, highlighted, so your reviewer doesn't have to reread the whole thing.</li>
+<li class="you">Your reviewer accepts, dismisses or escalates each one, and every one needs a written reason.</li>
+<li class="cue">Reviewer · Renewals</li>
+<li class="you">When a reviewer accepts an auto-renewal, they enter the end date and the notice days, and this page shows the last day to give notice.</li>
+<li class="you">That's the renewal you caught 11 days late.</li>
+<li class="cue">Requester window · open Sphere 3D · the outcome and conditions</li>
+<li class="you">Anything escalated goes to an approver, who gives the outcome: cleared, cleared with conditions, or escalated.</li>
+<li class="you">The person who submitted it sees the outcome and any conditions right here.</li>
+<li class="cue">Reviewer · Reports</li>
+<li class="you">For Procurement, the Reports page shows what's waiting at each stage, how long it's been waiting, and which provisions come up most often.</li>
+<li class="you">Those are the three questions you said Procurement needs answered.</li>
+<li class="you">One thing it never does is decide. It points at clauses, and a person makes every call, with their name and reason on it.</li>
+</ul>
+</section>
+
+<section data-t="210" data-e="390">
+<h2>4 · Five decisions</h2>
+<p class="show">On screen: Slide 4 · one row at a time</p>
+<ul>
+<li class="you">The brief left a lot open on purpose, so here are the five decisions that matter most to you.</li>
+<li class="cue">Row 1 · Advise, don't block</li>
+<li class="you">First, the system advises. It doesn't block anyone from signing.</li>
+<li class="you">Software can't stop a manager from signing a PDF that came in their email. That's how last spring happened.</li>
+<li class="you">So everyone can see the status instead, and the weekly digest lists anything still open past its needed-by date.</li>
+<li class="you">Making review a required step before signing is a Calder policy call, and I'll come back to it.</li>
+<li class="cue">Row 2 · Ten provisions</li>
+<li class="you">Second, ten provisions. The contract dataset I tested on has 41 kinds of clauses, and I kept ten.</li>
+<li class="you">Each one had to connect to a problem you've told us about, and have enough labeled examples to measure.</li>
+<li class="you">Four are high severity, and they're the ones behind your two failures: uncapped liability, the cap on liability, auto-renewal, and the notice period to stop it.</li>
+<li class="you">I dropped exclusivity and warranty duration. You never raised either one, and they tested the worst.</li>
+<li class="cue">Row 3 · Rules or AI, by testing</li>
+<li class="you">Third, for each provision I picked a simple text rule or the AI, by testing both on the same 40 contracts.</li>
+<li class="you">Eight of the ten have a text rule I could compare against, and the AI did better on six.</li>
+<li class="you">Governing law is the clearest. The AI found 90% of them, and only 5% of its flags were wrong. The text rule got 60% of its flags wrong.</li>
+<li class="you">Insurance stays on a text rule because the rule finds more of them, and for you a miss costs more than a wrong flag.</li>
+<li class="you">Audit rights was a tie, and the rule costs nothing to run.</li>
+<li class="cue">Row 4 · Show everything</li>
+<li class="you">Fourth, nothing is ever hidden.</li>
+<li class="you">The AI gives each finding a confidence score. I could have hidden the low ones to make the page cleaner.</li>
+<li class="you">I didn't, because a hidden finding is exactly the silent miss you warned about.</li>
+<li class="you">Anything under 0.9 gets marked check carefully and goes to the bottom of the list.</li>
+<li class="you">Under 0.9, about three out of four flags were wrong. Above it, about one in eleven.</li>
+<li class="cue">Row 5 · Works with the AI off</li>
+<li class="you">Fifth, it all works with the AI switched off.</li>
+<li class="you">If the AI service is down, or you decide not to use it, a reviewer highlights the words in a clause and tags the provision by hand.</li>
+<li class="you">The record and the reports work the same either way.</li>
+</ul>
+</section>
+
+<section data-t="390" data-e="510">
+<h2>5 · How well it works</h2>
+<p class="show">On screen: Slide 5</p>
+<ul>
+<li class="you">I'm not going to give you one accuracy number, because it would hide the part you most need to know.</li>
+<li class="you">Three provisions are reliable enough to act on: governing law, auto-renewal, and the notice period to stop a renewal.</li>
+<li class="you">That last one is the clause behind the renewal you caught 11 days late, and the system finds 88% of them.</li>
+<li class="you">Six are useful as long as a reviewer checks them: assignment, change of control, termination for convenience, the cap on liability, insurance and audit rights.</li>
+<li class="you">One isn't reliable, and it's uncapped liability, which is your first problem.</li>
+<li class="you">It finds about a quarter of those clauses, and three out of four of its flags are wrong.</li>
+<li class="you">Those clauses are usually written as exceptions to a liability cap, and they're worded differently in every contract.</li>
+<li class="you">I kept it in and marked it, instead of dropping it to make the numbers look better.</li>
+<li class="you">Until it gets better, Legal should read the liability section of every agreement.</li>
+<li class="you">I also tested ten standard agreements that I changed on purpose.</li>
+<li class="you">When I rewrote an assignment clause to favor the vendor, the system still flagged it, but it couldn't tell it had been flipped.</li>
+<li class="you">A reviewer reading the highlighted words would catch that in seconds. That's why every flag shows the exact words.</li>
+<li class="you">So use this to decide what to read first. Don't use it to decide an agreement is safe.</li>
+</ul>
+</section>
+
+<section data-t="510" data-e="590">
+<h2>6 · What's left, and two calls for you</h2>
+<p class="show">On screen: Slide 6</p>
+<ul>
+<li class="you">A few things are still open.</li>
+<li class="cue">If you ran a usability session today, say who it was (their role, not their name), where they got stuck, and what you changed or why you didn't. If not, say the next line.</li>
+<li class="you">First, I didn't get to test it with people outside the project, and that's in my risk log as missed.</li>
+<li class="you">Second, scanned documents. If an agreement is a scan, the system says it couldn't read it and puts it in front of a person. It can't read scans yet.</li>
+<li class="you">Third is uncapped liability, which I covered. It's the biggest gap that matters to you.</li>
+<li class="opt">And hosting. The service I started on went down in late October, so I moved it to a server I run myself. It's been up since November 3rd.</li>
+<li class="you">Two decisions are yours, not mine.</li>
+<li class="you">One is whether review becomes a required step before signing. The system shows you what's still open, but only a Calder policy can require it.</li>
+<li class="you">The other is whether you're OK with the trade-off I made: more wrong flags for your reviewers to dismiss, in exchange for fewer missed clauses. It's your attorneys' time.</li>
+</ul>
+</section>
+
+<section data-t="590" data-e="620">
+<h2>7 · In short</h2>
+<p class="show">On screen: Slide 7</p>
+<ul>
+<li class="you">So, to sum up. Legal sees about 40 of your 200 agreements today.</li>
+<li class="you">This reads every one, points at ten kinds of provisions with the exact words, and a person decides.</li>
+<li class="you">It's reliable on governing law, auto-renewal and the notice period. It isn't reliable yet on uncapped liability, and it tells you so.</li>
+<li class="you">Thank you.</li>
+<li class="take">STOP RECORDING</li>
+</ul>
+</section>
+</div></div>
+<div class="fadeT"></div><div class="fadeB"></div>
+<div id="reader"></div>
+<div id="hint"><strong>Cue prompter</strong>
+<p>Start runs the clock and scrolls at the section timings (10:20 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
+<p><span class="k1">White lines</span> are what you say, in your own words. <span class="k2">Blue lines</span> are clicks. <span class="k3">Faded lines</span> are optional: skip them if you're running long.</p></div>
+<footer>
+  <button id="back" aria-label="Previous section">⏮</button>
+  <button id="play">Start</button>
+  <button id="next" aria-label="Next section">⏭</button>
+  <div class="grp"><button id="slow" aria-label="Slower">−</button><em id="spd">1.0×</em><button id="fast" aria-label="Faster">+</button></div>
+  <div class="grp"><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Larger text">A+</button></div>
+  <button id="reset" aria-label="Back to start">↺</button>
+</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const sc=$('scroller'),secs=[...document.querySelectorAll('section')];
+const T=secs.map(s=>({t:+s.dataset.t,e:+s.dataset.e,h:s.querySelector('h2').textContent,w:s.querySelector('.show').textContent}));
+const END=T[T.length-1].e;
+let el=0,run=false,last=0,speed=1,fs=null,lock=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const lineY=()=>innerHeight*.38;
+function idx(t){for(let i=0;i<T.length;i++)if(t<T[i].e)return i;return T.length-1}
+function target(t){
+  const i=idx(t),s=secs[i],f=Math.min(1,Math.max(0,(t-T[i].t)/(T[i].e-T[i].t)));
+  return s.offsetTop+f*s.offsetHeight*.85-lineY();
+}
+function paint(){
+  const i=idx(el);
+  secs.forEach((s,k)=>s.classList.toggle('on',k===i));
+  $('shot').textContent=T[i].h;
+  const sm=document.createElement('small');sm.textContent=T[i].w+' · '+fmt(T[i].e-el)+' left in this section';$('shot').append(sm);
+  $('clock').firstChild.nodeValue=fmt(el)+' ';
+  $('prog').style.width=(el/END*100)+'%';
+}
+function tick(now){
+  if(!run)return;
+  const dt=(now-last)/1000;last=now;
+  el=Math.min(END,el+dt*speed);
+  sc.scrollTop+=(target(el)-sc.scrollTop)*Math.min(1,dt*6);
+  paint();
+  if(el>=END){stop();$('play').textContent='Done';return}
+  requestAnimationFrame(tick);
+}
+async function start(){
+  $('hint').style.display='none';
+  if(el>=END)el=0;
+  run=true;last=performance.now();$('play').textContent='Pause';
+  try{lock=await navigator.wakeLock?.request('screen')}catch(e){lock=null}
+  requestAnimationFrame(tick);
+}
+function stop(){run=false;$('play').textContent='Start';try{lock&&lock.release()}catch(e){};lock=null}
+function jump(i){i=Math.max(0,Math.min(T.length-1,i));el=T[i].t;sc.scrollTo({top:target(el),behavior:'smooth'});paint()}
+$('play').onclick=()=>run?stop():start();
+$('next').onclick=()=>jump(idx(el)+1);
+$('back').onclick=()=>{const i=idx(el);jump(el-T[i].t>3?i:i-1)};
+$('reset').onclick=()=>{stop();jump(0)};
+const setSpd=v=>{speed=Math.round(Math.min(2,Math.max(.5,v))*10)/10;$('spd').textContent=speed.toFixed(1)+'×';store.set('cvp-spd',speed)};
+$('slow').onclick=()=>setSpd(speed-.1);$('fast').onclick=()=>setSpd(speed+.1);
+const setFs=v=>{fs=Math.min(56,Math.max(18,v));document.documentElement.style.setProperty('--fs',fs+'px');store.set('cvp-fs',fs);if(!run)sc.scrollTop=target(el)};
+const base=()=>fs||parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'));
+$('small').onclick=()=>setFs(base()-2);$('big').onclick=()=>setFs(base()+2);
+secs.forEach((s,i)=>s.addEventListener('click',()=>jump(i)));
+$('hint').onclick=()=>$('hint').style.display='none';
+addEventListener('keydown',e=>{
+  if(e.key===' '){e.preventDefault();run?stop():start()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowRight')jump(idx(el)+1);
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft')jump(idx(el)-1);
+});
+document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible')navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})});
+const sv=+store.get('cvp-spd');if(sv)setSpd(sv);
+const fv=+store.get('cvp-fs');if(fv)setFs(fv);
+addEventListener('resize',()=>{if(!run)sc.scrollTop=target(el)});
+requestAnimationFrame(()=>{sc.scrollTop=target(0);paint()});
+}
+</script>
+</body>
+</html>

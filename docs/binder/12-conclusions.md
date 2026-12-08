@@ -9,7 +9,7 @@
 
 ## What did not work
 - **Uncapped liability.** The system finds 26% of labeled clauses and 75% of its flags are wrong. On my modified agreements it found 1 of 4. This is one of Calder's two stated problems. A keyword list found 0 of 20 labeled clauses. My best explanation is that the clause is a carve-out from a cap and is worded differently in every contract. Until it improves, Legal should read every liability section.
-- **Overall recall.** About 63% across the eight AI categories. A contract with no findings is not shown to be clean.
+- **Misses.** Across the eight AI categories the system missed 105 of 280 labeled clauses (37%), and by provision it found between 26% and 90%. A contract with no findings is not shown to be clean.
 - **Topic, not direction.** The system does not tell whether a clause helps or hurts Calder.
 - **Usability sessions are late.** The brief requires them before the managerial presentation (7 Oct). I planned two by 26 Sep and did not run them. I have no user observations from outside people. On 6 Dec I played the three roles myself, which found two faults; that is bug testing, not user research.
 - **Source control was late.** The brief requires it from Week 2. The repository was created on 15 Sep. It is recorded in the risk log.
@@ -22,7 +22,7 @@ In order:
 1. Run the usability sessions and record what I observed and changed.
 2. Record the managerial video and the final video.
 3. Improve uncapped liability, the largest gap that matters to Calder.
-4. Add text recognition (OCR) for scanned PDFs, and test more difficult PDFs (sponsor feedback, 17 Sep).
+4. Add text recognition (OCR) for scanned PDFs. The reader handled all 510 CUAD PDFs on 8 Dec (`docs/ingestion-trial-2026-12-08.md`), but none of them is a scan.
 5. Stretch work from the brief and Change Notice 1: standard positions and deviation characterization, gap detection. Gap detection depends on better identification, because each missed provision would become a false gap.
 
 Decisions that belong to Calder: whether review is required before signing, and whether it accepts more wrong flags in exchange for fewer misses.

@@ -91,7 +91,7 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 | REQ-43 | As the sponsor, I want no real personal data or proprietary contracts. | Must | 9 | Public corpus only | Done | Manual |
 | REQ-44 | As the sponsor, I want API keys in environment variables, never in the repository. | Must | 9 | `ANTHROPIC_API_KEY` read from the environment; `/opt/calder/.env` on the server | Done | Manual: a search of the full git history (`git log --all -p`) on 2026-11-30 found no API key. The key was rotated after the Railway incident in October. |
 | REQ-45 | As the sponsor, I want a rule-or-model decision per category, with measurements. | Must | 9 | `docs/playbook-selection.md`; `Provision.method` | Done | Eval |
-| REQ-46 | As the sponsor, I want PDF ingestion proven early. | Must | 9 | Trial 2026-09-14 | Done | Manual (`docs/ingestion-trial-2026-09-14.txt`) |
+| REQ-46 | As the sponsor, I want PDF ingestion proven early. | Must | 9 | Trials 2026-09-14 (30 PDFs) and 2026-12-08 (all 510) | Done | Manual (`docs/ingestion-trial-2026-09-14.txt`) |
 | REQ-47 | As an administrator, I want old documents deleted after a retention period while the review record stays. | Should (ambiguity 5) | 10 | `Configuration.document_retention_days`, `purge_documents` command, `Agreement.document_removed_at` | Done | Unit: `test_documents_are_deleted_only_after_the_retention_period` |
 
 ### Ambiguity log, governance and AI use (brief Sections 10 to 12)

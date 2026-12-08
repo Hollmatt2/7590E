@@ -105,3 +105,42 @@ My decisions in that session, in my own words, as I typed them:
 - "for 12 we will not add your first pooint everything else is good except 13. I do have snapshots."
 
 What I changed afterward: each decision above changed the app, the logs and the binder as described in `docs/change-log.md` rows 6 to 9 and the ambiguity log entries 11, 14, 16, 17 and 18. The full transcript of this session is saved by Claude Code (session 168a5ba6-ed40-4d53-85f4-7781d3ef3b68).
+
+## C4. 2026-12-08: "get me a script for thsi 15 minute presentation"
+
+- Tool and model: Claude Code, Claude Opus 5.5
+- Used for: the final video script (`docs/final-video-script.md`), the same lines as a self-scrolling prompter page (`docs/final-video-prompter.html`), and updates to slides 1, 5 and 6 of `docs/final-practice-slides.html`
+
+**Prompts**
+
+> get me a script for thsi 15 minute presentation. also quiz me on how this works
+
+> this script is abd, firstly make an artifcat simialar to what you did for my other final. secondly use the non AI writing tool and make it sound more like me
+
+**Response**
+
+> (After the first prompt Claude lengthened the existing script to about 15 minutes. After the second it rewrote the script as short spoken lines, modeled on the transcripts of my own recorded presentation for another course, ran it through a skill that removes AI writing patterns, and put it in a self-scrolling prompter with click cues and optional lines. The figures come from the threshold note, the evaluation files, the ambiguity log and `docs/playbook-selection.md`. It corrected "the AI did better on 8 of the 10". A first correction, "seven of the nine", was also wrong, because only eight provisions have a text rule (`core/rules.py`); the final wording is six of those eight, matching `docs/playbook-selection.md`. It also corrected the number of database tables to ten.)
+
+## C5. 2026-12-08: "do everything you need to make it a 100"
+
+- Tool and model: Claude Code, Claude Opus 5.5
+- Used for: a check of the binder and presentations against the brief, Change Notice 1, the syllabus, the eLC
+  presentation rubric and the recorded sessions; the reading trial on all 510 CUAD PDFs
+  (`docs/ingestion-trial-2026-12-08.md`, `tools/ingestion_trial.py`); the label spot-check notes in
+  `docs/verification.md` 6.1; two reading tests and the fix for password-protected PDFs being reported as
+  damaged (`core/reading.py`, `core/tests.py`); the managerial presentation script and prompter
+  (`docs/managerial-presentation-script.md`, `docs/managerial-presentation-prompter.html`); edits to the final
+  video script and slides; the task board image in section 5c; and corrections in sections 1, 2, 5, 8, 9 and 12
+  (the uncapped-liability rate, the miss rate, the test count, hosting).
+
+**Prompts**
+
+> after you finish with this, go pull every single wor shrini typed said or implied and use it to grade my project. how do I wow him
+
+> do everything you need to make it a 100
+
+> what steps on what page? yes make script changes, elc is signed in. I'll recor dboth and send them over. i have no peers so i'll get full points
+
+**Response**
+
+> (Claude compared the binder with everything the instructor wrote or said about the project and listed what was missing. It then ran the reading trial and the label checks, wrote the notes and documents named above, rewrote the managerial script in my voice from the final video script, added the tests and the fix, and rebuilt the submission zip.)

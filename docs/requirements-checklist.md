@@ -44,7 +44,7 @@ Status as of 2026-09-17.
 | Requirement | Status | Where |
 |---|---|---|
 | 6.1 A check set of at least 30 contracts covering the chosen categories | Done | 40 contracts, `seed/check_set.txt`, every category with 12+ examples |
-| 6.1 Spot-check labels against the Labeling Handbook, note what surprised you | **Not done** | Matt only |
+| 6.1 Spot-check labels against the Labeling Handbook, note what surprised you | Done 2026-12-08 | Six notes in `docs/verification.md` 6.1; checks run and notes drafted with Claude Code (binder section 14, C5) |
 | 6.2 Two numbers per category, for each method | Done | `docs/evaluation-rules-*.md`, `docs/evaluation-ai-2026-09-17.md` |
 | 6.2 Say which categories are handled reliably and which are not, and why | Done | `docs/verification.md` |
 | 6.2 Do not report a single overall accuracy figure | Done | Every table is per category |
@@ -63,7 +63,7 @@ Status as of 2026-09-17.
 | Durable, attributable audit record of all review decisions | Done |
 | Reporting views for Procurement and Legal | Done |
 | Deployed and reachable at a URL, seeded with demo data and an account for each role | Done: calder.100-59-211-221.nip.io on Lightsail since 2026-11-03 (Railway until its project was removed on 10/25), four demo logins |
-| Verification results per Section 6 | Partial: only the 6.1 label spot-check outstanding |
+| Verification results per Section 6 | Done: 6.1 to 6.4 |
 
 ## Section 9: technical constraints (Fixed)
 

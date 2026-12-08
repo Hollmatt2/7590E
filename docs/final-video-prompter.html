@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Capstone video prompter</title>
+<meta name="claude:search" content="A teleprompter-style cue card for recording a fifteen-minute presentation with a live software demo. It scrolls by itself on a timer, section by section, with large light-on-dark text, a reading line, a running clock and controls for speed and text size. Spoken lines, click cues and optional lines each have their own style. Also called an auto-scrolling prompter or cue sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a stage prompter; quiet, high contrast, nothing to distract while talking.
+IDEA: a broadcast teleprompter with a reading line and a running clock.
+PICTURE: the scrolling cue text itself, large, with the current section lit and the others dimmed.
+COLOUR and TYPE: near-black ground in both themes, warm white text, yellow for the reading line and clock, blue for clicks; Inter.
+LAYOUT: fixed top bar (section, clock), full-height scroller, fixed bottom controls; thumb-sized on a phone.
+*/
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f4f1ea;--dim:#6d6a64;--acc:#ffd23f;--bar:#161618;--line:#2a2a2d;--fs:30px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+header{position:fixed;inset:0 0 auto 0;z-index:3;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;align-items:center;gap:12px}
+#shot{flex:1;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shot small{display:block;color:var(--dim);font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock{font:800 26px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--acc);white-space:nowrap}
+.clock span{color:var(--dim);font-size:15px;font-weight:600}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--acc);z-index:4;width:0}
+#scroller{position:absolute;inset:0;overflow-y:auto;padding:0 max(5vw,18px);scrollbar-width:none}
+#scroller::-webkit-scrollbar{display:none}
+#text{max-width:900px;margin:0 auto;padding:45vh 0 70vh}
+section{padding:28px 0 40px;opacity:.32;transition:opacity .4s;cursor:pointer}
+section.on{opacity:1}
+h2{margin:0 0 6px;font-size:calc(var(--fs)*.62);font-weight:600;color:var(--acc);line-height:1.2}
+.show{margin:0 0 16px;font-size:calc(var(--fs)*.5);color:#b9b4aa}
+ul{margin:0;padding:0;list-style:none}
+li{font-size:var(--fs);line-height:1.32;font-weight:600;margin:0 0 .55em;padding-left:.9em;position:relative}
+li::before{content:"";position:absolute;left:0;top:.55em;width:.32em;height:.32em;border-radius:50%;background:#9fe0b0}
+.cue{color:#9fd3ff;font-size:calc(var(--fs)*.8)}.cue::before{background:#9fd3ff}
+.opt{opacity:.5}.opt::after{content:" (optional, cut if long)";font-size:.5em;color:#ff9f6b;font-weight:600}
+.take{color:#ff9f6b;font-weight:800;font-size:calc(var(--fs)*.6);margin-top:.8em}.take::before{display:none}
+#reader{position:fixed;left:0;right:0;top:38vh;height:0;border-top:2px solid var(--acc);opacity:.55;z-index:2;pointer-events:none}
+#reader::before{content:"";position:absolute;left:0;top:-9px;border:8px solid transparent;border-left:12px solid var(--acc)}
+.fadeT,.fadeB{position:fixed;left:0;right:0;z-index:1;pointer-events:none}
+.fadeT{top:0;height:22vh;background:linear-gradient(var(--bg) 35%,transparent)}
+.fadeB{bottom:0;height:26vh;background:linear-gradient(transparent,var(--bg) 70%)}
+footer{position:fixed;inset:auto 0 0 0;z-index:3;background:var(--bar);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+button{font:600 16px Inter,sans-serif;color:var(--ink);background:#232326;border:1px solid #38383c;border-radius:12px;min-height:48px;min-width:48px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#play{background:var(--acc);color:#111;border-color:var(--acc);min-width:110px;font-weight:800}
+.grp{display:flex;align-items:center;gap:4px;background:#1c1c1f;border-radius:14px;padding:3px}
+.grp em{font-style:normal;font-size:13px;color:#b9b4aa;padding:0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#000d;border:1px solid var(--line);padding:18px 22px;border-radius:16px;text-align:left;font-size:16px;width:min(380px,90vw);color:#d8d3c9;cursor:pointer}
+#hint strong{display:block;color:var(--acc);font-size:20px;margin-bottom:6px}
+#hint p{margin:.4em 0}#hint .k1{color:var(--ink);font-weight:600}#hint .k2{color:#9fd3ff;font-weight:600}#hint .k3{color:#ff9f6b;font-weight:600}
+@media(max-width:600px){:root{--fs:25px}.clock{font-size:22px}button{padding:0 10px;font-size:15px}#play{min-width:92px}}
+@media(prefers-reduced-motion:reduce){section{transition:none}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<header>
+  <div id="shot">Ready<small>Press Start when you start recording</small></div>
+  <div class="clock" id="clock">0:00 <span>/ 16:00</span></div>
+</header>
+<div id="scroller"><div id="text">
+<section data-t="0" data-e="70">
+<h2>1 · Intro and the problem</h2>
+<p class="show">On screen: Slide 1, then Slide 2 · start talking when you hit record</p>
+<ul>
+<li class="you">Hi, my name is Matt Holliday, and this is my Vendor Agreement Review Assistant for Calder Industrial Supply.</li>
+<li class="you">I did this project solo.</li>
+<li class="you">I'll go over Calder's problem, show the whole system working, then my decisions, how well it works, and what's left.</li>
+<li class="you">Calder signs over 200 vendor agreements a year, and Legal only sees about 40 of them.</li>
+<li class="cue">Slide 2</li>
+<li class="you">Last spring that cost them twice. Three business units signed agreements with uncapped indemnification.</li>
+<li class="you">And one agreement renewed itself because nobody tracked a 90-day notice window. They caught it 11 days late.</li>
+<li class="you">They asked for a first pass that tells them which agreements need an attorney, and why.</li>
+<li class="you">Their big warning was that if it misses something real, people stop trusting it.</li>
+<li class="you">The brief also set some limits. The AI only says whether a provision is there, and quotes the words.</li>
+<li class="you">It doesn't pull out dates or dollar amounts, and there's no chat window.</li>
+<li class="you">And it all has to work with the AI turned off.</li>
+</ul>
+</section>
+
+<section data-t="70" data-e="100">
+<h2>2 · What it does</h2>
+<p class="show">On screen: Slide 3</p>
+<ul>
+<li class="you">A requester submits an agreement, and the system reads it and splits it into clauses.</li>
+<li class="you">Text rules and the AI look for ten kinds of provisions.</li>
+<li class="you">A reviewer decides on every finding, and an approver steps in if something gets escalated.</li>
+<li class="you">Everything goes into the history, and the reports show where things stand.</li>
+<li class="cue">Switch to Chrome, logged in as the requester</li>
+</ul>
+</section>
+
+<section data-t="100" data-e="185">
+<h2>3 · Requester submits</h2>
+<p class="show">On screen: Chrome as requester · revised Opera Word file ready</p>
+<ul>
+<li class="you">This is the requester view.</li>
+<li class="you">I fill in the vendor, the type, the business unit and when I need it by.</li>
+<li class="you">It takes PDFs, Word files and plain text.</li>
+<li class="cue">Vendor: pick Opera Ltd (CUAD sample) · type Professional services · business unit Corporate office · any future needed-by date · the revised Opera .docx · Revised version of → Opera Ltd (CUAD sample) (Professional services) · Submit</li>
+<li class="you">This one is a new draft of an agreement I already sent.</li>
+<li class="you">So I pick the original under Revised version of.</li>
+<li class="you">That attaches it to the original, so the reviewer can see both.</li>
+<li class="cue">My submissions</li>
+<li class="you">It shows up here under My submissions. The requester only sees the status. They never see the findings.</li>
+<li class="opt">Only requesters can submit. If a reviewer opens this page, it sends them back with a plain message.</li>
+<li class="opt">I didn't want an error there, because people who see an error think they might have access.</li>
+<li class="opt">An admin can submit for someone, but they have to give their initials and a reason, and it's heavily discouraged.</li>
+</ul>
+</section>
+
+<section data-t="185" data-e="305">
+<h2>4 · Reviewer: queue and review page</h2>
+<p class="show">On screen: Incognito window as reviewer · work queue, then Mossimo</p>
+<ul>
+<li class="you">If we go over to the reviewer, this is the work queue. It shows everything that's waiting.</li>
+<li class="you">The order is on purpose. Anything escalated comes first, then high severity, then agreements with no findings.</li>
+<li class="you">No findings doesn't mean safe, because this system misses most uncapped liability.</li>
+<li class="cue">Open Mossimo</li>
+<li class="you">On the review page, each finding shows the provision, how serious it is, and the exact words, highlighted.</li>
+<li class="you">If the AI is less sure about one, it's marked check carefully and put at the bottom.</li>
+<li class="opt">Under each finding it also says how that type did in my testing.</li>
+<li class="opt">Uncapped liability was only found about a quarter of the time.</li>
+<li class="cue">Accept the auto-renewal finding → type the contract end date and the notice days</li>
+<li class="you">I'll accept this auto-renewal finding.</li>
+<li class="you">When you accept one, you have to type the contract end date and the notice days.</li>
+<li class="cue">Dismiss one with a reason → escalate one</li>
+<li class="you">I'll dismiss this one with a reason, and escalate this one.</li>
+<li class="you">Every finding needs a decision and a reason before the agreement can move on.</li>
+</ul>
+</section>
+
+<section data-t="305" data-e="365">
+<h2>5 · The manual path</h2>
+<p class="show">On screen: Reviewer · Opera Ltd (AI switched off) · identify page</p>
+<ul>
+<li class="you">The brief asks what happens when the AI service goes down. This is what happens.</li>
+<li class="you">If the AI is down or switched off, the agreement waits here for a person to mark the provisions.</li>
+<li class="you">This copy of Opera came in with the AI switched off.</li>
+<li class="you">I highlight words in a clause and tag which provision they show.</li>
+<li class="cue">Highlight words → pick the provision → save</li>
+<li class="you">You suggested marking up the text directly at the technical presentation, and I built it that night.</li>
+<li class="you">If someone removes a finding here, they have to give a reason.</li>
+<li class="you">The finding stays on record in a Removed before review section, with who, when and why.</li>
+<li class="you">That way it's still there for an audit.</li>
+</ul>
+</section>
+
+<section data-t="365" data-e="395">
+<h2>6 · Reliability page</h2>
+<p class="show">On screen: Reviewer · Reliability (in the menu)</p>
+<ul>
+<li class="you">The Reliability page has all ten provisions in one table.</li>
+<li class="you">It puts my test numbers next to what reviewers have actually dismissed on the site.</li>
+<li class="you">I use that to see if real use matches the test.</li>
+<li class="you">The sample is still small, and the page says so. It also lists what the system can't do.</li>
+</ul>
+</section>
+
+<section data-t="395" data-e="435">
+<h2>7 · Renewals, revisions and vendors</h2>
+<p class="show">On screen: Reviewer · Renewals, then the revised Opera, then Vendors</p>
+<ul>
+<li class="you">This is the Renewals page. The finding I just accepted is here, with the last day to give notice.</li>
+<li class="you">That's the 11-days-late problem from last spring.</li>
+<li class="cue">Open the revised Opera → See what changed</li>
+<li class="opt">When a revised agreement comes in, See what changed shows the clauses that were added, removed or reworded.</li>
+<li class="opt">So the reviewer only has to read the differences.</li>
+<li class="opt">Requesters can only pick a vendor from the vendor list, which an admin keeps up.</li>
+<li class="opt">So each vendor has one history page.</li>
+</ul>
+</section>
+
+<section data-t="435" data-e="455">
+<h2>8 · Ask the data (optional)</h2>
+<p class="show">On screen: Reviewer · Ask the data</p>
+<ul>
+<li class="opt">This page runs six fixed questions and shows the SQL next to each answer.</li>
+<li class="opt">The decisions table can't be edited. The database itself refuses changes and deletes, even from an admin.</li>
+<li class="opt">Clause search uses Postgres full-text search. I restored a backup into a scratch database, and the counts matched.</li>
+</ul>
+</section>
+
+<section data-t="455" data-e="520">
+<h2>9 · Approver, history and reports</h2>
+<p class="show">On screen: Firefox as approver · Sphere 3D, then History, then Reports</p>
+<ul>
+<li class="you">Now over to the approver. Sphere 3D has an escalated finding, so only the approver can finish it.</li>
+<li class="cue">Outcome → Cleared with conditions → write the conditions</li>
+<li class="you">I'll clear it with conditions, and it makes me write out what the conditions are.</li>
+<li class="cue">History tab</li>
+<li class="you">The History tab keeps the full record: who did what, when and why.</li>
+<li class="cue">Reports</li>
+<li class="you">Reports shows what's waiting at each stage, how long reviews take, and which provisions come up the most.</li>
+<li class="you">The system only points at clauses. A person makes every decision.</li>
+</ul>
+</section>
+
+<section data-t="520" data-e="710">
+<h2>10 · My decisions</h2>
+<p class="show">On screen: Slide 4 · one row at a time</p>
+<ul>
+<li class="you">After the technical presentation, you told me I needed to make more decisions.</li>
+<li class="you">So here are the five that shaped the system. They're all in my ambiguity log or change log.</li>
+<li class="cue">Row 1 · Advise, don't block</li>
+<li class="you">First, the system advises. It doesn't block anyone from signing.</li>
+<li class="you">It can't stop a manager from signing a PDF that came in their email.</li>
+<li class="you">So saying it blocks would be false.</li>
+<li class="you">The status is visible to everyone instead, and the digest lists anything still open past its needed-by date.</li>
+<li class="you">I could have made it block, or advise now and block later once there's a purchasing system to connect to.</li>
+<li class="cue">Row 2 · Ten provisions</li>
+<li class="you">Second, I picked ten provisions instead of twelve.</li>
+<li class="you">Each one had to tie to a problem Calder told us about, and have enough examples to test.</li>
+<li class="you">I dropped exclusivity. Calder never brought it up, and the AI got almost half its flags wrong.</li>
+<li class="you">I dropped warranty duration because it's the rarest one, and it tested the worst.</li>
+<li class="opt">Four are high severity: uncapped liability, cap on liability, auto-renewal and notice period.</li>
+<li class="cue">Row 3 · Rules or AI, by testing</li>
+<li class="you">Third, I picked rules or AI for each provision by testing both on the same 40 contracts.</li>
+<li class="you">Eight of the ten have a text rule I could compare against, and the AI did better on six.</li>
+<li class="you">Governing law is the clearest. The AI found 90%, and only 5% of its flags were wrong.</li>
+<li class="you">The text rule got 60% of its flags wrong.</li>
+<li class="you">Insurance stays on a text rule because the rule finds more of them.</li>
+<li class="you">Audit rights was a tie, and the rule is free to run.</li>
+<li class="you">So it stays on a rule too.</li>
+<li class="opt">The two liability provisions have no text rule at all, so they're on the AI.</li>
+<li class="opt">The whole AI test run on the 40 contracts cost about 88 cents.</li>
+<li class="cue">Row 4 · Show everything</li>
+<li class="you">Fourth, it shows every finding, and anything under 0.9 confidence gets marked check carefully.</li>
+<li class="you">Under 0.9, about three out of four flags were wrong. Above it, about one in eleven.</li>
+<li class="you">I didn't hide those, because a hidden finding is a miss.</li>
+<li class="you">And Calder said misses are what make people stop trusting it.</li>
+<li class="cue">Row 5 · Works with the AI off</li>
+<li class="you">Fifth, everything works with the AI off.</li>
+<li class="opt">If the AI is down or Calder turns it off, the manual path still covers every step.</li>
+<li class="you">Change Notice 1 said to build the manual screen first and keep it, and that's what I did.</li>
+<li class="opt">One more, on hosting. The app was on Railway until late October, when the project and its data were lost.</li>
+<li class="opt">On November 3rd I moved it to my own AWS Lightsail server, running in Docker with HTTPS.</li>
+<li class="opt">The trade-off is that I run the server myself now, and that's in the risk log.</li>
+</ul>
+</section>
+
+<section data-t="710" data-e="840">
+<h2>11 · How well it works</h2>
+<p class="show">On screen: Slide 5</p>
+<ul>
+<li class="you">That's what I decided. Here's how well it works.</li>
+<li class="you">First, reading the files. At the technical presentation you asked me to test a lot more PDF formats.</li>
+<li class="you">So I ran the reader on all 510 contracts in CUAD. They're SEC filings from 1994 to 2020.</li>
+<li class="you">It read every one of them, at a median of 40 clauses each.</li>
+<li class="you">Then finding the provisions. For that I took 40 of those contracts.</li>
+<li class="you">Lawyers already marked which clauses in them have which provision.</li>
+<li class="you">For each provision, I checked how many of the marked clauses it found.</li>
+<li class="you">And how many of its flags were wrong.</li>
+<li class="you">It's reliable on governing law, auto-renewal and the notice period.</li>
+<li class="you">It finds the notice period 88% of the time, and that's the clause behind the missed renewal.</li>
+<li class="you">On the other six, like assignment and cap on liability, it's useful as long as a reviewer checks it.</li>
+<li class="you">It's not reliable on uncapped liability.</li>
+<li class="you">It finds about a quarter, and three out of four of its flags are wrong.</li>
+<li class="you">That's Calder's number one problem, so I kept it in and marked it instead of dropping it.</li>
+<li class="you">Until it gets better, Legal should read every liability section.</li>
+<li class="opt">Trusting only the high-confidence findings would cut 54 wrong flags, but lose 17 real clauses.</li>
+<li class="opt">So the line marks findings and never hides them.</li>
+<li class="you">CUAD is public, so the model may have seen those contracts before.</li>
+<li class="you">So I also tested ten Bonterms and Common Paper agreements that I changed on purpose.</li>
+<li class="opt">It found the assignment, governing law and renewal clauses every time, but only 1 of the 4 uncapped liability clauses.</li>
+<li class="you">When I flipped an assignment clause to favor the vendor, it still flagged it.</li>
+<li class="you">But it couldn't tell it had been flipped.</li>
+<li class="you">That's why every flag shows the exact words, so the reviewer reads them.</li>
+<li class="you">What I'd tell Calder's lawyers is to use this to decide what to read first.</li>
+<li class="you">Don't use it to decide an agreement is safe.</li>
+</ul>
+</section>
+
+<section data-t="840" data-e="900">
+<h2>12 · One file (optional)</h2>
+<p class="show">On screen: Editor or GitHub · core/ai_identify.py, then find_with_ai (line 145)</p>
+<ul>
+<li class="opt">One file, since you said you might ask us to explain one. This is ai_identify.py.</li>
+<li class="opt">It sends all the clauses to Claude Haiku in one request, and the answer has to come back in a fixed format.</li>
+<li class="opt">For each finding that's the provision, the clause number, the exact quote, a confidence and a reason.</li>
+<li class="cue">Scroll to find_with_ai (line 145)</li>
+<li class="opt">Then this function checks every quote against the agreement.</li>
+<li class="opt">If the quote is in the clause the AI named, it's kept.</li>
+<li class="opt">If it's in a different clause, the finding moves to that clause.</li>
+<li class="opt">If the words aren't anywhere in the agreement, the finding is dropped and logged.</li>
+<li class="opt">And if the AI can't be reached at all, nothing comes from it, and the agreement goes to the manual path you just saw.</li>
+</ul>
+</section>
+
+<section data-t="900" data-e="960">
+<h2>13 · What's left, and wrap-up</h2>
+<p class="show">On screen: Slide 6, then Slide 7</p>
+<ul>
+<li class="you">There are a few things I didn't get to.</li>
+<li class="you">I didn't run the usability sessions with outside people, and that's in the risk log as missed.</li>
+<li class="you">I did walk through all three roles myself on December 6th. That found two bugs, and both are fixed.</li>
+<li class="you">That was me testing for bugs, though, so it doesn't count as user research.</li>
+<li class="you">Scanned PDFs have no text, so they go to their own queue for a person. There's no OCR yet.</li>
+<li class="you">Uncapped liability is the biggest gap for Calder, and that's where I'd put my next effort.</li>
+<li class="you">Two calls are Calder's to make. One is whether review is required before signing.</li>
+<li class="you">The other is whether they'd take more wrong flags to get fewer misses.</li>
+<li class="cue">Slide 7</li>
+<li class="you">So that's my project. Legal gets a first pass on every vendor agreement, with the exact words behind every flag.</li>
+<li class="you">It's reliable on governing law, auto-renewal and the notice period, and it says plainly that uncapped liability isn't there yet.</li>
+<li class="you">And a person still makes every call, with their name and reason on the record.</li>
+<li class="you">Thank you so much.</li>
+<li class="take">STOP RECORDING</li>
+</ul>
+</section>
+</div></div>
+<div class="fadeT"></div><div class="fadeB"></div>
+<div id="reader"></div>
+<div id="hint"><strong>Cue prompter</strong>
+<p>Start runs the clock and scrolls at the section timings (16:00 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
+<p><span class="k1">White lines</span> are what you say, in your own words. <span class="k2">Blue lines</span> are clicks. <span class="k3">Faded lines</span> are optional: skip them if you're running long.</p></div>
+<footer>
+  <button id="back" aria-label="Previous section">⏮</button>
+  <button id="play">Start</button>
+  <button id="next" aria-label="Next section">⏭</button>
+  <div class="grp"><button id="slow" aria-label="Slower">−</button><em id="spd">1.0×</em><button id="fast" aria-label="Faster">+</button></div>
+  <div class="grp"><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Larger text">A+</button></div>
+  <button id="reset" aria-label="Back to start">↺</button>
+</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const sc=$('scroller'),secs=[...document.querySelectorAll('section')];
+const T=secs.map(s=>({t:+s.dataset.t,e:+s.dataset.e,h:s.querySelector('h2').textContent,w:s.querySelector('.show').textContent}));
+const END=T[T.length-1].e;
+let el=0,run=false,last=0,speed=1,fs=null,lock=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const lineY=()=>innerHeight*.38;
+function idx(t){for(let i=0;i<T.length;i++)if(t<T[i].e)return i;return T.length-1}
+function target(t){
+  const i=idx(t),s=secs[i],f=Math.min(1,Math.max(0,(t-T[i].t)/(T[i].e-T[i].t)));
+  return s.offsetTop+f*s.offsetHeight*.85-lineY();
+}
+function paint(){
+  const i=idx(el);
+  secs.forEach((s,k)=>s.classList.toggle('on',k===i));
+  $('shot').textContent=T[i].h;
+  const sm=document.createElement('small');sm.textContent=T[i].w+' · '+fmt(T[i].e-el)+' left in this section';$('shot').append(sm);
+  $('clock').firstChild.nodeValue=fmt(el)+' ';
+  $('prog').style.width=(el/END*100)+'%';
+}
+function tick(now){
+  if(!run)return;
+  const dt=(now-last)/1000;last=now;
+  el=Math.min(END,el+dt*speed);
+  sc.scrollTop+=(target(el)-sc.scrollTop)*Math.min(1,dt*6);
+  paint();
+  if(el>=END){stop();$('play').textContent='Done';return}
+  requestAnimationFrame(tick);
+}
+async function start(){
+  $('hint').style.display='none';
+  if(el>=END)el=0;
+  run=true;last=performance.now();$('play').textContent='Pause';
+  try{lock=await navigator.wakeLock?.request('screen')}catch(e){lock=null}
+  requestAnimationFrame(tick);
+}
+function stop(){run=false;$('play').textContent='Start';try{lock&&lock.release()}catch(e){};lock=null}
+function jump(i){i=Math.max(0,Math.min(T.length-1,i));el=T[i].t;sc.scrollTo({top:target(el),behavior:'smooth'});paint()}
+$('play').onclick=()=>run?stop():start();
+$('next').onclick=()=>jump(idx(el)+1);
+$('back').onclick=()=>{const i=idx(el);jump(el-T[i].t>3?i:i-1)};
+$('reset').onclick=()=>{stop();jump(0)};
+const setSpd=v=>{speed=Math.round(Math.min(2,Math.max(.5,v))*10)/10;$('spd').textContent=speed.toFixed(1)+'×';store.set('cvp-spd',speed)};
+$('slow').onclick=()=>setSpd(speed-.1);$('fast').onclick=()=>setSpd(speed+.1);
+const setFs=v=>{fs=Math.min(56,Math.max(18,v));document.documentElement.style.setProperty('--fs',fs+'px');store.set('cvp-fs',fs);if(!run)sc.scrollTop=target(el)};
+const base=()=>fs||parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'));
+$('small').onclick=()=>setFs(base()-2);$('big').onclick=()=>setFs(base()+2);
+secs.forEach((s,i)=>s.addEventListener('click',()=>jump(i)));
+$('hint').onclick=()=>$('hint').style.display='none';
+addEventListener('keydown',e=>{
+  if(e.key===' '){e.preventDefault();run?stop():start()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowRight')jump(idx(el)+1);
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft')jump(idx(el)-1);
+});
+document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible')navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})});
+const sv=+store.get('cvp-spd');if(sv)setSpd(sv);
+const fv=+store.get('cvp-fs');if(fv)setFs(fv);
+addEventListener('resize',()=>{if(!run)sc.scrollTop=target(el)});
+requestAnimationFrame(()=>{sc.scrollTop=target(0);paint()});
+}
+</script>
+</body>
+</html>

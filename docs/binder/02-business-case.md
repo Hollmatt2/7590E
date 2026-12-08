@@ -17,11 +17,11 @@
 - **Measured accuracy.** The brief's client said a tool that misses things loses trust. The accuracy is reported per category, so Legal knows which findings to rely on and which to check.
 
 ## What the value depends on
-- The system finds about 63% of labeled clauses across its eight AI categories, and 26% for uncapped liability. It cannot yet replace Legal reading liability sections.
+- Across its eight AI categories the system misses 105 of 280 labeled clauses (37%), and it finds only 26% of uncapped liability clauses. It cannot yet replace Legal reading liability sections.
 - It identifies a provision's topic, not which way the obligation runs. A reviewer must read the quoted words.
 - Calder has not decided whether review is required before signing. The system advises. It does not block (ambiguity log, question 1).
 
 ## Cost
 - No project budget was set. Running costs I can state: AI evaluation of 40 contracts with Haiku 4.5 cost $0.88 (`docs/evaluation-ai-2026-09-17.md`).
-- The Lightsail server that hosts the app costs about $44 a month.
+- The live copy runs on my own Lightsail server, about $44 a month, which also runs other projects of mine. On 8 Dec the app's two containers used about 215 MB of memory, so Calder could run it on a smaller server of its own.
 - No dollar figure for time saved is claimed. The brief gives no data to support one.

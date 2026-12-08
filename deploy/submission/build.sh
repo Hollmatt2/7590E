@@ -73,7 +73,8 @@ files = ["README.md", *sorted(glob.glob("docs/binder/[0-9][0-9]-*.md")), *sorted
   "docs/verification.md", "docs/threshold-note.md", "docs/usability-sessions.md", "docs/playbook-selection.md",
   "docs/requirements-checklist.md", *sorted(glob.glob("docs/evaluation-*.md")), "docs/cuad-category-counts.md",
   "docs/deployment-runbook.md", "docs/playbook-maintenance.md", "docs/code-walkthrough.md",
-  "docs/final-practice-slides.html", "docs/final-video-script.md"]
+  "docs/final-practice-slides.html", "docs/final-video-script.md", "docs/managerial-presentation-script.md",
+  "docs/ingestion-trial-2026-12-08.md"]
 files = [f for f in files if not f.endswith("00-index.md")]
 zpath = out / "Holliday_MIST7590E_Final.zip"
 with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:

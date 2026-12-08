@@ -6,9 +6,38 @@ Where each of the four fixed requirements stands, and where the evidence is.
 - 40 CUAD contracts in `seed/check_set.txt`, chosen by `evaluate_identification --make-check-set 40`: contracts
   were added until every playbook category had at least 8 contracts with a labeled clause, then the rest at
   random. Every category ended with at least 12.
-- Spot-check a handful of labels against the Labeling Handbook and note what surprised you: **not done**.
+- Spot-check of labels against the Labeling Handbook (the CUAD handbook posted on eLC, dated 9 Sep 2021): done
+  2026-12-08. The checks were run and these notes drafted with Claude Code (binder section 14, C5).
 
   Notes:
+
+  1. The handbook has no section for cap on liability or uncapped liability. It covers 8 of my 10 provisions.
+     The two it leaves out are the ones behind Calder's first problem, and the only definition of them is
+     CUAD's one-line question. Uncapped liability is liability with no cap for a breach, including for one kind
+     of breach such as breach of confidentiality. A cap on liability includes a time limit for bringing claims.
+  2. The two liability labels are mostly the same words. In the check set, 18 of the 23 uncapped-liability
+     labels are word for word a cap-on-liability label as well. In the ones I read, one sentence sets the cap
+     and lists the exceptions to it, for example "except in the case of" a breach of confidentiality, the
+     indemnities, or gross negligence. Since the words are the same, only the exceptions decide which label
+     applies. I think this is part of why uncapped liability scores so low (26% found, 75% of flags wrong).
+  3. One label I would dispute. In the LeadersOnline co-branding agreement, neither party may bring a claim
+     more than two years after it arises, except claims under the indemnification sections. CUAD labels this
+     both cap and uncapped. A time limit on claims is a cap by CUAD's own definition. Leaving the indemnities
+     out of the time limit does not make anyone's liability unlimited in amount, so I would label it cap only.
+  4. Notice-period labels follow the handbook. The handbook says only a contract with a renewal term can have
+     a notice period to stop renewal (p. 23). All 17 check-set contracts with a notice-period label also have
+     a renewal-term label.
+  5. Audit rights covers more than auditing the books. The handbook puts several kinds of right under this
+     label (p. 76). Of the 68 audit-rights labels in the check set, 5 contain none of the words audit,
+     inspect, examine, review, access, verify or visit: two rights to watch the supplier's manufacturing, a
+     right to receive reports on subcontractors, and two sentence fragments. None is a plain duty to keep
+     records, which the handbook says not to label.
+  6. Some labels are only the lead-in to a list. In two contracts, "This Agreement may be terminated:" and
+     "Either Party shall be entitled forthwith to terminate this Agreement by notice to the other if:" are
+     labeled change of control on their own, and the item that names the change of control is labeled
+     separately. In the Kitov agreement the items right after the lead-in are about bankruptcy. A flag counts
+     as found when it overlaps a label (`core/evaluation.py`), so a flag on the lead-in counts as finding a
+     change of control even though those words do not mention one.
 
 ## 6.2 Two numbers per category
 - Text rules: `docs/evaluation-rules-2026-09-14.md` (eight categories) and `docs/evaluation-rules-2026-09-17.md`

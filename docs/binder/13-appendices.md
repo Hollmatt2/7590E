@@ -16,7 +16,7 @@ All paths are in the repository `/home/hollmatt1/Projects/calder-review` (github
 | A8 | Threshold note | `docs/threshold-note.md` |
 | A9 | Verification against brief section 6 | `docs/verification.md` |
 | A10 | Playbook selection and CUAD category counts | `docs/playbook-selection.md`, `docs/cuad-category-counts.md` |
-| A11 | Reading trial on 30 CUAD PDFs | `docs/ingestion-trial-2026-09-14.txt` |
+| A11 | Reading trials: 30 CUAD PDFs (14 Sep) and all 510 (8 Dec) | `docs/ingestion-trial-2026-09-14.txt`, `docs/ingestion-trial-2026-12-08.md` |
 | A12 | Requirements checklist | `docs/requirements-checklist.md` |
 | A13 | Usability sessions (plan; sessions not yet run) | `docs/usability-sessions.md` |
 | A14 | Known issues | `docs/known-issues.md` |
@@ -26,6 +26,7 @@ All paths are in the repository `/home/hollmatt1/Projects/calder-review` (github
 | A18 | Data model | ER diagram in `06-requirements.md`, section 6.8; code in `core/models.py` |
 | A19 | Playbook and seed data | `seed/playbook.csv`, `seed/check_set.txt`, `seed/sample_contracts/` |
 | A20 | AI use (below) | this file |
+| A21 | Presentation scripts: final video and managerial video | `docs/final-video-script.md`, `docs/managerial-presentation-script.md` |
 
 
 ## B. AI use

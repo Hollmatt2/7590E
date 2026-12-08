@@ -19,7 +19,7 @@ How each module was made is in `docs/provenance-log.md`. The file map is `docs/c
 
 ### 1. Automated tests
 
-`python manage.py test` runs 63 tests (`core/tests.py`, `core/test_review.py`, `core/test_auto.py`). I ran it on 2026-11-23 with the project's virtual environment and local SQLite settings: **63 tests, all passed, 35 seconds.** They cover permissions by role, intake checks, the review rules (decisions, outcomes, the audit record), the text rules, and automatic identification including the AI-unavailable path.
+`python manage.py test` runs 91 tests (`core/tests.py`, `core/test_review.py`, `core/test_auto.py`). I ran it on 2026-12-08 with the project's virtual environment and local SQLite settings: **91 tests, all passed, 62 seconds.** They cover permissions by role, intake checks, reading files (including damaged, password-protected and scanned PDFs), the review rules (decisions, outcomes, the audit record), the text rules, and automatic identification including the AI-unavailable path.
 
 ### 2. Check set of 40 CUAD contracts
 
@@ -43,7 +43,7 @@ Sources: `docs/evaluation-rules-2026-09-17.md` and `docs/evaluation-ai-2026-09-1
 What the numbers say:
 - Reliable enough to act on: governing law, notice period to stop renewal, auto-renewal. Each is defined by what a clause says.
 - Useful with checking: assignment, change of control, termination for convenience, cap on liability, insurance, audit rights.
-- Not reliable: uncapped liability, one of Calder's two stated problems. The system finds about 3 in 10 and most of its flags are wrong. I kept it in the playbook and say so openly (`docs/known-issues.md`).
+- Not reliable: uncapped liability, one of Calder's two stated problems. The system finds about 1 in 4 (26%), and 3 of every 4 of its flags are wrong (75%). I kept it in the playbook and say so openly (`docs/known-issues.md`).
 
 ### 3. Ten modified agreements
 
@@ -60,11 +60,12 @@ CUAD may be in the AI's training data, so the check set can flatter it. I took t
 
 ### 5. Other checks
 - Reading step trial on 30 CUAD PDFs: `docs/ingestion-trial-2026-09-14.txt`. All 30 were read; median 98% of words matched CUAD's text.
+- Reading step trial on all 510 CUAD PDFs, 8 Dec, after the sponsor asked on 17 Sep for more and harder PDFs: `docs/ingestion-trial-2026-12-08.md`. All 510 were read, a median of 40 clauses each. CUAD has no scans or locked files, so two automated tests cover those. The locked-file test found that a password-protected PDF was reported as damaged; fixed on 8 Dec.
+- Label spot-check against the CUAD Labeling Handbook (brief 6.1), 8 Dec: six notes in `docs/verification.md`, section 6.1.
 - Each deployment is checked from outside with the list in `docs/deployment-runbook.md`.
 - Requirement-by-requirement status: `docs/requirements-checklist.md`.
 
 ## Not done
 
-- **Brief 6.1 label spot-check: not done.** I have not checked a sample of CUAD's labels against the Labeling Handbook (`docs/verification.md`, 6.1, notes blank).
 - Usability sessions with outside people: not done as of 2026-11-23 (`docs/risk-log.md`, risk 12; `docs/usability-sessions.md`). Role-play testing on 2026-12-06 found two faults, both fixed; it is not a substitute.
 - The AI's confidence score as a predictor of correctness has only been checked on the check set, not on reviewer experience.

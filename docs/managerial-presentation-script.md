@@ -1,187 +1,212 @@
 # Managerial storytelling presentation: video script
 
-The 10/7 presentation, recorded and sent in as a video (Dr. Srinivasan asked for it this way on 10/23). Upload it to
-the eLC dropbox "Managerial Presentation_10_07_2026". The audience is Calder's two sponsors: the Director of
-Procurement, who wants throughput, and the Associate General Counsel, who wants accuracy. Speak to them as the
-client, not as a professor grading code. No stack, no pipeline diagram, no file names.
+The 10/7 presentation, recorded and sent in as a video (Dr. Srinivasan asked for it this way on 10/23). Upload it to the eLC dropbox "Managerial Presentation_10_07_2026". The audience is Calder's Director of Procurement and Associate General Counsel, neither of them technical. His 9/30 notice: the problem in Calder's numbers, what changes, what it gets right and misses, challenges in business terms; no stack, no pipeline diagram, no schema. About 10 minutes. Lines in [brackets] are what to click or show. Lines marked (optional) can be cut.
 
-About 10 minutes at a normal speaking pace. It follows the final-practice slides
-(`/home/hollmatt1/Projects/calder-review/docs/final-practice-slides.html`) in the same order, so you can record with
-them on screen. Lines in **[brackets]** say which slide or screen to show. Skip slide 8 (Questions); it lists code
-files, which this audience does not want.
+## Before recording
 
-Put it in your own words before recording. Where a line says "I decided", it is a decision recorded under your
-name in the logs; if you would now decide differently, change the line and tell me so the logs match.
+- Record this after the final video, so the Renewals page shows the auto-renewal you accepted and Sphere 3D shows its outcome and conditions.
+- Same windows as the final video: Chrome as requester, Chrome incognito as reviewer, Firefox as approver, on https://calder.100-59-211-221.nip.io. Password: /home/hollmatt1/calder-demo-password.txt
+- Slides: /home/hollmatt1/Projects/calder-review/docs/final-practice-slides.html, slides 1 to 7. Skip slide 8 (it lists code files).
 
----
+## 1. Opening (0:00 to 0:30)
 
-## 1. Opening (about 20 seconds)
+**[On screen: Slide 1 · start talking when you hit record]**
 
-**[Slide 1: title]**
+Hi, I'm Matt Holliday. This is my managerial presentation for Calder, recorded late, the way you asked in October.
 
-I'm Matt Holliday. This is the vendor agreement review assistant I built for Calder Industrial Supply. I'll cover
-the problem, show you what the system does, walk through the five decisions behind it, tell you how well it
-works, and say what's left.
+I'm talking to Calder's Director of Procurement and Associate General Counsel, so I'll stick to the business side.
 
-## 2. The problem, in Calder's words (about 1 minute)
+I'll cover your problem, what changes once this is running, five decisions I made, how well it works, and what's left.
 
-**[Slide 2: The problem]**
+## 2. Your problem (0:30 to 1:30)
 
-Calder signs more than two hundred vendor agreements a year. Legal sees about forty of them. The rest get signed
-by a regional manager who scrolled to the signature block.
+**[On screen: Slide 2]**
 
-Last spring that cost you twice. Three business units signed agreements with uncapped indemnification. And one
-agreement renewed itself because nobody tracked a ninety-day notice window. You caught it eleven days too late.
+You sign over 200 vendor agreements a year, and Legal sees about 40 of them.
 
-You told us you are not asking to replace your attorneys. You asked for a first pass that says which agreements
-need an attorney, and why. And you gave one warning: if the tool misses something real, people stop trusting it,
-and you are worse off than before.
+The rest get signed by a regional manager who scrolled to the signature block.
 
-That warning drove most of my decisions, so I will come back to it.
+Last spring that cost you twice. Three business units signed agreements with uncapped indemnification.
 
-## 3. What changes for each of you (about 2 minutes)
+And one agreement renewed itself because nobody tracked a 90-day notice window. You caught it 11 days late.
 
-**[Slide 3: What it does. Hold it for one sentence, then switch to the live site.]**
+You didn't ask me to replace your attorneys. You asked for a first pass that says which agreements need one, and why.
 
-Here is the whole path an agreement takes: someone submits it, the system reads it and points out the clauses
-that matter, a reviewer checks each one, an approver gives the outcome, and everything is recorded.
+And you gave one warning. If it misses something real, people stop trusting it, and you're worse off than before.
 
-**[Screen: logged in as the requester, submitting an agreement]**
+That warning drove most of my decisions.
 
-For a regional manager, the change is small on purpose. They upload the agreement, pick the vendor, the type,
-their business unit, and when they need it signed. Then they can see where it stands on one page. They don't
-wait for anything; the reading happens in the background.
+## 3. What changes for each of you (1:30 to 3:30)
 
-**[Screen: the reviewer's work queue, then a review page with highlighted findings]**
+**[On screen: Slide 3 for one sentence, then the live site]**
 
-For Legal, the change is in what arrives. The system reads the contract, splits it into clauses, and flags ten
-kinds of provision. Each flag shows the exact words in the contract that triggered it, highlighted. Your reviewer
-accepts, dismisses or escalates each one, and every one of those needs a written reason.
+Here's the whole path. Someone submits an agreement, the system points at the clauses that matter, a reviewer checks each one, and an approver gives the outcome.
 
-**[Screen: an escalated agreement, then the outcome options]**
+**[Chrome as requester · My submissions]**
 
-Anything escalated goes to an approver, who decides the outcome: cleared, cleared with conditions, or escalated.
-The requester sees the outcome and any conditions.
+For a regional manager, not much changes, and that's on purpose.
 
-**[Screen: the Reports page]**
+They upload the agreement, pick the vendor, the type, their business unit and when they need it by.
 
-For Procurement, the reports page shows what is waiting at each stage, how long reviews take, and which
-provisions turn up most often across everything submitted.
+Then they check this one page to see where it stands. They don't have to wait on anything.
 
-One thing it does not do: it never decides anything. It points at clauses. A person makes every call, and every
-call is recorded with who made it and why.
+**[Incognito as reviewer · work queue, then open Mossimo]**
 
-## 4. The decisions I made, and why (about 3 minutes)
+For Legal, what changes is what lands on your desk.
 
-**[Slide 4: My decisions. Go one row at a time.]**
+Every agreement comes in already split into clauses, with ten kinds of provisions flagged.
 
-The brief left a lot open on purpose. Here are the five decisions that matter most to you.
+Each flag shows the exact words in the contract, highlighted, so your reviewer doesn't have to reread the whole thing.
 
-**First: the system advises; it does not block.** I could have made it hold up a requester until Legal signs
-off. I decided against that, because the software cannot actually stop a manager signing a PDF that arrived by
-email. That is how the problems last spring happened. Claiming to block would be claiming control it does not
-have. Instead, it makes the status visible, and the reports show Procurement who went ahead without a review.
-Enforcing that is a Calder policy, not a software feature.
+Your reviewer accepts, dismisses or escalates each one, and every one needs a written reason.
 
-**Second: ten provisions, chosen from your own story.** The contract dataset I tested on labels forty-one kinds
-of clause. I kept ten. Each one had to pass two tests: does it connect to a problem Calder has described, and are
-there enough labeled examples to measure how well the system finds it. Four are rated high severity, and they are
-the ones behind your two failures: uncapped liability and caps on liability, auto-renewal and the notice period to
-stop it. I dropped exclusivity and warranty duration. You never raised either, and they measured worst.
+**[Reviewer · Renewals]**
 
-**Third: for each provision, a simple text rule or the AI, decided by measurement.** I tested both methods on the
-same forty contracts against lawyers' labels. The AI was better on eight of the ten. For governing law, for
-example, the AI found 90 percent of the clauses and was wrong on 5 percent of its flags, while the text rule was
-wrong on 60 percent. Insurance and audit rights stay on text rules: for insurance the rule finds more of them,
-and for you a miss costs more than a wrong flag; for audit rights the two tied and the rule costs nothing to run.
+When a reviewer accepts an auto-renewal, they enter the end date and the notice days, and this page shows the last day to give notice.
 
-**Fourth: nothing is ever hidden.** The AI gives every finding a confidence score. I could have hidden the
-low-confidence ones to make the review page cleaner. I decided not to, because a hidden finding is exactly the
-silent miss you warned about. Instead, anything below 0.9 is marked "check carefully" and listed last. I put the
-line at 0.9 because that is where the score starts to mean something: below it, three flags in four are wrong;
-above it, about one in eleven.
+That's the renewal you caught 11 days late.
 
-**Fifth: the system still works with the AI switched off.** If the AI service is down, or Calder decides not to
-use it, a person can go through the clauses and tag provisions by highlighting the words. The record and the
-reports work the same either way.
+**[Requester window · open Sphere 3D · the outcome and conditions]**
 
-## 5. How well it works, honestly (about 1.5 minutes)
+Anything escalated goes to an approver, who gives the outcome: cleared, cleared with conditions, or escalated.
 
-**[Slide 5: How well it works]**
+The person who submitted it sees the outcome and any conditions right here.
 
-I will not give you one accuracy number, because it would hide the part you most need to know.
+**[Reviewer · Reports]**
 
-Three provisions are reliable enough to act on: governing law, auto-renewal, and the notice period to stop a
-renewal. That last one is the clause behind the renewal you caught eleven days late, and the system finds 88
-percent of them.
+For Procurement, the Reports page shows what's waiting at each stage, how long it's been waiting, and which provisions come up most often.
 
-Six are useful with a reviewer checking: assignment, change of control, termination for convenience, the cap on
-liability, insurance, and audit rights.
+Those are the three questions you said Procurement needs answered.
 
-One is not reliable, and it is uncapped liability, which is your first stated problem. The system finds about 30
-percent of those clauses, and 71 percent of its flags are wrong. These clauses are usually written as exceptions
-to a liability cap, worded differently in every contract, so neither the AI nor a keyword list picks them up well.
-I kept it in, marked, rather than drop it to make the averages look better. Until it improves, Legal should read
-the liability section of every agreement themselves.
+One thing it never does is decide. It points at clauses, and a person makes every call, with their name and reason on it.
 
-I also tested ten standard agreements that I changed on purpose. One finding matters for you: when I rewrote an
-assignment clause so it favored the vendor instead of protecting Calder, the system still flagged "assignment",
-but it could not tell the protection had been reversed. A reviewer reading the highlighted words would see it in
-seconds. That is why every flag shows the exact text.
+## 4. Five decisions (3:30 to 6:30)
 
-## 6. What's left, and what I need from you (about 1.5 minutes)
+**[On screen: Slide 4 · one row at a time]**
 
-**[Slide 6: What's left, and next]**
+The brief left a lot open on purpose, so here are the five decisions that matter most to you.
 
-Four things are still open.
+**[Row 1 · Advise, don't block]**
 
-First, I have not yet tested it with people outside the project. I will run two or three sessions before the
-final version, giving people goals rather than instructions and watching where they get stuck.
-**[If you have run sessions by the time you record, replace this with: how many, their roles (not names), the
-main thing you saw, and what you changed or chose not to change and why.]**
+First, the system advises. It doesn't block anyone from signing.
 
-Second, scanned documents. If an agreement is a scanned image rather than a real PDF, the system says it could
-not read the document and puts it in front of a person. It does not try to read scanned text yet.
+Software can't stop a manager from signing a PDF that came in their email. That's how last spring happened.
 
-Third, uncapped liability, which I covered. It is the biggest gap that matters to Calder.
+So everyone can see the status instead, and the weekly digest lists anything still open past its needed-by date.
 
-Fourth, hosting. In late October the hosting service I started on went down, so I moved the system to a server
-I run myself. It has been up since November 3. The trade-off is that keeping it running is now my job.
+Making review a required step before signing is a Calder policy call, and I'll come back to it.
 
-And there are two decisions that belong to Calder rather than to me:
+**[Row 2 · Ten provisions]**
 
-- Whether to make review a required step before signing. The software can report who skipped it, but only a
-  Calder policy can require it.
-- Whether to accept the current trade-off: more wrong flags for your reviewers to dismiss, in exchange for fewer
-  missed clauses. I have set it up that way because of what you told me, but it is your attorneys' time being
-  spent.
+Second, ten provisions. The contract dataset I tested on has 41 kinds of clauses, and I kept ten.
 
-## 7. In short (about 30 seconds)
+Each one had to connect to a problem you've told us about, and have enough labeled examples to measure.
 
-**[Slide 7: In short]**
+Four are high severity, and they're the ones behind your two failures: uncapped liability, the cap on liability, auto-renewal, and the notice period to stop it.
 
-To sum up. Calder signs more than two hundred agreements a year, Legal sees about forty, and real risks were
-signed without anyone seeing them. The system reads every agreement, points at ten kinds of provision with the
-exact words, and a person decides. I chose rules or AI for each provision by measuring both on forty contracts.
-It is reliable on governing law, auto-renewal and the renewal notice period. It is not yet reliable on uncapped
-liability, and it tells you so. Next come the user sessions, scanned documents, and uncapped liability.
+I dropped exclusivity and warranty duration. You never raised either one, and they tested the worst.
+
+**[Row 3 · Rules or AI, by testing]**
+
+Third, for each provision I picked a simple text rule or the AI, by testing both on the same 40 contracts.
+
+Eight of the ten have a text rule I could compare against, and the AI did better on six.
+
+Governing law is the clearest. The AI found 90% of them, and only 5% of its flags were wrong. The text rule got 60% of its flags wrong.
+
+Insurance stays on a text rule because the rule finds more of them, and for you a miss costs more than a wrong flag.
+
+Audit rights was a tie, and the rule costs nothing to run.
+
+**[Row 4 · Show everything]**
+
+Fourth, nothing is ever hidden.
+
+The AI gives each finding a confidence score. I could have hidden the low ones to make the page cleaner.
+
+I didn't, because a hidden finding is exactly the silent miss you warned about.
+
+Anything under 0.9 gets marked check carefully and goes to the bottom of the list.
+
+Under 0.9, about three out of four flags were wrong. Above it, about one in eleven.
+
+**[Row 5 · Works with the AI off]**
+
+Fifth, it all works with the AI switched off.
+
+If the AI service is down, or you decide not to use it, a reviewer highlights the words in a clause and tags the provision by hand.
+
+The record and the reports work the same either way.
+
+## 5. How well it works (6:30 to 8:30)
+
+**[On screen: Slide 5]**
+
+I'm not going to give you one accuracy number, because it would hide the part you most need to know.
+
+Three provisions are reliable enough to act on: governing law, auto-renewal, and the notice period to stop a renewal.
+
+That last one is the clause behind the renewal you caught 11 days late, and the system finds 88% of them.
+
+Six are useful as long as a reviewer checks them: assignment, change of control, termination for convenience, the cap on liability, insurance and audit rights.
+
+One isn't reliable, and it's uncapped liability, which is your first problem.
+
+It finds about a quarter of those clauses, and three out of four of its flags are wrong.
+
+Those clauses are usually written as exceptions to a liability cap, and they're worded differently in every contract.
+
+I kept it in and marked it, instead of dropping it to make the numbers look better.
+
+Until it gets better, Legal should read the liability section of every agreement.
+
+I also tested ten standard agreements that I changed on purpose.
+
+When I rewrote an assignment clause to favor the vendor, the system still flagged it, but it couldn't tell it had been flipped.
+
+A reviewer reading the highlighted words would catch that in seconds. That's why every flag shows the exact words.
+
+So use this to decide what to read first. Don't use it to decide an agreement is safe.
+
+## 6. What's left, and two calls for you (8:30 to 9:50)
+
+**[On screen: Slide 6]**
+
+A few things are still open.
+
+**[If you ran a usability session today, say who it was (their role, not their name), where they got stuck, and what you changed or why you didn't. If not, say the next line.]**
+
+First, I didn't get to test it with people outside the project, and that's in my risk log as missed.
+
+Second, scanned documents. If an agreement is a scan, the system says it couldn't read it and puts it in front of a person. It can't read scans yet.
+
+Third is uncapped liability, which I covered. It's the biggest gap that matters to you.
+
+(optional) And hosting. The service I started on went down in late October, so I moved it to a server I run myself. It's been up since November 3rd.
+
+Two decisions are yours, not mine.
+
+One is whether review becomes a required step before signing. The system shows you what's still open, but only a Calder policy can require it.
+
+The other is whether you're OK with the trade-off I made: more wrong flags for your reviewers to dismiss, in exchange for fewer missed clauses. It's your attorneys' time.
+
+## 7. In short (9:50 to 10:20)
+
+**[On screen: Slide 7]**
+
+So, to sum up. Legal sees about 40 of your 200 agreements today.
+
+This reads every one, points at ten kinds of provisions with the exact words, and a person decides.
+
+It's reliable on governing law, auto-renewal and the notice period. It isn't reliable yet on uncapped liability, and it tells you so.
 
 Thank you.
 
+**[STOP RECORDING]**
+
 ---
 
-## Notes for you, not for the video
+## Notes
 
-- **Sources for every number.** 200+, ~40, 3, 11: the project brief. Governing law 90% / 5% and rule 60% wrong,
-  notice period 88%: `docs/evaluation-ai-2026-09-17.md` and `docs/playbook-selection.md`. The 0.9 line, "three in
-  four" and "one in eleven": `docs/threshold-note.md`. Reliable / useful / not reliable groups, uncapped liability
-  26% found and 75% wrong, and the assignment reversal: `docs/verification.md`. Advisory, not blocking: ambiguity
-  log entry 1. Hosting move on 11/3: `deploy/lightsail/` (the risk log
-  still describes Railway and needs an entry for the outage).
-- **Recording.** The live site is https://calder.100-59-211-221.nip.io (Lightsail). The demo logins are the same
-  ones as for the final practice; the password is in `/home/hollmatt1/calder-demo-password.txt`. Use the same
-  three-window setup as `/home/hollmatt1/calder-demo-script-1118.md` for the screen parts.
-- **How to record.** Zoom works: start a meeting by yourself, share your screen, click Record, and Zoom saves the
-  video when you end the meeting (it shows the folder it saved to).
-- **Citing AI help.** The syllabus asks for AI-generated writing to be cited with the prompt and response in an
-  appendix. This script was drafted by Claude from the project's logs and slides.
+- Sources for the numbers: 200+, about 40, 3 and 11 days from the project brief. Governing law 90% found and 5% wrong, the text rule 60% wrong, and the notice period 88%: docs/evaluation-ai-2026-09-17.md and docs/playbook-selection.md. The 0.9 line, three in four and one in eleven: docs/threshold-note.md. The reliable, useful and not-reliable groups, uncapped liability 26% found and 75% wrong, and the reversed assignment clause: docs/verification.md. Advise, don't block: ambiguity log entry 1. The hosting move on 11/3: risk log entry 13.
+- Citing AI help: this script was drafted by Claude Code from the project's logs, slides and the final video script, and is cited in binder section 14.

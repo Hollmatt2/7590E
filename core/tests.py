@@ -1,13 +1,16 @@
 """Automated checks. Run them with:  python manage.py test"""
+import io
 import shutil
 import tempfile
 from datetime import timedelta
+from pathlib import Path
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image, ImageDraw
 
 from .models import Agreement, AgreementNote, Clause, Configuration, Flag, Provision, Severity, User, Vendor
 from .compare import compare_clauses, summarize
@@ -452,6 +455,25 @@ class ReadingTests(TestCase):
         agreement = read_agreement(self.make_agreement("broken.pdf", b"%PDF-1.4\nnot really a pdf\n").pk)
         self.assertEqual(agreement.status, Agreement.Status.READ_FAILED)
         self.assertIn("damaged", agreement.read_error)
+
+    def test_a_password_protected_pdf_fails_with_a_reason(self):
+        # testdata/password-protected.pdf was made with Ghostscript and needs a password to open.
+        content = (Path(__file__).parent / "testdata" / "password-protected.pdf").read_bytes()
+        agreement = read_agreement(self.make_agreement("locked.pdf", content).pk)
+        self.assertEqual(agreement.status, Agreement.Status.READ_FAILED)
+        self.assertIn("password-protected", agreement.read_error)
+
+    def test_a_scanned_pdf_fails_with_a_reason(self):
+        # A scan is a picture of the pages with no text layer: draw clause text into an image and save it as a PDF.
+        page = Image.new("RGB", (1275, 1650), "white")
+        draw = ImageDraw.Draw(page)
+        for line in range(30):
+            draw.text((100, 100 + line * 45), f"12.{line} The Supplier shall maintain insurance.", fill="black")
+        scan = io.BytesIO()
+        page.save(scan, "PDF", resolution=150)
+        agreement = read_agreement(self.make_agreement("scan.pdf", scan.getvalue()).pk)
+        self.assertEqual(agreement.status, Agreement.Status.READ_FAILED)
+        self.assertIn("scan", agreement.read_error)
 
     def test_an_agreement_is_only_read_once(self):
         agreement = self.make_agreement("msa.txt", "\n".join(SAMPLE_LINES).encode("utf-8"))

@@ -46,7 +46,7 @@ Accounts are created and given roles at `/admin/` (chapter 10). The app has no s
 
 The app is one container (website plus the reading step) and a Postgres database, plus a place for uploaded files.
 
-1. **Lightsail with Docker Compose (current).** `deploy/lightsail/`: `deploy.sh` copies the code and rebuilds. Caddy provides HTTPS. Postgres data is in the `pgdata` volume and PDFs in the `media` volume. Deployment is from a laptop with the SSH key; pushing to GitHub does not deploy. There is no scripted rollback or database backup yet (risk log, risk 13).
+1. **Lightsail with Docker Compose (current).** The live copy is on my own Lightsail server, which also runs other projects of mine, so at handoff Calder would run the same files on a server in its own account. `deploy/lightsail/`: `deploy.sh` copies the code and rebuilds. Caddy provides HTTPS. Postgres data is in the `pgdata` volume and PDFs in the `media` volume. Deployment is from a laptop with the SSH key; pushing to GitHub does not deploy. There is no scripted rollback or database backup yet (risk log, risk 13).
 2. **A platform service** such as Railway, which it was before 2026-11-03. Push-to-deploy, but the project was lost on 10/25, so Calder should choose a provider it controls and back up the database and files.
 3. **Calder's own cloud account or servers.** The Dockerfile and compose file in `deploy/lightsail/` are the starting point. The settings table in `README.md` lists every environment variable.
 
@@ -63,7 +63,7 @@ For any option Calder needs: HTTPS, a daily database backup, a backup of the upl
 2. **The trade-off between misses and wrong flags.** I chose to mark low-confidence findings and hide none, because a miss costs more than a reviewer's hour (`docs/threshold-note.md`). Calder may weigh it differently. The threshold is a setting. Moving it to 0.8 or 0.5 changes how many findings are marked. It does not change what is found.
 3. **Retention of uploaded documents.** The setting starts at 0 days, which keeps everything. Calder sets the period and then schedules `python manage.py purge_documents`.
 4. **Which provisions are in the playbook, their severity, and which agreement types they apply to.** I chose ten from the brief's list and CUAD. Calder's legal team owns the real list.
-5. **What the reviewer does about uncapped liability.** The system finds only about 3 in 10 of these. Calder should decide whether to rely on a reviewer search (the clause search on each agreement page) or a different control.
+5. **What the reviewer does about uncapped liability.** The system finds only about 1 in 4 of these (26%). Calder should decide whether to rely on a reviewer search (the clause search on each agreement page) or a different control.
 6. **Notifications.** The app sends no email. Calder decides whether to add them.
 
 ## Documents that still describe Railway

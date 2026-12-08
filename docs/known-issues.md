@@ -8,6 +8,8 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
 - Scanned PDFs have no text layer and cannot be read. The agreement is marked "Could not read document";
   there is no text recognition (OCR).
 - An agreement that could not be read cannot be retried in the app. It has to be submitted again.
+- The live site reports a password-protected PDF as damaged. Fixed in the code with a test on 2026-12-08
+  (`core/reading.py`); the live site gets the fix at its next deploy.
 - One contract's text matched CUAD's own text for only 92% of its words (a Soupman franchise agreement).
   Not investigated.
 
@@ -34,8 +36,10 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
 
 ## Review and record
 - A finished review cannot be reopened.
-- A revised contract is linked to the original (added 2026-12-07), but the app does not compare the two texts. A reviewer reads both.
-  cannot see what changed since the last draft (ambiguity log, question 14).
+- A revised contract is linked to the original, and "See what changed" compares the two clause by clause
+  (`core/compare.py`). If a revision renumbers its clauses and the numbers have no closing period or bracket
+  ("10.6 Term" rather than "10.6. Term"), the renumbered clauses show as changed even when their words are the
+  same. Found 2026-12-08; not fixed.
 - Reviewer notes cannot be edited or deleted, by design; a correction is another note.
 - Nothing runs `purge_documents` on a schedule yet: an administrator runs it, or it is added to the
   deployment once Calder sets a retention period.

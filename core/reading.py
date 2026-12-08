@@ -112,9 +112,10 @@ def extract_text(stream, filename):
         try:
             with pdfplumber.open(stream) as pdf:
                 text = "\n".join(page.extract_text() or "" for page in pdf.pages)
-        except PDFPasswordIncorrect as error:
-            raise ReadError("The PDF is password-protected.") from error
-        except (PdfminerException, MalformedPDFException) as error:
+        except (PDFPasswordIncorrect, PdfminerException, MalformedPDFException) as error:
+            # pdfplumber wraps pdfminer's password error in a PdfminerException, so look inside it too.
+            if isinstance(error, PDFPasswordIncorrect) or any(isinstance(arg, PDFPasswordIncorrect) for arg in error.args):
+                raise ReadError("The PDF is password-protected.") from error
             raise ReadError("The PDF is damaged and could not be opened.") from error
     elif suffix == ".docx":
         text = docx_text(stream)

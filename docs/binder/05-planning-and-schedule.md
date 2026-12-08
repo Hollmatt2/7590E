@@ -2,7 +2,7 @@
 
 The schedule below was reconstructed in November from git commits, dated documents and syllabus deadlines. I did not keep a plan or task board during the semester. Where a date is uncertain it is marked.
 
-## 5a. Work breakdown structure
+## 5a. Work breakdown structure (WBS)
 
 Owner of every task: Matt Holliday (solo team). "Claude drafted" means Claude Code wrote the first version under my direction and I reviewed it.
 
@@ -77,17 +77,22 @@ Notes on dates:
 - Fixed dates: peer evaluation #1 due 6 Oct; peer evaluation #2 and the binder and final video due 8 Dec (binder by 10 pm). The syllabus has no class on the Thanksgiving week of 23 Nov.
 
 ## 5c. Task board
-I did not keep an agile task board. [Matt: add screenshot if you create one.] The remaining-work list below is the current board.
+I did not keep a task board during the semester. The board below shows the work as it stood on 8 Dec, the day of
+submission, and the table under it is the same list with dates.
+
+![Task board on 8 Dec 2026](screenshots/task-board-2026-12-08.png)
 
 | Task | Status |
 |---|---|
 | Run usability sessions with people outside the team (plan in `docs/usability-sessions.md`); record what I observed and changed | Not started |
-| Record the managerial presentation video (script in `docs/managerial-presentation-script.md`) and upload to the eLC dropbox | Script written, not recorded |
-| Spot-check labels against the CUAD Labeling Handbook (brief 6.1) | Not done |
+| Record the managerial presentation video (script in `docs/managerial-presentation-script.md`) and upload to the eLC dropbox | In progress: script and prompter rewritten 2026-12-08 |
+| Spot-check labels against the CUAD Labeling Handbook (brief 6.1) | Done 2026-12-08 |
 | Check ambiguity log entries 9-18 and risk log ratings | Done 2026-12-07 |
-| Update the deployment runbook, which still describes Railway | Not done |
+| Update the deployment runbook, which still describes Railway | Note added 2026-11-23 pointing to `deploy/lightsail/README.md`; full rewrite not done |
 | Write the binder (sections 1-14 of the syllabus outline) | In progress |
-| Record the final presentation video | Not started |
-| Peer evaluation #2 | Not started |
+| Record the final presentation video | In progress: script and prompter ready 2026-12-08 |
+| Reading trial on all 510 CUAD PDFs; tests for locked and scanned PDFs | Done 2026-12-08 |
+| Peer evaluation #2 | Solo project: no teammates to evaluate |
+| Submit the zip on eLC | Due 2026-12-08 |
 
 No sprint planning or burndown chart: there were no sprints.
