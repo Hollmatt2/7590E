@@ -6,7 +6,7 @@ This is how Calder would take over the system. Calder is a fictional client, so 
 
 | Item | Where |
 |---|---|
-| Source code | github.com/Hollmatt2/7590E (private); local copy `/home/hollmatt1/Projects/calder-review` |
+| Source code | github.com/Hollmatt2/7590E (public); local copy `/home/hollmatt1/Projects/calder-review` |
 | How to run it | `README.md` |
 | Deployment steps | `docs/deployment-runbook.md` (first deployment on Railway, kept as a record), `deploy/lightsail/README.md` (current) |
 | Known limits | `docs/known-issues.md` |
