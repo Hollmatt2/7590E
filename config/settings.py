@@ -163,6 +163,11 @@ AI_MODEL = os.environ.get('AI_MODEL', 'claude-haiku-4-5')
 # 0.9 was chosen on 2026-09-17 from the check-set run: below 0.9, three of four flags were wrong;
 # at 0.9 and above, one in eleven.
 AI_LOW_CONFIDENCE = float(os.environ.get('AI_LOW_CONFIDENCE', '0.9'))
+# The model that turns a plain-English question on "Ask the data" into SQL (core/questions.py). Separate from
+# AI_MODEL so the identification step, whose numbers were measured on AI_MODEL, does not change with it.
+AI_QUESTION_MODEL = os.environ.get('AI_QUESTION_MODEL', 'claude-opus-5-5')
+# Its effort setting (low, medium, high); empty means the model's default.
+AI_QUESTION_EFFORT = os.environ.get('AI_QUESTION_EFFORT', '')
 
 
 # Logging in and out

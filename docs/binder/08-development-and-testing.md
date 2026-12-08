@@ -19,7 +19,7 @@ How each module was made is in `docs/provenance-log.md`. The file map is `docs/c
 
 ### 1. Automated tests
 
-`python manage.py test` runs 91 tests (`core/tests.py`, `core/test_review.py`, `core/test_auto.py`). I ran it on 2026-12-08 with the project's virtual environment and local SQLite settings: **91 tests, all passed, 62 seconds.** They cover permissions by role, intake checks, reading files (including damaged, password-protected and scanned PDFs), the review rules (decisions, outcomes, the audit record), the text rules, and automatic identification including the AI-unavailable path.
+`python manage.py test` runs 127 tests (`core/tests.py`, `core/test_review.py`, `core/test_auto.py`, `core/test_library.py`, `core/test_calendar.py`, `core/test_questions.py`). I ran it on 2026-12-08 with the project's virtual environment, once on SQLite and once on a local Postgres 18 database: **127 tests, all passed on both.** On SQLite, five tests that need Postgres are skipped. They cover permissions by role, intake checks, reading files (including damaged, password-protected and scanned PDFs), the review rules (decisions, outcomes, the audit record), the text rules, and automatic identification including the AI-unavailable path. The tests added on 8 Dec cover the clause library (10), the renewal calendar feed (8) and the question box (18), including attempts to read contract text through it: a table read, a WITH name that reuses a view's name, a role switch, a write and a second statement.
 
 ### 2. Check set of 40 CUAD contracts
 
@@ -65,6 +65,9 @@ CUAD may be in the AI's training data, so the check set can flatter it. I took t
 - Clause library check, 8 Dec: for each provision, the share of a labeled clause's five closest library clauses
   that carry the same CUAD label. From 73% (governing law) to 19% (change of control); 41% for uncapped liability.
   `docs/clause-library-check-2026-12-08.md`.
+- Migration rehearsal, 8 Dec: the pre-recording dump of the live database restored on the laptop, then migrations
+  0017 to 0019 applied (the library loaded in 5 s; similar clauses for all 19 findings in 4.6 s), and on a second
+  database rolled back to 0016 and applied again.
 - Each deployment is checked from outside with the list in `docs/deployment-runbook.md`.
 - Requirement-by-requirement status: `docs/requirements-checklist.md`.
 

@@ -55,6 +55,13 @@ text, so contract text can never inject HTML into a page.
 **`core/templatetags/review_extras.py`**: the `highlight` filter that marks the supporting words inside a
 clause on the review page. It escapes the text before adding the mark.
 
+**`core/questions.py`**: the question box on "Ask the data". `write_sql` sends Claude the question and the
+definitions of the six reporting views (never rows) and gets back one SQL query and a one-sentence description.
+`check` strips comments and allows a single SELECT. `run` hands the query to the database's own guard: on
+Postgres, `calder_reader.answer()` (migration 0019) runs it as the role `calder_reader`, which can read only the
+six views, in a read-only transaction that is rolled back; on SQLite, a separate in-memory database holding copies
+of the views' rows. `ask` does all three and records the question (`DataQuestion`).
+
 **`core/calendar_feed.py`**: the renewal calendar Outlook subscribes to. It reads `v_renewal_deadlines` and writes
 iCalendar text (escaped, lines folded at 75 bytes). The view `renewal_calendar` is the one page without a login:
 it answers only to a person's current secret address (`User.calendar_token`), and gives "404 Not Found" for any
@@ -118,6 +125,7 @@ thresholds without asking the AI again. Also picks the check set.
 | `build_clause_library.py` | Laptop only: splits the 510 CUAD contracts into clauses and writes `seed/clause_library.jsonl.gz` with each clause's CUAD labels. |
 | `load_clause_library.py` | Loads that file into `core_libraryclause`; does nothing when the same file is already loaded. `start.sh` runs it. |
 | `check_clause_library.py` | For each provision, how many of a labeled clause's five closest library clauses carry the same label. |
+| `check_questions.py` | Asks the question box 15 questions with known answers (11 written as SQL by hand, 4 it must decline) and writes a report. One API call per question; run it on a copy of the live data. |
 | `evaluate_identification.py` | Scores the rules or the AI on the check set and writes a report. The AI method shows a cost estimate, needs `--yes`, and saves its answers so they can be re-scored for free. |
 | `evaluate_modified.py` | Scores them on the modified standard agreements. |
 

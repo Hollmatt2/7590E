@@ -385,3 +385,34 @@ class SimilarClause(models.Model):
 
     class Meta:
         ordering = ["flag", "rank"]
+
+
+class DataQuestion(models.Model):
+    """A plain-English question asked on "Ask the data", the SQL the AI wrote for it, and what happened.
+
+    Rows are only ever added: a database trigger refuses changes and deletes, so this is the record of every
+    question asked and every query run. The result rows themselves are not kept; running the SQL again shows them.
+    """
+
+    class Outcome(models.TextChoices):
+        ANSWERED = "answered", "Answered"
+        NOT_ANSWERABLE = "not_answerable", "Not answerable from the reporting views"
+        REFUSED = "refused", "Query refused"
+        AI_UNAVAILABLE = "ai_unavailable", "AI unavailable"
+
+    asked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="data_questions")
+    asked_at = models.DateTimeField(auto_now_add=True)
+    question = models.TextField()
+    sql = models.TextField(blank=True)  # what the AI wrote, exactly as it was run (or refused)
+    explanation = models.TextField(blank=True)  # the AI's one-sentence description of the query
+    model = models.CharField(max_length=60, blank=True)  # which Claude model wrote the SQL
+    outcome = models.CharField(max_length=20, choices=Outcome)
+    row_count = models.PositiveIntegerField(null=True, blank=True)
+    detail = models.TextField(blank=True)  # why the query was refused, or why the AI could not be reached
+    ai_seconds = models.FloatField(null=True, blank=True)  # how long the AI took to write the SQL
+    input_tokens = models.PositiveIntegerField(null=True, blank=True)
+    output_tokens = models.PositiveIntegerField(null=True, blank=True)  # thinking included
+
+    class Meta:
+        ordering = ["-asked_at", "-pk"]
+

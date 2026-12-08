@@ -36,7 +36,7 @@ Log in as `requester`, `reviewer`, `approver` or `admin`. The password is `calde
 
 ## Tests
 
-`python manage.py test` runs every automated check (63 as of 2026-11-23; under a minute).
+`python manage.py test` runs every automated check (127 as of 2026-12-08; about a minute on SQLite).
 
 ## Commands
 
@@ -76,6 +76,8 @@ Everything that differs between a laptop and the deployed site is an environment
 | `ANTHROPIC_API_KEY` | your Anthropic key, for the AI step | the same, in `/opt/calder/.env` on the server |
 | `AI_MODEL` | `claude-haiku-4-5` | `claude-haiku-4-5` (or `claude-opus-5`) |
 | `AI_LOW_CONFIDENCE` | `0.5` | the threshold from the threshold note |
+| `AI_QUESTION_MODEL` | `claude-opus-5-5` | `claude-opus-5-5`: the model that writes SQL for the question box |
+| `AI_QUESTION_EFFORT` | empty (the model's default) | empty |
 
 Without `ANTHROPIC_API_KEY`, the app still works: the provisions the AI looks for wait for a person.
 

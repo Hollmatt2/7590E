@@ -4,6 +4,7 @@ from statistics import median
 import re
 import secrets
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -18,8 +19,8 @@ from django.views.decorators.http import require_POST
 
 from .compare import compare_clauses, summarize
 from .forms import AgreementForm, DecisionForm, DispositionForm, FindingForm, NoteForm
-from .models import Agreement, Disposition, Flag, Provision, User, Vendor
-from . import calendar_feed, clause_library
+from .models import Agreement, DataQuestion, Disposition, Flag, Provision, User, Vendor
+from . import calendar_feed, clause_library, questions
 from .permissions import REVIEW_ROLES, STAFF_ROLES, SUBMIT_ROLES, can_review, can_view_agreement, role_required
 from .review import (
     ReviewError, allowed_outcomes, audit_history, record_decision, record_disposition, undecided_count,
@@ -432,9 +433,10 @@ def digest(request):
     })
 
 
-# Saved questions for the "Ask the data" page. Each is fixed SQL written here, run as a read-only query:
-# there is no box for typing SQL, because the tables hold contract text. (title, plain question, SQL, parameter
-# name or names)
+# Saved questions for the "Ask the data" page. Each is fixed SQL written here, run as a read-only query.
+# There is no box for typing SQL, because the tables hold contract text. The plain-English question box is
+# different: the AI writes the SQL, only over the reporting views, and the database runs it as a role that can
+# read nothing else (core/questions.py). (title, plain question, SQL, parameter name or names)
 ASK_THE_DATA = [
     ("Which provisions do reviewers dismiss most?",
      "A high count means that kind of finding is often wrong in practice.",
@@ -474,7 +476,30 @@ ASK_THE_DATA = [
 
 @role_required(*STAFF_ROLES)
 def ask_the_data(request):
-    """Run the saved questions and show each one's SQL beside its result."""
+    """Run the saved questions and show each one's SQL beside its result.
+
+    Staff can also ask their own question in plain English (core/questions.py). Asking records the question and
+    redirects to ?answer=<id>, which runs the recorded SQL again, so a recent question can be rerun from its link.
+    The box is off when the AI is switched off.
+    """
+    question_box = "ai" in settings.AUTO_IDENTIFY
+    if request.method == "POST":
+        if not question_box:
+            raise PermissionDenied("The AI is switched off, so the question box is off too.")
+        text = request.POST.get("question", "").strip()[:500]
+        if not text:
+            return redirect("ask_the_data")
+        record, _columns, _rows, _more = questions.ask(text, request.user)
+        return redirect(f"{reverse('ask_the_data')}?answer={record.pk}")
+    asked = None
+    if request.GET.get("answer", "").isdigit():
+        record = get_object_or_404(DataQuestion.objects.select_related("asked_by"), pk=request.GET["answer"])
+        asked = {"record": record, "columns": [], "rows": [], "more": False, "error": ""}
+        if record.outcome == DataQuestion.Outcome.ANSWERED:
+            try:
+                asked["columns"], asked["rows"], asked["more"] = questions.run(questions.check(record.sql))
+            except questions.QueryRefused as error:
+                asked["error"] = str(error)
     today = timezone.localdate()
     parameters = {"week_ago": timezone.now() - timezone.timedelta(days=7), "today": today,
                   "in_90_days": today + timezone.timedelta(days=90)}
@@ -486,7 +511,11 @@ def ask_the_data(request):
             columns = [column[0] for column in cursor.description]
             results.append({"title": title, "question": question, "sql": sql, "columns": columns,
                             "rows": cursor.fetchall()})
-    return render(request, "core/ask_the_data.html", {"results": results, "engine": connection.vendor})
+    return render(request, "core/ask_the_data.html", {
+        "results": results, "engine": connection.vendor, "question_box": question_box, "asked": asked,
+        "question_model": settings.AI_QUESTION_MODEL,
+        "recent": DataQuestion.objects.select_related("asked_by")[:10],
+    })
 
 
 @role_required(*STAFF_ROLES)

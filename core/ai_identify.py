@@ -99,13 +99,19 @@ def build_prompt(clauses, definitions):
 
 
 # Models that accept the API's automatic retry on another model when a request is declined.
-MODELS_WITH_FALLBACKS = {"claude-opus-5", "claude-fable-5", "claude-fable-5-1"}
+MODELS_WITH_FALLBACKS = {"claude-opus-5", "claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5", "claude-fable-5-1",
+                         "claude-fable-5-2"}
 
 
-def ask_claude(system, user, schema):
-    """Send one request and return (answer text, usage). API errors become AIUnavailable."""
+def ask_claude(system, user, schema, model=None, effort=None, client_options=None):
+    """Send one request and return (answer text, usage). API errors become AIUnavailable.
+
+    `model` defaults to settings.AI_MODEL, the identification model. `effort` sets output_config.effort when given.
+    `client_options` (timeout, max_retries) replace the client's defaults for this request.
+    """
+    model = model or settings.AI_MODEL
     request = {
-        "model": settings.AI_MODEL,
+        "model": model,
         "max_tokens": 32000,
         # Marked for caching. The cache only takes effect once the instructions reach the model's minimum
         # length (512 tokens on Opus 5, 4,096 on Haiku 4.5); below that the marker is simply ignored.
@@ -113,9 +119,13 @@ def ask_claude(system, user, schema):
         "messages": [{"role": "user", "content": user}],
         "output_config": {"format": {"type": "json_schema", "schema": schema}},
     }
+    if effort:
+        request["output_config"]["effort"] = effort
     try:
         client = anthropic.Anthropic()
-        if settings.AI_MODEL in MODELS_WITH_FALLBACKS:
+        if client_options:
+            client = client.with_options(**client_options)
+        if model in MODELS_WITH_FALLBACKS:
             manager = client.beta.messages.stream(**request, betas=[FALLBACK_BETA], fallbacks="default")
         else:
             manager = client.messages.stream(**request)

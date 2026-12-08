@@ -11,7 +11,7 @@ There were no client interviews. Calder Industrial Supply is a fictional client,
 
 Requirement IDs below are mine. They follow the rows of `docs/requirements-checklist.md` (status as of 2026-09-17, with the deployment URL updated). The checklist has no stories, so I wrote the user stories from the brief's wording.
 
-Test status key: **Unit** = automated tests in `core/tests.py`, `core/test_review.py`, `core/test_auto.py` (91 test methods; run with `python manage.py test`). **Eval** = measured on the 40-contract check set. **Manual** = I checked it by hand or in the demo. **None** = no check yet.
+Test status key: **Unit** = automated tests in `core/tests.py`, `core/test_review.py`, `core/test_auto.py`, `core/test_library.py`, `core/test_calendar.py`, `core/test_questions.py` (127 test methods on 2026-12-08; run with `python manage.py test`). **Eval** = measured on the 40-contract check set. **Manual** = I checked it by hand or in the demo. **None** = no check yet.
 
 ## 6.2 Traceability matrix
 
@@ -53,7 +53,7 @@ Brief section column: section of `MIST7590E_Project_Brief_v1.txt`, as amended by
 | REQ-20 | As a reviewer, I want the AI to identify which playbook provisions appear, so that I do not search by eye. | Must | 5 | `core/ai_identify.py` (Claude Haiku 4.5), eight of ten categories | Done | Eval: `docs/evaluation-ai-2026-09-17.md`. Unit: `AIStepTests` (model call mocked) |
 | REQ-21 | As a reviewer, I want each AI finding to quote the contract, so that I can verify it. | Must | 5 | Quote checked against the clause; unverifiable quotes dropped | Done | Unit: `AIStepTests`; `test_words_that_are_not_in_the_clause_are_rejected` covers the manual path. Eval |
 | REQ-22 | As a reviewer, I want a confidence value with each AI finding, so that I can weigh it. | Must | 5 | `Flag.confidence` (0 to 1, database constraint) | Done | Unit: `test_the_database_refuses_a_confidence_above_one` |
-| REQ-23 | As Calder, I want no chat interface, drafting, redlining or AI-only disposition, and nothing untraceable to source text, so that people stay in control. | Must | 5 | None of these exist; every disposition is recorded by a signed-in person | Done | Manual: no such view or URL exists (`core/urls.py`) |
+| REQ-23 | As Calder, I want no chat interface, drafting, redlining or AI-only disposition, and nothing untraceable to source text, so that people stay in control. | Must | 5 | None of these exist; every disposition is recorded by a signed-in person. The question box on Ask the data (REQ-59) answers from reporting views that hold no contract text and shows the SQL beside the rows it returned | Done | Manual: no such view or URL exists (`core/urls.py`); Unit: `core/test_questions.py` checks that a question cannot reach contract text |
 | REQ-24 | As a reviewer, I want to highlight text and tag a provision myself, so that the app still works without the AI and I can mark what automation missed. | Must (architectural test, Section 5; also instructor request 9/17) | 5 | `identify`, `add_missed_finding`, `save_manual_finding`, Identify screen | Done | Unit: `test_a_reviewer_can_mark_a_provision_with_its_exact_words`, `test_a_reviewer_can_add_a_finding_identification_missed`, `test_the_identification_page_offers_tagging` |
 | REQ-25 | As a reviewer, I want the app to keep working if the AI fails, so that one outage does not stop reviews. | Must | 5 | `AIUnavailable` handling in `auto_identify.py`; agreement stays waiting for a person | Done | Unit: `AutomaticIdentificationTests`. Manual |
 | REQ-26 | As a reviewer, I want low-confidence findings marked and listed last, so that they get attention without being hidden. | Must | 5, ambiguity 4 | `Flag.is_low_confidence`, `Configuration.ai_low_confidence` (0.9); `docs/threshold-note.md` | Done | Unit: `test_the_threshold_comes_from_the_administrator_setting` |
@@ -116,10 +116,11 @@ Features I chose to add once the required ones were done. They change no require
 |---|---|---|---|---|---|---|
 | REQ-57 | As a reviewer, I want to see how lawyers labeled clauses worded like the one in front of me, so that I can compare wording before I decide. | Could | 4.6 | `core/clause_library.py`, `core/templates/core/_similar_clauses.html`, `load_clause_library` | Done | Unit: `core/test_library.py` (10 tests, run on SQLite and Postgres); check: `docs/clause-library-check-2026-12-08.md` |
 | REQ-58 | As Procurement, I want each renewal notice deadline in my Outlook calendar, so that it reaches me without anyone opening the Renewals page. | Could | 7 | `v_renewal_deadlines` (migration 0018), `core/calendar_feed.py`, Renewals page | Done | Unit: `core/test_calendar.py` (8 tests, run on SQLite and Postgres) |
+| REQ-59 | As Procurement, I want to ask a question about the review record in plain English and see the SQL that answers it, so that I can get a number without waiting for someone who writes SQL. | Could | 7 | `core/questions.py`, migration 0019 (role `calder_reader`, function `calder_reader.answer()`, three views, `core_dataquestion`), Ask the data page | Done | Unit: `core/test_questions.py` (18 tests, run on SQLite and Postgres) |
 
 Not built, by decision: standard positions and deviation characterization, gap detection, playbook versioning, clause-level comments, vendor history, bulk intake (stretch); negotiation, e-signature, vendor master data, live Calder integration, mobile apps, multi-tenancy, non-English agreements (out of scope).
 
-Summary (2026-12-08): 57 rows, 52 done. Not done: REQ-19 (stretch), REQ-49, REQ-50. Partial: REQ-42, REQ-56.
+Summary (2026-12-08): 59 rows, 54 done. Not done: REQ-19 (stretch), REQ-49, REQ-50. Partial: REQ-42, REQ-56.
 
 ## 6.3 Use case diagram
 

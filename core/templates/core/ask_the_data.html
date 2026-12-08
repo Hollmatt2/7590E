@@ -4,10 +4,60 @@
 
 {% block content %}
 <h1>Ask the data</h1>
-<p>Questions the database can answer, each with the SQL that answers it. They are fixed and read-only: there is no
-  place to type SQL here, because the tables hold contract text. Two of them read from database views
-  (<code>v_provision_reliability</code> and <code>v_agreement_summary</code>). The decision record the answers come
-  from cannot be changed: the database itself refuses updates and deletes on it. Running on {{ engine }}.</p>
+<p>Questions the database can answer, each with the SQL that answers it. The saved questions are fixed and
+  read-only, and there is no place to type SQL, because the tables hold contract text. The decision record the
+  answers come from cannot be changed: the database itself refuses updates and deletes on it. Running on {{ engine }}.</p>
+
+{% if question_box %}
+  <section class="finding">
+    <h2>Ask your own question</h2>
+    <p>Type a question in plain English. The AI ({{ question_model }}) writes one SQL query over the reporting views,
+      which hold no contract text and nothing people wrote, and the database runs it read-only. The query is shown
+      with the answer so you can check it, and every question is recorded.</p>
+    <form method="post" class="question-form">{% csrf_token %}
+      <label for="question">Question</label>
+      <input type="text" id="question" name="question" maxlength="500" required
+             placeholder="Which vendors have more than one escalated finding?">
+      <button type="submit">Ask</button>
+    </form>
+    {% if asked %}{% with r=asked.record %}
+      <h3>{{ r.question }}</h3>
+      <p>Asked by {{ r.asked_by.username }} on {{ r.asked_at|date:"M j, g:i a" }} · {{ r.get_outcome_display }}</p>
+      {% if r.outcome == "answered" %}
+        <p>The answer is the table below: what the database returned for this SQL.
+          The AI's description of the SQL: {{ r.explanation }}</p>
+        <pre><code>{{ r.sql }}</code></pre>
+        {% if asked.error %}
+          <p class="errorlist">{{ asked.error }}</p>
+        {% elif asked.rows %}
+          <table>
+            <thead><tr>{% for c in asked.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for row in asked.rows %}<tr>{% for cell in row %}<td>{{ cell|default_if_none:"—" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+          </table>
+          {% if asked.more %}<p>Only the first 200 rows are shown.</p>{% endif %}
+        {% else %}
+          <p>No rows.</p>
+        {% endif %}
+      {% elif r.outcome == "not_answerable" %}
+        <p>The reporting views cannot answer this question. They hold no contract text and nothing people
+          wrote, such as reasons and notes.</p>
+      {% elif r.outcome == "refused" %}
+        <p class="errorlist">{{ r.detail }}</p>
+        <pre><code>{{ r.sql }}</code></pre>
+      {% else %}
+        <p class="errorlist">{{ r.detail }} The saved questions below still work.</p>
+      {% endif %}
+    {% endwith %}{% endif %}
+    {% if recent %}
+      <details><summary>Recent questions ({{ recent|length }})</summary>
+        <ul>{% for q in recent %}<li><a href="?answer={{ q.pk }}">{{ q.question }}</a> · {{ q.asked_by.username }},
+          {{ q.asked_at|date:"M j" }} · {{ q.get_outcome_display }}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+  </section>
+{% else %}
+  <p>The question box is off because the AI is switched off. The saved questions below still work.</p>
+{% endif %}
 
 {% for r in results %}
   <section class="finding">

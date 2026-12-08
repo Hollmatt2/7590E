@@ -37,7 +37,10 @@ Scope comes from Project Brief v1 (Section 8), as amended by Change Notice 1 (9 
 - E-signature; vendor master data; integration with live Calder systems.
 - Mobile apps; multi-tenancy; non-English agreements.
 - Legal advice. The system flags and a person decides.
-- A chat interface over a contract, and any AI disposition of a flag without a person (brief Section 5).
+- A chat interface over a contract, and any AI disposition of a flag without a person (brief Section 5). The
+  question box on "Ask the data" (added 2026-12-08, REQ-59) is not a chat over a contract: the AI writes one SQL
+  query over reporting views that hold no contract text, and the answer is the rows the database returns, shown
+  with that SQL.
 
 ## Deliberately not built, and known gaps
 - Older Word .doc files, images and other formats: refused with a message that says how to convert them. Word .docx is read.

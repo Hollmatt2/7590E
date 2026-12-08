@@ -130,7 +130,9 @@ What I changed afterward: each decision above changed the app, the logs and the 
   `docs/verification.md` 6.1; two reading tests and the fix for password-protected PDFs being reported as
   damaged (`core/reading.py`, `core/tests.py`); the managerial presentation script and prompter
   (`docs/managerial-presentation-script.md`, `docs/managerial-presentation-prompter.html`); the late 10/28 sitrep script
-  (`docs/sitrep-2026-10-28-script.md`); edits to the final
+  (`docs/sitrep-2026-10-28-script.md`); three database features added on 8 Dec (the clause library, the renewal
+  calendar feed and the question box: `core/clause_library.py`, `core/calendar_feed.py`, `core/questions.py`,
+  migrations 0017 to 0019 and their tests); checking the question box against the brief's chat exclusion; edits to the final
   video script and slides; the task board image in section 5c; and corrections in sections 1, 2, 5, 8, 9 and 12
   (the uncapped-liability rate, the miss rate, the test count, hosting).
 
@@ -144,6 +146,19 @@ What I changed afterward: each decision above changed the app, the logs and the 
 
 > yes please (to: "I can write a 5-minute sitrep for you to record in one take")
 
+> 1 and 2 are cool lets do them (to a list of SQL features; 1 was the clause library, 2 the renewal calendar)
+
+> could we do natural language to SQL option?
+
+> why did shrini say we cant do a chat box
+
+> is ther eason we cant do chat bot becxause these are legal contracts and they dont want it sent over to antrhopic
+
+> why does it probihit it then
+
 **Response**
 
-> (Claude compared the binder with everything the instructor wrote or said about the project and listed what was missing. It then ran the reading trial and the label checks, wrote the notes and documents named above, rewrote the managerial script in my voice from the final video script, added the tests and the fix, and rebuilt the submission zip.)
+> (Claude compared the binder with everything the instructor wrote or said about the project and listed what was missing. It then ran the reading trial and the label checks, wrote the notes and documents named above, rewrote the managerial script in my voice from the final video script, added the tests and the fix, and rebuilt the submission zip. For the database features it wrote the code, tests and
+> documents, and it checked the question box against the brief: the brief rules out a chat over the contract and any
+> output that cannot be traced to source text, so the box answers only from reporting views without contract text
+> and shows the SQL beside the rows.)

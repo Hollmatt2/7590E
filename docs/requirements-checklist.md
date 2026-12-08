@@ -35,7 +35,7 @@ Status as of 2026-09-17.
 | Identify which playbook provisions appear in each agreement | Done | `core/ai_identify.py`, eight of ten categories |
 | Return the supporting span of source text | Done | Quotes verified against the contract; unverifiable quotes dropped |
 | Return a confidence indicator | Done | 0–1 per finding, constrained in the database |
-| No chat interface, no drafting or redlining, no AI-only disposition, nothing untraceable to source text | Done | None of these exist in the app |
+| No chat interface, no drafting or redlining, no AI-only disposition, nothing untraceable to source text | Done | None of these exist in the app. The question box on Ask the data answers from reporting views that hold no contract text and shows the SQL beside the rows it returned |
 | The architectural test: remove the AI and it is still a legitimate application | Done | Manual identification path kept; AI failure leaves the agreement for a person |
 | A defined behaviour for low-confidence findings | Done | Marked and listed last at 0.9; nothing suppressed (`docs/threshold-note.md`) |
 

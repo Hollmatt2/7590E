@@ -203,3 +203,7 @@ del { background: var(--creamery); color: var(--bulldog-red); }
 
 /* The calendar address on the Renewals page. */
 .calendar-address { width: 100%; max-width: 46rem; font-family: var(--document); }
+
+/* The question box on "Ask the data". */
+.question-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.question-form input { flex: 1 1 24rem; }

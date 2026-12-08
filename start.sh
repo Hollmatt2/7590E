@@ -11,7 +11,8 @@ python manage.py load_clause_library      # the 27,557 CUAD clauses, only when t
 # The reading step and the website run side by side in this one service, so both can reach the
 # uploaded files on the service's volume.
 python manage.py process_agreements --watch &
-gunicorn config.wsgi --bind "0.0.0.0:${PORT:-8000}" &
+# Three workers and a 120-second limit: a question on "Ask the data" waits for the AI to write its SQL.
+gunicorn config.wsgi --bind "0.0.0.0:${PORT:-8000}" --workers 3 --timeout 120 &
 
 # If either one stops, stop the whole service so Railway restarts it.
 wait -n

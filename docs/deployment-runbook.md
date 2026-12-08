@@ -40,6 +40,8 @@ the uploaded files, and a Railway volume attaches to only one service, so they s
 - The start log has a clause library line: "Loaded 27557 library clauses" the first time a new library file
   starts, "Clause library already loaded" after that. A few minutes later every finding's "Similar clauses"
   section lists five clauses.
+- On "Ask the data", as `reviewer`, ask "How many agreements are there in each status?". The answer shows its SQL
+  and a table, and the question appears under "Recent questions".
 
 ## Updating
 
@@ -56,12 +58,19 @@ Push to the main branch, and Railway redeploys. `start.sh` applies database chan
 | Agreements stay "Not read yet" | The reading step stopped. The service restarts when either process stops; read the logs. |
 | Build fails on Python 3.14 | Change `.python-version` to `3.13`. |
 | `permission denied to create extension "pg_trgm"` during migrate | The database user cannot add extensions. Run `CREATE EXTENSION pg_trgm;` once as the database owner or a superuser, then start again. |
+| `permission denied to create role` during migrate | Migration 0019 creates the role `calder_reader`, which needs a superuser or CREATEROLE. Run `CREATE ROLE calder_reader NOLOGIN;` once as a superuser, then start again. |
+| The question box says the answer function "must be owned by the role calder_reader" | The database was restored with `pg_restore --no-owner`, or into a server without the role. Create the role if it is missing (`CREATE ROLE calder_reader NOLOGIN;`), then `ALTER FUNCTION calder_reader.answer(text) OWNER TO calder_reader;`. |
+| The question box says the AI is unavailable | No API key, the API is down, or the call took longer than 45 seconds. The saved questions still work. |
 
 Logs are in the service's Deployments tab.
 
 ## Rolling back
 
 In the Deployments tab, pick an earlier deployment and choose Redeploy. Database changes are not undone.
+
+To restore a database dump into a new Postgres server, create the role first (`CREATE ROLE calder_reader
+NOLOGIN;`) and restore without `--no-owner`, so `calder_reader.answer()` keeps its owner. The function refuses to
+run under any other owner.
 
 ## Secrets
 

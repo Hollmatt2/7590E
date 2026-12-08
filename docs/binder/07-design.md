@@ -293,10 +293,24 @@ Decisions about the database, each with its cost:
   data and not a habit of the code. The cost: an agreement that has history cannot be deleted without
   deliberately dropping the trigger (documented in the runbook). Checked on the live database: an `UPDATE` on
   `core_disposition` returns "The decision record is append-only".
-- **Two reporting views in plain SQL:** `v_provision_reliability` and `v_agreement_summary`. The Reliability
-  numbers and the "Ask the data" page read from them, so the reporting logic is visible as SQL.
-- **"Ask the data"** is six fixed, read-only queries shown with their SQL. There is no free SQL box, because the
-  tables hold contract text.
+- **Six reporting views in plain SQL:** `v_provision_reliability` and `v_agreement_summary` (migration 0016),
+  `v_renewal_deadlines` (0018), and `v_agreements`, `v_findings` and `v_decisions` (0019). The Reliability
+  numbers, the renewal calendar and the "Ask the data" page read from them, so the reporting logic is visible as
+  SQL. None of them holds contract text, reasons or notes.
+- **"Ask the data"** has seven fixed, read-only queries shown with their SQL and, since 2026-12-08, a box for a
+  question in plain English (REQ-59). There is still no box for typing SQL, because the tables hold contract text.
+  For a typed question the AI (Claude Opus 5.5) writes one SQL query over the six reporting views, and the page
+  shows that SQL with the rows the database returned for it. The answer is those rows, so it traces to the data,
+  and a reader can check the query; the AI's one-sentence description of the query is labeled as the AI's. The
+  model is sent the question and the view definitions, never rows. Every question is recorded in
+  `core_dataquestion` with its SQL, its outcome, the AI's time and its token counts, and a trigger makes that table
+  append-only like the decision record. The database enforces the limit. On Postgres the query runs inside
+  `calder_reader.answer()`, a function that runs as the role `calder_reader`, which can read the six views and
+  nothing else, in a read-only transaction with a 5-second timeout that is rolled back afterwards. Postgres
+  refuses `SET ROLE` inside such a function, so a query cannot switch back to the application's own role, and the
+  function refuses to run unless `calder_reader` owns it. On SQLite (laptop and tests) the query runs in a
+  separate in-memory database holding only copies of the views' rows. With the AI switched off the box is hidden
+  and the fixed queries still work.
 - **Clause search uses Postgres full-text search** (word endings ignored, best match first) on the live database,
   and falls back to exact-word matching on SQLite or if the database feature fails. No index was added: with 135
   clauses `EXPLAIN` shows a sequential scan, which is the right plan at this size. An index would be worth
