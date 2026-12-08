@@ -12,7 +12,7 @@ Status as of 2026-09-17.
 | Reviewer: work the queue, accept / dismiss / escalate each flag with a reason, add notes, complete a review | Done | Work queue, review page, notes (2026-09-17) |
 | Approver: everything a Reviewer can do, plus final disposition on escalated items | Done | `core/permissions.py`, `allowed_outcomes` |
 | Administrator: manage the playbook and users, configure thresholds, reach reporting | Done | Admin screens: Provisions, Users, Configuration (2026-09-17) |
-| Documents and review notes are not public; authentication past the landing page | Done | Every view is behind a login; document download is permission-checked |
+| Documents and review notes are not public; authentication past the landing page | Done | Every view is behind a login except the renewal calendar feed (2026-12-08), which needs a secret per-person address and holds no contract text; document download is permission-checked |
 
 ## Section 4: core workflow, as amended (Fixed)
 

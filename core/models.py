@@ -13,6 +13,9 @@ class User(AbstractUser):
         ADMIN = "admin", "Administrator"
 
     role = models.CharField(max_length=20, choices=Role, default=Role.REQUESTER)
+    # The secret part of this person's renewal calendar address (core/calendar_feed.py). Empty until they ask for
+    # one on the Renewals page; asking again replaces it, which stops the old address working.
+    calendar_token = models.CharField(max_length=64, unique=True, null=True, blank=True)
 
 
 class Severity(models.TextChoices):

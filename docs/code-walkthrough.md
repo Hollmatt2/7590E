@@ -55,6 +55,15 @@ text, so contract text can never inject HTML into a page.
 **`core/templatetags/review_extras.py`**: the `highlight` filter that marks the supporting words inside a
 clause on the review page. It escapes the text before adding the mark.
 
+**`core/calendar_feed.py`**: the renewal calendar Outlook subscribes to. It reads `v_renewal_deadlines` and writes
+iCalendar text (escaped, lines folded at 75 bytes). The view `renewal_calendar` is the one page without a login:
+it answers only to a person's current secret address (`User.calendar_token`), and gives "404 Not Found" for any
+other.
+
+**`core/clause_library.py`**: the similar clauses under each finding. `nearest` asks Postgres for the closest
+wording (pg_trgm through a GiST index) or works it out in Python on SQLite; `find_twin` spots an agreement that
+is itself a CUAD contract; `match_findings` is the worker step that stores five matches per finding.
+
 ## Reading and identification
 
 **`core/reading.py`**: reads a document. `extract_text` gets the text from a PDF (pdfplumber) or a .txt

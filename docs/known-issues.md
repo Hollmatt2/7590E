@@ -49,6 +49,11 @@ Written honestly, as the brief asks (section 11). Update it whenever something c
   lawyers labeled them.
 - On SQLite (a laptop, the tests) the similar-clause search runs in Python and takes seconds per finding against
   the full library. The live site uses Postgres and its trigram index, about 0.1 s a search.
+- The renewal calendar address works without a login. Anyone who has it sees vendor names and deadline dates
+  until its owner makes a new address on the Renewals page.
+- Outlook decides how often it checks a subscribed calendar, so a new deadline can take hours to appear there.
+  The feed asks for a reminder 14 days ahead; whether a calendar app shows reminders for a subscribed calendar is
+  up to the app.
 
 ## Operations
 - The website and the reading step run in one container (`calder-web-1` on the Lightsail server). If the

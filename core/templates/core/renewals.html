@@ -24,4 +24,23 @@
     {% endfor %}
   </tbody>
 </table>
+
+<h2>Put these dates in Outlook</h2>
+{% if calendar_url %}
+  <p>Your calendar address. Outlook checks it for changes, so new deadlines appear by themselves, a few hours after a
+    reviewer enters them. Anyone who has the address can see the vendor names and dates (not the contracts), so
+    keep it to yourself.</p>
+  <p><input type="text" readonly value="{{ calendar_url }}" aria-label="Your calendar address" class="calendar-address"></p>
+  <p>In Outlook on the web, open Calendar, choose Add calendar, then Subscribe from web, and paste the address.
+    In Outlook on Windows or a Mac, <a href="{{ webcal_url }}">open the address in your calendar app</a>.</p>
+  <form method="post" action="{% url 'renewal_calendar_link' %}">{% csrf_token %}
+    <button type="submit">Make a new address</button> The address above stops working.
+  </form>
+{% else %}
+  <p>Each deadline can go into your own Outlook calendar as an all-day event on the last day to give notice. You get
+    a private address that Outlook subscribes to; it shows vendor names and dates, not the contracts.</p>
+  <form method="post" action="{% url 'renewal_calendar_link' %}">{% csrf_token %}
+    <button type="submit">Make my calendar address</button>
+  </form>
+{% endif %}
 {% endblock %}

@@ -313,6 +313,16 @@ Decisions about the database, each with its cost:
   and was 41% for uncapped liability (`docs/clause-library-check-2026-12-08.md`). The cost: 75 MB of table and
   index on the server (52 MB of it the index), a 7.4 MB file in the repository, and on SQLite the search runs in
   Python and takes seconds.
+- **A renewal deadline view and a calendar feed (added 2026-12-08).** `v_renewal_deadlines` works out each
+  accepted auto-renewal's last day to give notice in SQL, contract end minus notice days. It is written once for
+  Postgres and once for SQLite, because the two do date arithmetic differently, and a test checks it against the
+  Python property the Renewals page uses, 29 February included. A saved question on "Ask the data" lists the
+  deadlines in the next 90 days. The same view feeds a calendar address that Outlook subscribes to, with one
+  all-day event per deadline. Outlook fetches the address from Microsoft's servers, which cannot log in, so the
+  address carries a 32-character secret for each person. It answers only while it is that person's latest
+  address, their account is active and their role can see renewals. The cost: it is the one address not behind a
+  login. It returns the vendor, the business unit, the dates and a link to the agreement page, which still needs a
+  login; no contract text and nothing a reviewer wrote.
 - **Vendors are a table.** Intake only accepts a vendor already in the list; an administrator adds new ones first.
   Names are unique ignoring capitals, which a database constraint enforces.
 - **Backup and restore tested** on the live database on 2026-12-07: a `pg_dump` restored into a scratch database

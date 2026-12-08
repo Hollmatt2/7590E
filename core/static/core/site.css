@@ -200,3 +200,6 @@ del { background: var(--creamery); color: var(--bulldog-red); }
 .similar .score { font-family: var(--headline); font-weight: 500; }
 .similar .label { display: inline-block; padding: 0 0.4rem; margin: 0.2rem 0.25rem 0 0; border: 1px solid var(--stegeman); font-size: 0.8rem; }
 .similar .label-same { border-color: var(--olympic); background: var(--odyssey); font-weight: 700; }
+
+/* The calendar address on the Renewals page. */
+.calendar-address { width: 100%; max-width: 46rem; font-family: var(--document); }

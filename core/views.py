@@ -2,6 +2,7 @@
 from statistics import median
 
 import re
+import secrets
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -9,15 +10,16 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db import connection
 from django.db.models import Count, Min, Q
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .compare import compare_clauses, summarize
 from .forms import AgreementForm, DecisionForm, DispositionForm, FindingForm, NoteForm
-from .models import Agreement, Disposition, Flag, Provision, Vendor
-from . import clause_library
+from .models import Agreement, Disposition, Flag, Provision, User, Vendor
+from . import calendar_feed, clause_library
 from .permissions import REVIEW_ROLES, STAFF_ROLES, SUBMIT_ROLES, can_review, can_view_agreement, role_required
 from .review import (
     ReviewError, allowed_outcomes, audit_history, record_decision, record_disposition, undecided_count,
@@ -431,7 +433,8 @@ def digest(request):
 
 
 # Saved questions for the "Ask the data" page. Each is fixed SQL written here, run as a read-only query:
-# there is no box for typing SQL, because the tables hold contract text. (title, plain question, SQL, parameter name)
+# there is no box for typing SQL, because the tables hold contract text. (title, plain question, SQL, parameter
+# name or names)
 ASK_THE_DATA = [
     ("Which provisions do reviewers dismiss most?",
      "A high count means that kind of finding is often wrong in practice.",
@@ -457,6 +460,11 @@ ASK_THE_DATA = [
      "SELECT a.vendor, p.name AS provision, f.removed_reason FROM core_flag f JOIN core_agreement a ON a.id = f.agreement_id "
      "JOIN core_provision p ON p.id = f.provision_id WHERE f.status = 'removed' ORDER BY f.removed_at DESC",
      None),
+    ("Which notice deadlines fall in the next 90 days?",
+     "From the renewal view, which works out each deadline in SQL: contract end minus notice days.",
+     "SELECT vendor, business_unit, notice_deadline, contract_end, notice_days FROM v_renewal_deadlines "
+     "WHERE notice_deadline BETWEEN %s AND %s ORDER BY notice_deadline",
+     ("today", "in_90_days")),
     ("How many findings does each agreement have?",
      "From the agreement summary view; removed findings are counted separately.",
      "SELECT vendor, status, findings, removed_findings FROM v_agreement_summary ORDER BY findings DESC, vendor",
@@ -467,11 +475,14 @@ ASK_THE_DATA = [
 @role_required(*STAFF_ROLES)
 def ask_the_data(request):
     """Run the saved questions and show each one's SQL beside its result."""
-    parameters = {"week_ago": timezone.now() - timezone.timedelta(days=7)}
+    today = timezone.localdate()
+    parameters = {"week_ago": timezone.now() - timezone.timedelta(days=7), "today": today,
+                  "in_90_days": today + timezone.timedelta(days=90)}
     results = []
     with connection.cursor() as cursor:
         for title, question, sql, parameter in ASK_THE_DATA:
-            cursor.execute(sql, [parameters[parameter]] if parameter else None)
+            names = (parameter,) if isinstance(parameter, str) else parameter or ()
+            cursor.execute(sql, [parameters[name] for name in names] or None)
             columns = [column[0] for column in cursor.description]
             results.append({"title": title, "question": question, "sql": sql, "columns": columns,
                             "rows": cursor.fetchall()})
@@ -491,7 +502,44 @@ def renewals(request):
         state = "passed" if days_left < 0 else "soon" if days_left <= 30 else "later"
         rows.append({"flag": flag, "deadline": deadline, "days_left": days_left, "state": state})
     rows.sort(key=lambda row: row["deadline"])
-    return render(request, "core/renewals.html", {"rows": rows, "today": today})
+    calendar_url = None
+    if request.user.calendar_token:
+        calendar_url = request.build_absolute_uri(reverse("renewal_calendar", args=[request.user.calendar_token]))
+    return render(request, "core/renewals.html", {
+        "rows": rows, "today": today, "calendar_url": calendar_url,
+        "webcal_url": calendar_url and "webcal://" + calendar_url.split("://", 1)[1],
+    })
+
+
+@role_required(*STAFF_ROLES)
+@require_POST
+def renewal_calendar_link(request):
+    """Give this person a new secret calendar address. Any address they had before stops working."""
+    request.user.calendar_token = secrets.token_urlsafe(24)
+    request.user.save(update_fields=["calendar_token"])
+    messages.success(request, "Your calendar address is below. Any address you had before no longer works.")
+    return redirect("renewals")
+
+
+def renewal_calendar(request, token):
+    """The renewal deadlines as an iCalendar feed for Outlook. No login: the secret address is the key.
+
+    It answers only while the address is the person's current one, their account is active, and their role can
+    see the Renewals page. Anything else gets the same "not found", so the answer gives nothing away.
+    """
+    user = User.objects.filter(calendar_token=token, is_active=True).first() if len(token) <= 64 else None
+    if user is None or user.role not in STAFF_ROLES:
+        raise Http404("No such calendar.")
+    text = calendar_feed.calendar(
+        calendar_feed.renewal_deadlines(),
+        link_for=lambda pk: request.build_absolute_uri(reverse("agreement_detail", args=[pk])),
+        host=request.get_host().split(":")[0],
+        stamp=timezone.now(),
+    )
+    response = HttpResponse(text, content_type="text/calendar; charset=utf-8")
+    response["Content-Disposition"] = 'inline; filename="calder-renewals.ics"'
+    response["Cache-Control"] = "private, max-age=0"
+    return response
 
 
 @role_required(*STAFF_ROLES)
