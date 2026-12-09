@@ -1,6 +1,6 @@
 # Final presentation video: script
 
-For the eLC dropbox "Final Presentation Video and Binder" (due Tue 12/8; everything goes in one zip). About 15 minutes. Lines in [brackets] are what to click or show. Lines marked (optional) can be cut if a run goes long. Say it in your own words; the lines are a guide.
+For the eLC dropbox "Final Presentation Video and Binder" (due Tue 12/8; everything goes in one zip). About 17 minutes. Lines in [brackets] are what to click or show. Lines marked (optional) can be cut if a run goes long. Say it in your own words; the lines are a guide.
 
 ## Before recording
 
@@ -8,6 +8,7 @@ For the eLC dropbox "Final Presentation Video and Binder" (due Tue 12/8; everyth
 - Open the slides in a fourth window: /home/hollmatt1/Projects/calder-review/docs/final-practice-slides.html (F for full screen, arrow keys to move).
 - Word file to upload as the revision: /home/hollmatt1/Documents/calder-demo/opera-service-agreement-revised.docx
 - Already on the live site: Mossimo waiting in review (it has an auto-renewal finding), Opera Ltd (AI switched off) waiting for identification, and Sphere 3D escalated, waiting for the approver.
+- To put the site back the way it was between takes, ask Claude to reset it (it restores the backup taken right after the 8 December deploy).
 
 ## 1. Intro and the problem (0:00 to 1:10)
 
@@ -79,7 +80,7 @@ It shows up here under My submissions. The requester only sees the status. They 
 
 (optional) An admin can submit for someone, but they have to give their initials and a reason, and it's heavily discouraged.
 
-## 4. Reviewer: queue and review page (3:05 to 5:05)
+## 4. Reviewer: queue and review page (3:05 to 5:25)
 
 **[On screen: Incognito window as reviewer · work queue, then Mossimo]**
 
@@ -94,6 +95,16 @@ No findings doesn't mean safe, because this system misses most uncapped liabilit
 On the review page, each finding shows the provision, how serious it is, and the exact words, highlighted.
 
 If the AI is less sure about one, it's marked check carefully and put at the bottom.
+
+**[Open Similar clauses under the auto-renewal finding]**
+
+Under each finding there's a list of similar clauses from the 510 real contracts in CUAD.
+
+It shows the five closest ones and how the lawyers labeled each of them, so the reviewer can compare the wording.
+
+(optional) For auto-renewal, about two out of three of them have the same label. For uncapped liability it's about 40%, and the page warns about that.
+
+(optional) Postgres finds them with a trigram index, in about a tenth of a second.
 
 (optional) Under each finding it also says how that type did in my testing.
 
@@ -111,7 +122,7 @@ I'll dismiss this one with a reason, and escalate this one.
 
 Every finding needs a decision and a reason before the agreement can move on.
 
-## 5. The manual path (5:05 to 6:05)
+## 5. The manual path (5:25 to 6:25)
 
 **[On screen: Reviewer · Opera Ltd (AI switched off) · identify page]**
 
@@ -133,7 +144,7 @@ The finding stays on record in a Removed before review section, with who, when a
 
 That way it's still there for an audit.
 
-## 6. Reliability page (6:05 to 6:35)
+## 6. Reliability page (6:25 to 6:55)
 
 **[On screen: Reviewer · Reliability (in the menu)]**
 
@@ -145,13 +156,21 @@ I use that to see if real use matches the test.
 
 The sample is still small, and the page says so. It also lists what the system can't do.
 
-## 7. Renewals, revisions and vendors (6:35 to 7:15)
+## 7. Renewals, revisions and vendors (6:55 to 7:50)
 
 **[On screen: Reviewer · Renewals, then the revised Opera, then Vendors]**
 
 This is the Renewals page. The finding I just accepted is here, with the last day to give notice.
 
 That's the 11-days-late problem from last spring.
+
+**[Scroll down to Put these dates in Outlook]**
+
+Down here you can put these dates in Outlook.
+
+You subscribe to this address once, and new deadlines show up on your calendar by themselves within a few hours.
+
+(optional) Anyone with the address can see vendor names and dates, so Make a new address turns the old one off.
 
 **[Open the revised Opera → See what changed]**
 
@@ -163,17 +182,35 @@ That's the 11-days-late problem from last spring.
 
 (optional) So each vendor has one history page.
 
-## 8. Ask the data (optional) (7:15 to 7:35)
+## 8. Ask the data (7:50 to 8:40)
 
 **[On screen: Reviewer · Ask the data]**
 
-(optional) This page runs six fixed questions and shows the SQL next to each answer.
+This is Ask the data. You can type a question about the reviews in plain English.
 
-(optional) The decisions table can't be edited. The database itself refuses changes and deletes, even from an admin.
+**[Type: Which vendors have at least one escalated finding? → Ask]**
 
-(optional) Clause search uses Postgres full-text search. I restored a backup into a scratch database, and the counts matched.
+Claude writes one SQL query, and the page shows the query next to the table it got back.
 
-## 9. Approver, history and reports (7:35 to 8:40)
+(optional) Mossimo is there because I escalated one of its findings a few minutes ago.
+
+It's one question and one query, with no back and forth, so it isn't a chat window.
+
+It can only read six reporting views, so it never sees contract text or what reviewers wrote.
+
+And the query runs as a database user that can only read, so it can't change anything.
+
+I tested it on 15 questions. It got all 11 with a known answer right, and it turned down the 4 it shouldn't answer.
+
+(optional) Each question takes about 2 seconds and costs less than a cent.
+
+(optional) Every question and its SQL are saved, and nobody can edit that record.
+
+(optional) The decisions table can't be edited either. The database itself refuses changes and deletes, even from an admin.
+
+(optional) The six fixed questions below it still work with the AI off.
+
+## 9. Approver, history and reports (8:40 to 9:45)
 
 **[On screen: Firefox as approver · Sphere 3D, then History, then Reports]**
 
@@ -193,7 +230,7 @@ Reports shows what's waiting at each stage, how long reviews take, and which pro
 
 The system only points at clauses. A person makes every decision.
 
-## 10. My decisions (8:40 to 11:50)
+## 10. My decisions (9:45 to 12:55)
 
 **[On screen: Slide 4 · one row at a time]**
 
@@ -269,7 +306,7 @@ Change Notice 1 said to build the manual screen first and keep it, and that's wh
 
 (optional) The trade-off is that I run the server myself now, and that's in the risk log.
 
-## 11. How well it works (11:50 to 14:00)
+## 11. How well it works (12:55 to 15:05)
 
 **[On screen: Slide 5]**
 
@@ -323,7 +360,7 @@ What I'd tell Calder's lawyers is to use this to decide what to read first.
 
 Don't use it to decide an agreement is safe.
 
-## 12. One file (optional) (14:00 to 15:00)
+## 12. One file (optional) (15:05 to 16:05)
 
 **[On screen: Editor or GitHub · core/ai_identify.py, then find_with_ai (line 145)]**
 
@@ -345,17 +382,17 @@ Don't use it to decide an agreement is safe.
 
 (optional) And if the AI can't be reached at all, nothing comes from it, and the agreement goes to the manual path you just saw.
 
-## 13. What's left, and wrap-up (15:00 to 16:00)
+## 13. What's left, and wrap-up (16:05 to 17:05)
 
 **[On screen: Slide 6, then Slide 7]**
 
 There are a few things I didn't get to.
 
-I didn't run the usability sessions with outside people, and that's in the risk log as missed.
+For usability, I ran a simulated session on December 6th, playing all three roles.
 
-I did walk through all three roles myself on December 6th. That found two bugs, and both are fixed.
+It found two bugs, and both are fixed.
 
-That was me testing for bugs, though, so it doesn't count as user research.
+I didn't get sessions with people outside the project, and that's in the risk log.
 
 Scanned PDFs have no text, so they go to their own queue for a person. There's no OCR yet.
 
@@ -387,3 +424,5 @@ Thank you so much.
 - `core/ai_identify.py`: sends the clauses to Claude Haiku, gets back the provision, the quote and a confidence, and drops any quote that isn't word for word in the agreement.
 - `core/rules.py`: the text rules for insurance and audit rights.
 - `core/review.py`: the rules for decisions, like every finding needing a decision and a reason before the outcome.
+- `core/questions.py`: the Ask the data box. Claude writes one SQL query over the six reporting views; the query is checked to be a single SELECT and runs read-only, as a database role that can only read those views, with a 5-second limit.
+- `core/clause_library.py`: finds the five closest clauses in the 510 CUAD contracts for each finding, using the Postgres trigram index.

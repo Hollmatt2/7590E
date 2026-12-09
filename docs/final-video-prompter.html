@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Capstone video prompter</title>
-<meta name="claude:search" content="A teleprompter-style cue card for recording a fifteen-minute presentation with a live software demo. It scrolls by itself on a timer, section by section, with large light-on-dark text, a reading line, a running clock and controls for speed and text size. Spoken lines, click cues and optional lines each have their own style. Also called an auto-scrolling prompter or cue sheet.">
+<meta name="claude:search" content="A teleprompter-style cue card for recording a seventeen-minute presentation with a live software demo. It scrolls by itself on a timer, section by section, with large light-on-dark text, a reading line, a running clock and controls for speed and text size. Spoken lines, click cues and optional lines each have their own style. Also called an auto-scrolling prompter or cue sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div id="prog"></div>
 <header>
   <div id="shot">Ready<small>Press Start when you start recording</small></div>
-  <div class="clock" id="clock">0:00 <span>/ 16:00</span></div>
+  <div class="clock" id="clock">0:00 <span>/ 17:05</span></div>
 </header>
 <div id="scroller"><div id="text">
 <section data-t="0" data-e="70">
@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="185" data-e="305">
+<section data-t="185" data-e="325">
 <h2>4 · Reviewer: queue and review page</h2>
 <p class="show">On screen: Incognito window as reviewer · work queue, then Mossimo</p>
 <ul>
@@ -123,6 +123,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="cue">Open Mossimo</li>
 <li class="you">On the review page, each finding shows the provision, how serious it is, and the exact words, highlighted.</li>
 <li class="you">If the AI is less sure about one, it's marked check carefully and put at the bottom.</li>
+<li class="cue">Open Similar clauses under the auto-renewal finding</li>
+<li class="you">Under each finding there's a list of similar clauses from the 510 real contracts in CUAD.</li>
+<li class="you">It shows the five closest ones and how the lawyers labeled each of them, so the reviewer can compare the wording.</li>
+<li class="opt">For auto-renewal, about two out of three of them have the same label. For uncapped liability it's about 40%, and the page warns about that.</li>
+<li class="opt">Postgres finds them with a trigram index, in about a tenth of a second.</li>
 <li class="opt">Under each finding it also says how that type did in my testing.</li>
 <li class="opt">Uncapped liability was only found about a quarter of the time.</li>
 <li class="cue">Accept the auto-renewal finding → type the contract end date and the notice days</li>
@@ -134,7 +139,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="305" data-e="365">
+<section data-t="325" data-e="385">
 <h2>5 · The manual path</h2>
 <p class="show">On screen: Reviewer · Opera Ltd (AI switched off) · identify page</p>
 <ul>
@@ -150,7 +155,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="365" data-e="395">
+<section data-t="385" data-e="415">
 <h2>6 · Reliability page</h2>
 <p class="show">On screen: Reviewer · Reliability (in the menu)</p>
 <ul>
@@ -161,12 +166,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="395" data-e="435">
+<section data-t="415" data-e="470">
 <h2>7 · Renewals, revisions and vendors</h2>
 <p class="show">On screen: Reviewer · Renewals, then the revised Opera, then Vendors</p>
 <ul>
 <li class="you">This is the Renewals page. The finding I just accepted is here, with the last day to give notice.</li>
 <li class="you">That's the 11-days-late problem from last spring.</li>
+<li class="cue">Scroll down to Put these dates in Outlook</li>
+<li class="you">Down here you can put these dates in Outlook.</li>
+<li class="you">You subscribe to this address once, and new deadlines show up on your calendar by themselves within a few hours.</li>
+<li class="opt">Anyone with the address can see vendor names and dates, so Make a new address turns the old one off.</li>
 <li class="cue">Open the revised Opera → See what changed</li>
 <li class="opt">When a revised agreement comes in, See what changed shows the clauses that were added, removed or reworded.</li>
 <li class="opt">So the reviewer only has to read the differences.</li>
@@ -175,17 +184,26 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="435" data-e="455">
-<h2>8 · Ask the data (optional)</h2>
+<section data-t="470" data-e="520">
+<h2>8 · Ask the data</h2>
 <p class="show">On screen: Reviewer · Ask the data</p>
 <ul>
-<li class="opt">This page runs six fixed questions and shows the SQL next to each answer.</li>
-<li class="opt">The decisions table can't be edited. The database itself refuses changes and deletes, even from an admin.</li>
-<li class="opt">Clause search uses Postgres full-text search. I restored a backup into a scratch database, and the counts matched.</li>
+<li class="you">This is Ask the data. You can type a question about the reviews in plain English.</li>
+<li class="cue">Type: Which vendors have at least one escalated finding? → Ask</li>
+<li class="you">Claude writes one SQL query, and the page shows the query next to the table it got back.</li>
+<li class="opt">Mossimo is there because I escalated one of its findings a few minutes ago.</li>
+<li class="you">It's one question and one query, with no back and forth, so it isn't a chat window.</li>
+<li class="you">It can only read six reporting views, so it never sees contract text or what reviewers wrote.</li>
+<li class="you">And the query runs as a database user that can only read, so it can't change anything.</li>
+<li class="you">I tested it on 15 questions. It got all 11 with a known answer right, and it turned down the 4 it shouldn't answer.</li>
+<li class="opt">Each question takes about 2 seconds and costs less than a cent.</li>
+<li class="opt">Every question and its SQL are saved, and nobody can edit that record.</li>
+<li class="opt">The decisions table can't be edited either. The database itself refuses changes and deletes, even from an admin.</li>
+<li class="opt">The six fixed questions below it still work with the AI off.</li>
 </ul>
 </section>
 
-<section data-t="455" data-e="520">
+<section data-t="520" data-e="585">
 <h2>9 · Approver, history and reports</h2>
 <p class="show">On screen: Firefox as approver · Sphere 3D, then History, then Reports</p>
 <ul>
@@ -200,7 +218,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="520" data-e="710">
+<section data-t="585" data-e="775">
 <h2>10 · My decisions</h2>
 <p class="show">On screen: Slide 4 · one row at a time</p>
 <ul>
@@ -243,7 +261,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="710" data-e="840">
+<section data-t="775" data-e="905">
 <h2>11 · How well it works</h2>
 <p class="show">On screen: Slide 5</p>
 <ul>
@@ -275,7 +293,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="840" data-e="900">
+<section data-t="905" data-e="965">
 <h2>12 · One file (optional)</h2>
 <p class="show">On screen: Editor or GitHub · core/ai_identify.py, then find_with_ai (line 145)</p>
 <ul>
@@ -291,14 +309,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="900" data-e="960">
+<section data-t="965" data-e="1025">
 <h2>13 · What's left, and wrap-up</h2>
 <p class="show">On screen: Slide 6, then Slide 7</p>
 <ul>
 <li class="you">There are a few things I didn't get to.</li>
-<li class="you">I didn't run the usability sessions with outside people, and that's in the risk log as missed.</li>
-<li class="you">I did walk through all three roles myself on December 6th. That found two bugs, and both are fixed.</li>
-<li class="you">That was me testing for bugs, though, so it doesn't count as user research.</li>
+<li class="you">For usability, I ran a simulated session on December 6th, playing all three roles.</li>
+<li class="you">It found two bugs, and both are fixed.</li>
+<li class="you">I didn't get sessions with people outside the project, and that's in the risk log.</li>
 <li class="you">Scanned PDFs have no text, so they go to their own queue for a person. There's no OCR yet.</li>
 <li class="you">Uncapped liability is the biggest gap for Calder, and that's where I'd put my next effort.</li>
 <li class="you">Two calls are Calder's to make. One is whether review is required before signing.</li>
@@ -315,7 +333,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="fadeT"></div><div class="fadeB"></div>
 <div id="reader"></div>
 <div id="hint"><strong>Cue prompter</strong>
-<p>Start runs the clock and scrolls at the section timings (16:00 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
+<p>Start runs the clock and scrolls at the section timings (17:05 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
 <p><span class="k1">White lines</span> are what you say, in your own words. <span class="k2">Blue lines</span> are clicks. <span class="k3">Faded lines</span> are optional: skip them if you're running long.</p></div>
 <footer>
   <button id="back" aria-label="Previous section">⏮</button>
