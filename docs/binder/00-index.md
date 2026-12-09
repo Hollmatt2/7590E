@@ -31,4 +31,4 @@ The diagrams are Mermaid blocks. GitHub renders them when you open the file ther
 - Every `[CONFIRM]` item is resolved.
 - Ambiguity log entries 9 to 18 and the risk log are confirmed by Matt. Threshold note section 3 matches the reproducible re-score (175 of 280 clauses, 63%; uncapped liability 26% found, 75% of flags wrong; cap on liability 48%, 28%).
 - Not done, and said so in the binder: usability sessions with outside people, and OCR for scanned documents.
-- Matt still has to record the final video and upload the zip.
+- 9 Dec: the final and managerial videos were recorded; they are submitted on eLC alongside this zip.

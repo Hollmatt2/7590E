@@ -20,10 +20,9 @@
 ## What is next
 In order:
 1. Run the usability sessions and record what I observed and changed.
-2. Record the managerial video and the final video.
-3. Improve uncapped liability, the largest gap that matters to Calder.
-4. Add text recognition (OCR) for scanned PDFs. The reader handled all 510 CUAD PDFs on 8 Dec (`docs/ingestion-trial-2026-12-08.md`), but none of them is a scan.
-5. Stretch work from the brief and Change Notice 1: standard positions and deviation characterization, gap detection. Gap detection depends on better identification, because each missed provision would become a false gap.
+2. Improve uncapped liability, the largest gap that matters to Calder.
+3. Add text recognition (OCR) for scanned PDFs. The reader handled all 510 CUAD PDFs on 8 Dec (`docs/ingestion-trial-2026-12-08.md`), but none of them is a scan.
+4. Stretch work from the brief and Change Notice 1: standard positions and deviation characterization, gap detection. Gap detection depends on better identification, because each missed provision would become a false gap.
 
 Decisions that belong to Calder: whether review is required before signing, and whether it accepts more wrong flags in exchange for fewer misses.
 

@@ -33,7 +33,7 @@ Owner of every task: Matt Holliday (solo team). "Claude drafted" means Claude Co
    5.2 Move to AWS Lightsail with Docker and HTTPS (3 Nov)
 6. **Handoff documents**: README, runbook, known issues, playbook maintenance. Claude drafted.
 7. **Usability sessions** (planned, not run)
-8. **Binder and final video** (planned)
+8. **Binder and videos**: binder finished 9 Dec; managerial and final videos recorded 9 Dec
 
 ## 5b. Gantt chart
 
@@ -59,11 +59,11 @@ gantt
     Move Railway to Lightsail                 :milestone, done, d1, 2026-11-03, 0d
     Lightsail deploy files, slides, script    :done, d2, 2026-11-18, 1d
     Final practice presentation               :milestone, done, fp, 2026-11-18, 0d
-    section Remaining (planned)
-    Managerial presentation video             :active, r1, 2026-11-23, 2026-11-27
+    section Remaining
+    Managerial presentation video             :done, r1, 2026-12-09, 1d
     Usability sessions and changes            :active, r2, 2026-11-23, 2026-12-04
     Binder                                    :active, r3, 2026-11-23, 2026-12-07
-    Final video                               :active, r4, 2026-12-01, 2026-12-07
+    Final video                               :done, r4, 2026-12-09, 1d
     Peer evaluation 2 and submission          :milestone, r5, 2026-12-08, 0d
 ```
 
@@ -73,24 +73,24 @@ Notes on dates:
 - 17 Sep: technical presentation. The class presented on 16 Sep; I had a Wednesday conflict, and Dr. Srinivasan agreed by email on 14 Sep that I could present Thursday 17 Sep at 6 pm on the same Zoom link.
 - Git shows no commits between 17 Sep and 18 Nov. In that period the hosting service failed (the Railway project was gone on 25 Oct) and I moved the app to Lightsail on 3 Nov; the 7 Oct managerial video was not recorded.
 - 3 Nov: Railway to Lightsail move. The deployment files were committed on 18 Nov.
-- Remaining bars are plans, not records. The final video had not been recorded as of 7 Dec.
+- The usability and binder bars are plans, not records. Both videos were recorded on 9 Dec, just after midnight.
 - Fixed dates: peer evaluation #1 due 6 Oct; peer evaluation #2 and the binder and final video due 8 Dec (binder by 10 pm). The syllabus has no class on the Thanksgiving week of 23 Nov.
 
 ## 5c. Task board
-I did not keep a task board during the semester. The board below shows the work as it stood on 8 Dec, the day of
+I did not keep a task board during the semester. The board below shows the work as it stood on 9 Dec, the day of
 submission, and the table under it is the same list with dates.
 
-![Task board on 8 Dec 2026](screenshots/task-board-2026-12-08.png)
+![Task board on 9 Dec 2026](screenshots/task-board-2026-12-09.png)
 
 | Task | Status |
 |---|---|
 | Run usability sessions with people outside the team (plan in `docs/usability-sessions.md`); record what I observed and changed | Simulated session on 2026-12-06 recorded; no outside participants (risk 12) |
-| Record the managerial presentation video (script in `docs/managerial-presentation-script.md`) and upload to the eLC dropbox | In progress: script and prompter rewritten 2026-12-08 |
+| Record the managerial presentation video (script in `docs/managerial-presentation-script.md`) and upload to the eLC dropbox | Recorded 2026-12-09 |
 | Spot-check labels against the CUAD Labeling Handbook (brief 6.1) | Done 2026-12-08 |
 | Check ambiguity log entries 9-18 and risk log ratings | Done 2026-12-07 |
 | Update the deployment runbook, which still describes Railway | Note added 2026-11-23 pointing to `deploy/lightsail/README.md`; full rewrite not done |
-| Write the binder (sections 1-14 of the syllabus outline) | In progress |
-| Record the final presentation video | In progress: script and prompter ready 2026-12-08 |
+| Write the binder (sections 1-14 of the syllabus outline) | Done 2026-12-09 |
+| Record the final presentation video | Recorded 2026-12-09 |
 | Reading trial on all 510 CUAD PDFs; tests for locked and scanned PDFs | Done 2026-12-08 |
 | Peer evaluation #2 | Solo project: no teammates to evaluate |
 | Submit the zip on eLC | Due 2026-12-08 |
