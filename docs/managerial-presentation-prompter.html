@@ -60,136 +60,92 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div id="prog"></div>
 <header>
   <div id="shot">Ready<small>Press Start when you start recording</small></div>
-  <div class="clock" id="clock">0:00 <span>/ 10:00</span></div>
+  <div class="clock" id="clock">0:00 <span>/ 4:35</span></div>
 </header>
 <div id="scroller"><div id="text">
-<section data-t="0" data-e="30">
+<section data-t="0" data-e="20">
 <h2>1 · Opening</h2>
 <p class="show">On screen: Slide 1 · start talking when you hit record</p>
 <ul>
 <li class="you">Hi, I'm Matt Holliday, and this is my managerial presentation of the vendor agreement review assistant I built for Calder.</li>
-<li class="you">I'm talking to Calder's Director of Procurement and Associate General Counsel, so I'll stick to the business side.</li>
-<li class="you">I'll cover your problem, what changes once this is running, five decisions I made, how well it works, and what's left.</li>
+<li class="you">I'll cover your problem, what changes for you, how well it works, and what's left.</li>
 </ul>
 </section>
 
-<section data-t="30" data-e="80">
+<section data-t="20" data-e="55">
 <h2>2 · Your problem</h2>
 <p class="show">On screen: Slide 2</p>
 <ul>
 <li class="you">You sign over 200 vendor agreements a year, and Legal sees about 40 of them.</li>
-<li class="you">The rest get signed by a regional manager who scrolled to the signature block.</li>
 <li class="you">Last spring that cost you twice. Three business units signed agreements with uncapped indemnification.</li>
 <li class="you">And one agreement renewed itself because nobody tracked a 90-day notice window. You caught it 11 days late.</li>
-<li class="you">You didn't ask me to replace your attorneys. You asked for a first pass that says which agreements need one, and why.</li>
-<li class="you">And you gave one warning. If it misses something real, people stop trusting it, and you're worse off than before.</li>
-<li class="you">That warning drove most of my decisions.</li>
+<li class="you">You asked for a first pass that says which agreements need an attorney, and why.</li>
+<li class="you">And you warned that if it misses something real, people stop trusting it.</li>
 </ul>
 </section>
 
-<section data-t="80" data-e="210">
+<section data-t="55" data-e="140">
 <h2>3 · What changes for each of you</h2>
 <p class="show">On screen: Slide 3 for one sentence, then the live site</p>
 <ul>
 <li class="you">Here's the whole path. Someone submits an agreement, the system points at the clauses that matter, a reviewer checks each one, and an approver gives the outcome.</li>
 <li class="cue">Chrome as requester · My submissions</li>
-<li class="you">For a regional manager, not much changes, and that's on purpose.</li>
-<li class="you">They upload the agreement, pick the vendor, the type, their business unit and when they need it by.</li>
-<li class="you">Then they check this one page to see where it stands. They don't have to wait on anything.</li>
+<li class="you">For a regional manager, not much changes. They upload the agreement and check this one page to see where it stands.</li>
 <li class="cue">Incognito as reviewer · work queue, then open Mossimo</li>
-<li class="you">For Legal, what changes is what lands on your desk.</li>
-<li class="you">Every agreement comes in already split into clauses, with ten kinds of provisions flagged.</li>
-<li class="you">Each flag shows the exact words in the contract, highlighted, so your reviewer doesn't have to reread the whole thing.</li>
+<li class="you">For Legal, every agreement comes in already split into clauses, with ten kinds of provisions flagged.</li>
+<li class="you">Each flag shows the exact words, highlighted, so your reviewer doesn't have to reread the whole thing.</li>
 <li class="you">Your reviewer accepts, dismisses or escalates each one, and every one needs a written reason.</li>
-<li class="cue">Reviewer · Renewals</li>
-<li class="you">When a reviewer accepts an auto-renewal, they enter the end date and the notice days, and this page shows the last day to give notice.</li>
-<li class="you">That's the renewal you caught 11 days late.</li>
-<li class="cue">Requester window · open Sphere 3D · the outcome and conditions</li>
-<li class="you">Anything escalated goes to an approver, who gives the outcome: cleared, cleared with conditions, or escalated.</li>
-<li class="you">The person who submitted it sees the outcome and any conditions right here.</li>
+<li class="you">When they accept an auto-renewal, they enter the dates, and the Renewals page tracks the last day to give notice. That's the one you caught 11 days late.</li>
 <li class="cue">Reviewer · Reports</li>
-<li class="you">For Procurement, the Reports page shows what's waiting at each stage, how long it's been waiting, and which provisions come up most often.</li>
-<li class="you">Those are the three questions you said Procurement needs answered.</li>
-<li class="you">One thing it never does is decide. It points at clauses, and a person makes every call, with their name and reason on it.</li>
+<li class="you">For Procurement, Reports shows what's waiting at each stage, how long it's been waiting, and which provisions come up most often.</li>
+<li class="you">It never decides. A person makes every call, with their name and reason on it.</li>
 </ul>
 </section>
 
-<section data-t="210" data-e="400">
-<h2>4 · Five decisions</h2>
-<p class="show">On screen: Slide 4 · one row at a time</p>
+<section data-t="140" data-e="185">
+<h2>4 · Two decisions</h2>
+<p class="show">On screen: Slide 4 · rows 1 and 4 only</p>
 <ul>
-<li class="you">The brief left a lot open on purpose, so here are the five decisions that matter most to you.</li>
+<li class="you">Two of my decisions matter most to you.</li>
 <li class="cue">Row 1 · Advise, don't block</li>
-<li class="you">First, the system advises. It doesn't block anyone from signing.</li>
-<li class="you">Software can't stop a manager from signing a PDF that came in their email. That's how last spring happened.</li>
-<li class="you">So everyone can see the status instead, and the weekly digest lists anything still open past its needed-by date.</li>
-<li class="you">Making review a required step before signing is a Calder policy call, and I'll come back to it.</li>
-<li class="cue">Row 2 · Ten provisions</li>
-<li class="you">Second, ten provisions. The contract dataset I tested on has 41 kinds of clauses, and I kept ten.</li>
-<li class="you">Each one had to connect to a problem you've told us about, and have enough labeled examples to measure.</li>
-<li class="you">Four are high severity, and they're the ones behind your two failures: uncapped liability, the cap on liability, auto-renewal, and the notice period to stop it.</li>
-<li class="you">I dropped exclusivity and warranty duration. You never raised either one, and they tested the worst.</li>
-<li class="cue">Row 3 · Rules or AI, by testing</li>
-<li class="you">Third, for each provision I picked a simple text rule or the AI, by testing both on the same 40 contracts.</li>
-<li class="you">Eight of the ten have a text rule I could compare against, and the AI did better on six.</li>
-<li class="you">Governing law is the clearest. The AI found 90% of them, and only 5% of its flags were wrong. The text rule got 60% of its flags wrong.</li>
-<li class="you">Insurance stays on a text rule because the rule finds more of them, and for you a miss costs more than a wrong flag.</li>
-<li class="you">Audit rights was a tie, and the rule costs nothing to run.</li>
+<li class="you">First, it advises. It doesn't block anyone from signing, because software can't stop a manager from signing a PDF from their email.</li>
+<li class="you">So everyone can see the status, and the weekly digest lists anything still open past its needed-by date.</li>
 <li class="cue">Row 4 · Show everything</li>
-<li class="you">Fourth, nothing is ever hidden.</li>
-<li class="you">The AI gives each finding a confidence score. I could have hidden the low ones to make the page cleaner.</li>
-<li class="you">I didn't, because a hidden finding is exactly the silent miss you warned about.</li>
-<li class="you">Anything under 0.9 gets marked check carefully and goes to the bottom of the list.</li>
-<li class="you">Under 0.9, about three out of four flags were wrong. Above it, about one in eleven.</li>
-<li class="cue">Row 5 · Works with the AI off</li>
-<li class="you">Fifth, it all works with the AI switched off.</li>
-<li class="you">If the AI service is down, or you decide not to use it, a reviewer highlights the words in a clause and tags the provision by hand.</li>
-<li class="you">The record and the reports work the same either way.</li>
+<li class="you">Second, nothing is hidden. Findings the AI is less sure about are marked check carefully, but they stay on the list.</li>
+<li class="you">A hidden finding is exactly the silent miss you warned about.</li>
 </ul>
 </section>
 
-<section data-t="400" data-e="505">
+<section data-t="185" data-e="230">
 <h2>5 · How well it works</h2>
 <p class="show">On screen: Slide 5</p>
 <ul>
-<li class="you">I'm not going to give you one accuracy number, because it would hide the part you most need to know.</li>
 <li class="you">Three provisions are reliable enough to act on: governing law, auto-renewal, and the notice period to stop a renewal.</li>
-<li class="you">That last one is the clause behind the renewal you caught 11 days late, and the system finds 88% of them.</li>
-<li class="you">Six are useful as long as a reviewer checks them: assignment, change of control, termination for convenience, the cap on liability, insurance and audit rights.</li>
-<li class="you">One isn't reliable, and it's uncapped liability, which is your first problem.</li>
-<li class="you">It finds about a quarter of those clauses, and three out of four of its flags are wrong.</li>
-<li class="you">Those clauses are usually written as exceptions to a liability cap, and they're worded differently in every contract.</li>
-<li class="you">I kept it in and marked it, instead of dropping it to make the numbers look better.</li>
-<li class="you">Until it gets better, Legal should read the liability section of every agreement.</li>
-<li class="you">I also tested ten standard agreements that I changed on purpose.</li>
-<li class="you">When I rewrote an assignment clause to favor the vendor, the system still flagged it, but it couldn't tell it had been flipped.</li>
-<li class="you">A reviewer reading the highlighted words would catch that in seconds. That's why every flag shows the exact words.</li>
-<li class="you">So use this to decide what to read first. Don't use it to decide an agreement is safe.</li>
+<li class="you">The notice period is the clause behind your late renewal, and the system finds 88% of them.</li>
+<li class="you">Six more are useful as long as a reviewer checks them.</li>
+<li class="you">Uncapped liability isn't reliable. It finds about a quarter of those clauses, and three out of four of its flags are wrong.</li>
+<li class="you">So until it gets better, Legal should read the liability section of every agreement.</li>
+<li class="you">Use this to decide what to read first. Don't use it to decide an agreement is safe.</li>
 </ul>
 </section>
 
-<section data-t="505" data-e="575">
+<section data-t="230" data-e="260">
 <h2>6 · What's left, and two calls for you</h2>
 <p class="show">On screen: Slide 6</p>
 <ul>
-<li class="you">A few things are still open.</li>
-<li class="you">First, I didn't get to test it with people outside the project, and that's in my risk log as missed.</li>
-<li class="you">I did run a simulated session on December 6th, playing all three roles myself, and fixed the two bugs it found.</li>
-<li class="you">Second, scanned documents. If an agreement is a scan, the system says it couldn't read it and puts it in front of a person. It can't read scans yet.</li>
-<li class="you">Third is uncapped liability, which I covered. It's the biggest gap that matters to you.</li>
-<li class="you">Two decisions are yours, not mine.</li>
-<li class="you">One is whether review becomes a required step before signing. The system shows you what's still open, but only a Calder policy can require it.</li>
-<li class="you">The other is whether you're OK with the trade-off I made: more wrong flags for your reviewers to dismiss, in exchange for fewer missed clauses. It's your attorneys' time.</li>
+<li class="you">Two things are still open. Scanned documents can't be read yet, so they go to a person.</li>
+<li class="you">And I've only tested it in a simulated session, playing all three roles myself.</li>
+<li class="you">Two decisions are yours. One is whether review becomes required before signing.</li>
+<li class="you">The other is whether you'll take more wrong flags for your reviewers in exchange for fewer missed clauses.</li>
 </ul>
 </section>
 
-<section data-t="575" data-e="600">
+<section data-t="260" data-e="275">
 <h2>7 · In short</h2>
 <p class="show">On screen: Slide 7</p>
 <ul>
 <li class="you">So, to sum up. Legal sees about 40 of your 200 agreements today.</li>
-<li class="you">This reads every one, points at ten kinds of provisions with the exact words, and a person decides.</li>
-<li class="you">It's reliable on governing law, auto-renewal and the notice period. It isn't reliable yet on uncapped liability, and it tells you so.</li>
+<li class="you">This reads every one, points at the exact words, and a person decides.</li>
 <li class="you">Thank you.</li>
 <li class="take">STOP RECORDING</li>
 </ul>
@@ -198,7 +154,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="fadeT"></div><div class="fadeB"></div>
 <div id="reader"></div>
 <div id="hint"><strong>Cue prompter</strong>
-<p>Start runs the clock and scrolls at the section timings (10:00 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
+<p>Start runs the clock and scrolls at the section timings (4:35 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
 <p><span class="k1">White lines</span> are what you say, in your own words. <span class="k2">Blue lines</span> are clicks. <span class="k3">Faded lines</span> are optional: skip them if you're running long.</p></div>
 <footer>
   <button id="back" aria-label="Previous section">⏮</button>
