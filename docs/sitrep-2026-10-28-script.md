@@ -12,7 +12,7 @@ For the eLC dropbox "Sitrep 10_28_2026", which still accepts uploads. About 4.5 
 
 Hi, this is Matt Holliday with my situation report for the Calder vendor agreement review project.
 
-This is the sitrep that was due October 28th. I'm giving it late, on December 8th, so it covers where things stand today.
+This is the sitrep that was due October 28th. I'm giving it late, so it covers where things stand now.
 
 ## 2. 1. Situation to date (0:20 to 1:15)
 
@@ -24,15 +24,15 @@ I started in late August, working solo. Calder signs over 200 vendor agreements 
 
 The job was a first-pass review assistant that points Legal at the clauses that matter.
 
-Today the system is built, tested and live, and the final video and binder are due tonight.
+The system is built, tested and live, and the final video and binder are done.
 
 Two things went wrong along the way.
 
-I missed the managerial presentation on October 7th. You asked me to record it, and I'm uploading that today.
+I missed the managerial presentation on October 7th. You asked me to record it, and I'm uploading it with this one.
 
 And on October 25th my project on Railway, the hosting service I started on, was gone. The site was down until November 3rd, when I moved it to my own server on AWS Lightsail.
 
-## 3. 2. Actions to date (1:15 to 2:30)
+## 3. 2. Actions to date (1:15 to 3:05)
 
 **[On screen: Webcam]**
 
@@ -48,23 +48,29 @@ After the technical presentation you asked for three things: test a lot more PDF
 
 The reader opened all 510 contracts in the dataset, and today I spot-checked the dataset's labels against the handbook.
 
-There are 91 automated tests, and they all pass. One of the new ones showed that locked PDFs were being called damaged, and that's fixed.
+There are 129 automated tests, and they all pass. One of them showed that locked PDFs were being called damaged, and that fix is on the live site.
+
+On December 8th I added three things on the database side.
+
+Each finding now lists the most similar clauses from the 510 contracts, with the lawyers' labels.
+
+The renewal deadlines can go straight into Outlook as a calendar.
+
+And there's a question box. Claude writes one SQL query over the reporting views, and it got all 11 test questions with a known answer right.
 
 On December 6th I ran a simulated usability session, playing all three roles. It found two bugs, and both are fixed.
 
-## 4. 3. Actions to be completed (2:30 to 3:00)
+## 4. 3. Actions to be completed (3:05 to 3:20)
 
 **[On screen: Webcam]**
 
-What's left is all for tonight.
-
-Record the final video and turn in the binder as one zip.
+What's left is small.
 
 Upload the managerial recording.
 
-And put the locked-PDF fix on the live site.
+And fix the revision compare, which shows renumbered clauses as changed even when the words are the same.
 
-## 5. 4. Issues (3:00 to 4:00)
+## 5. 4. Issues (3:20 to 4:30)
 
 **[On screen: Webcam]**
 
@@ -84,7 +90,7 @@ And the live site is on my own server. Calder would run the same setup in its ow
 
 On the good side, governing law, auto-renewal and the renewal notice period are reliable enough to act on.
 
-## 6. 5. Decisions requested (4:00 to 4:25)
+## 6. 5. Decisions requested (4:30 to 4:45)
 
 **[On screen: Webcam]**
 

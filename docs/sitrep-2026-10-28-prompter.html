@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div id="prog"></div>
 <header>
   <div id="shot">Ready<small>Press Start when you start recording</small></div>
-  <div class="clock" id="clock">0:00 <span>/ 4:25</span></div>
+  <div class="clock" id="clock">0:00 <span>/ 4:45</span></div>
 </header>
 <div id="scroller"><div id="text">
 <section data-t="0" data-e="20">
@@ -68,7 +68,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <p class="show">On screen: Webcam only · start talking when you hit record</p>
 <ul>
 <li class="you">Hi, this is Matt Holliday with my situation report for the Calder vendor agreement review project.</li>
-<li class="you">This is the sitrep that was due October 28th. I'm giving it late, on December 8th, so it covers where things stand today.</li>
+<li class="you">This is the sitrep that was due October 28th. I'm giving it late, so it covers where things stand now.</li>
 </ul>
 </section>
 
@@ -79,14 +79,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="you">First, the situation.</li>
 <li class="you">I started in late August, working solo. Calder signs over 200 vendor agreements a year, and Legal only sees about 40 of them.</li>
 <li class="you">The job was a first-pass review assistant that points Legal at the clauses that matter.</li>
-<li class="you">Today the system is built, tested and live, and the final video and binder are due tonight.</li>
+<li class="you">The system is built, tested and live, and the final video and binder are done.</li>
 <li class="you">Two things went wrong along the way.</li>
-<li class="you">I missed the managerial presentation on October 7th. You asked me to record it, and I'm uploading that today.</li>
+<li class="you">I missed the managerial presentation on October 7th. You asked me to record it, and I'm uploading it with this one.</li>
 <li class="you">And on October 25th my project on Railway, the hosting service I started on, was gone. The site was down until November 3rd, when I moved it to my own server on AWS Lightsail.</li>
 </ul>
 </section>
 
-<section data-t="75" data-e="150">
+<section data-t="75" data-e="185">
 <h2>3 · 2. Actions to date</h2>
 <p class="show">On screen: Webcam</p>
 <ul>
@@ -96,23 +96,26 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="you">I measured it on 40 contracts that lawyers already labeled, with two numbers for each provision, and on ten agreements I changed on purpose.</li>
 <li class="you">After the technical presentation you asked for three things: test a lot more PDFs, make the manual path work on the parsed clauses, and let people mark up the text directly. All three are done.</li>
 <li class="you">The reader opened all 510 contracts in the dataset, and today I spot-checked the dataset's labels against the handbook.</li>
-<li class="you">There are 91 automated tests, and they all pass. One of the new ones showed that locked PDFs were being called damaged, and that's fixed.</li>
+<li class="you">There are 129 automated tests, and they all pass. One of them showed that locked PDFs were being called damaged, and that fix is on the live site.</li>
+<li class="you">On December 8th I added three things on the database side.</li>
+<li class="you">Each finding now lists the most similar clauses from the 510 contracts, with the lawyers' labels.</li>
+<li class="you">The renewal deadlines can go straight into Outlook as a calendar.</li>
+<li class="you">And there's a question box. Claude writes one SQL query over the reporting views, and it got all 11 test questions with a known answer right.</li>
 <li class="you">On December 6th I ran a simulated usability session, playing all three roles. It found two bugs, and both are fixed.</li>
 </ul>
 </section>
 
-<section data-t="150" data-e="180">
+<section data-t="185" data-e="200">
 <h2>4 · 3. Actions to be completed</h2>
 <p class="show">On screen: Webcam</p>
 <ul>
-<li class="you">What's left is all for tonight.</li>
-<li class="you">Record the final video and turn in the binder as one zip.</li>
+<li class="you">What's left is small.</li>
 <li class="you">Upload the managerial recording.</li>
-<li class="you">And put the locked-PDF fix on the live site.</li>
+<li class="you">And fix the revision compare, which shows renumbered clauses as changed even when the words are the same.</li>
 </ul>
 </section>
 
-<section data-t="180" data-e="240">
+<section data-t="200" data-e="270">
 <h2>5 · 4. Issues</h2>
 <p class="show">On screen: Webcam</p>
 <ul>
@@ -127,7 +130,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="240" data-e="265">
+<section data-t="270" data-e="285">
 <h2>6 · 5. Decisions requested</h2>
 <p class="show">On screen: Webcam</p>
 <ul>
@@ -142,7 +145,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="fadeT"></div><div class="fadeB"></div>
 <div id="reader"></div>
 <div id="hint"><strong>Cue prompter</strong>
-<p>Start runs the clock and scrolls at the section timings (4:25 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
+<p>Start runs the clock and scrolls at the section timings (4:45 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
 <p><span class="k1">White lines</span> are what you say, in your own words. <span class="k2">Blue lines</span> are clicks. <span class="k3">Faded lines</span> are optional: skip them if you're running long.</p></div>
 <footer>
   <button id="back" aria-label="Previous section">⏮</button>

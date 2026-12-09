@@ -60,10 +60,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div id="prog"></div>
 <header>
   <div id="shot">Ready<small>Press Start when you start recording</small></div>
-  <div class="clock" id="clock">0:00 <span>/ 17:05</span></div>
+  <div class="clock" id="clock">0:00 <span>/ 13:45</span></div>
 </header>
 <div id="scroller"><div id="text">
-<section data-t="0" data-e="70">
+<section data-t="0" data-e="80">
 <h2>1 · Intro and the problem</h2>
 <p class="show">On screen: Slide 1, then Slide 2 · start talking when you hit record</p>
 <ul>
@@ -82,7 +82,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="70" data-e="100">
+<section data-t="80" data-e="110">
 <h2>2 · What it does</h2>
 <p class="show">On screen: Slide 3</p>
 <ul>
@@ -94,7 +94,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="100" data-e="185">
+<section data-t="110" data-e="155">
 <h2>3 · Requester submits</h2>
 <p class="show">On screen: Chrome as requester · revised Opera Word file ready</p>
 <ul>
@@ -107,13 +107,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="you">That attaches it to the original, so the reviewer can see both.</li>
 <li class="cue">My submissions</li>
 <li class="you">It shows up here under My submissions. The requester only sees the status. They never see the findings.</li>
-<li class="opt">Only requesters can submit. If a reviewer opens this page, it sends them back with a plain message.</li>
-<li class="opt">I didn't want an error there, because people who see an error think they might have access.</li>
-<li class="opt">An admin can submit for someone, but they have to give their initials and a reason, and it's heavily discouraged.</li>
 </ul>
 </section>
 
-<section data-t="185" data-e="325">
+<section data-t="155" data-e="245">
 <h2>4 · Reviewer: queue and review page</h2>
 <p class="show">On screen: Incognito window as reviewer · work queue, then Mossimo</p>
 <ul>
@@ -126,20 +123,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="cue">Open Similar clauses under the auto-renewal finding</li>
 <li class="you">Under each finding there's a list of similar clauses from the 510 real contracts in CUAD.</li>
 <li class="you">It shows the five closest ones and how the lawyers labeled each of them, so the reviewer can compare the wording.</li>
-<li class="opt">For auto-renewal, about two out of three of them have the same label. For uncapped liability it's about 40%, and the page warns about that.</li>
-<li class="opt">Postgres finds them with a trigram index, in about a tenth of a second.</li>
-<li class="opt">Under each finding it also says how that type did in my testing.</li>
-<li class="opt">Uncapped liability was only found about a quarter of the time.</li>
-<li class="cue">Accept the auto-renewal finding → type the contract end date and the notice days</li>
+<li class="cue">Accept the auto-renewal finding → type the end date and the notice days from the highlighted words</li>
 <li class="you">I'll accept this auto-renewal finding.</li>
 <li class="you">When you accept one, you have to type the contract end date and the notice days.</li>
-<li class="cue">Dismiss one with a reason → escalate one</li>
+<li class="cue">Dismiss one · reason: Read it, and it doesn't apply here. → Escalate another · reason: Needs an attorney to look at this one.</li>
 <li class="you">I'll dismiss this one with a reason, and escalate this one.</li>
 <li class="you">Every finding needs a decision and a reason before the agreement can move on.</li>
 </ul>
 </section>
 
-<section data-t="325" data-e="385">
+<section data-t="245" data-e="300">
 <h2>5 · The manual path</h2>
 <p class="show">On screen: Reviewer · Opera Ltd (AI switched off) · identify page</p>
 <ul>
@@ -147,7 +140,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="you">If the AI is down or switched off, the agreement waits here for a person to mark the provisions.</li>
 <li class="you">This copy of Opera came in with the AI switched off.</li>
 <li class="you">I highlight words in a clause and tag which provision they show.</li>
-<li class="cue">Highlight words → pick the provision → save</li>
+<li class="cue">Highlight the governing law sentence → pick Governing law → Save</li>
 <li class="you">You suggested marking up the text directly at the technical presentation, and I built it that night.</li>
 <li class="you">If someone removes a finding here, they have to give a reason.</li>
 <li class="you">The finding stays on record in a Removed before review section, with who, when and why.</li>
@@ -155,7 +148,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="385" data-e="415">
+<section data-t="300" data-e="325">
 <h2>6 · Reliability page</h2>
 <p class="show">On screen: Reviewer · Reliability (in the menu)</p>
 <ul>
@@ -166,49 +159,38 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="415" data-e="470">
-<h2>7 · Renewals, revisions and vendors</h2>
-<p class="show">On screen: Reviewer · Renewals, then the revised Opera, then Vendors</p>
+<section data-t="325" data-e="355">
+<h2>7 · Renewals</h2>
+<p class="show">On screen: Reviewer · Renewals (in the menu)</p>
 <ul>
 <li class="you">This is the Renewals page. The finding I just accepted is here, with the last day to give notice.</li>
 <li class="you">That's the 11-days-late problem from last spring.</li>
 <li class="cue">Scroll down to Put these dates in Outlook</li>
 <li class="you">Down here you can put these dates in Outlook.</li>
 <li class="you">You subscribe to this address once, and new deadlines show up on your calendar by themselves within a few hours.</li>
-<li class="opt">Anyone with the address can see vendor names and dates, so Make a new address turns the old one off.</li>
-<li class="cue">Open the revised Opera → See what changed</li>
-<li class="opt">When a revised agreement comes in, See what changed shows the clauses that were added, removed or reworded.</li>
-<li class="opt">So the reviewer only has to read the differences.</li>
-<li class="opt">Requesters can only pick a vendor from the vendor list, which an admin keeps up.</li>
-<li class="opt">So each vendor has one history page.</li>
 </ul>
 </section>
 
-<section data-t="470" data-e="520">
+<section data-t="355" data-e="410">
 <h2>8 · Ask the data</h2>
 <p class="show">On screen: Reviewer · Ask the data</p>
 <ul>
 <li class="you">This is Ask the data. You can type a question about the reviews in plain English.</li>
 <li class="cue">Type: Which vendors have at least one escalated finding? → Ask</li>
 <li class="you">Claude writes one SQL query, and the page shows the query next to the table it got back.</li>
-<li class="opt">Mossimo is there because I escalated one of its findings a few minutes ago.</li>
 <li class="you">It's one question and one query, with no back and forth, so it isn't a chat window.</li>
 <li class="you">It can only read six reporting views, so it never sees contract text or what reviewers wrote.</li>
 <li class="you">And the query runs as a database user that can only read, so it can't change anything.</li>
 <li class="you">I tested it on 15 questions. It got all 11 with a known answer right, and it turned down the 4 it shouldn't answer.</li>
-<li class="opt">Each question takes about 2 seconds and costs less than a cent.</li>
-<li class="opt">Every question and its SQL are saved, and nobody can edit that record.</li>
-<li class="opt">The decisions table can't be edited either. The database itself refuses changes and deletes, even from an admin.</li>
-<li class="opt">The six fixed questions below it still work with the AI off.</li>
 </ul>
 </section>
 
-<section data-t="520" data-e="585">
+<section data-t="410" data-e="455">
 <h2>9 · Approver, history and reports</h2>
 <p class="show">On screen: Firefox as approver · Sphere 3D, then History, then Reports</p>
 <ul>
 <li class="you">Now over to the approver. Sphere 3D has an escalated finding, so only the approver can finish it.</li>
-<li class="cue">Outcome → Cleared with conditions → write the conditions</li>
+<li class="cue">Outcome: Cleared with conditions · conditions: Vendor has to agree to our standard liability cap before signing.</li>
 <li class="you">I'll clear it with conditions, and it makes me write out what the conditions are.</li>
 <li class="cue">History tab</li>
 <li class="you">The History tab keeps the full record: who did what, when and why.</li>
@@ -218,7 +200,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="585" data-e="775">
+<section data-t="455" data-e="620">
 <h2>10 · My decisions</h2>
 <p class="show">On screen: Slide 4 · one row at a time</p>
 <ul>
@@ -235,7 +217,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="you">Each one had to tie to a problem Calder told us about, and have enough examples to test.</li>
 <li class="you">I dropped exclusivity. Calder never brought it up, and the AI got almost half its flags wrong.</li>
 <li class="you">I dropped warranty duration because it's the rarest one, and it tested the worst.</li>
-<li class="opt">Four are high severity: uncapped liability, cap on liability, auto-renewal and notice period.</li>
 <li class="cue">Row 3 · Rules or AI, by testing</li>
 <li class="you">Third, I picked rules or AI for each provision by testing both on the same 40 contracts.</li>
 <li class="you">Eight of the ten have a text rule I could compare against, and the AI did better on six.</li>
@@ -244,8 +225,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="you">Insurance stays on a text rule because the rule finds more of them.</li>
 <li class="you">Audit rights was a tie, and the rule is free to run.</li>
 <li class="you">So it stays on a rule too.</li>
-<li class="opt">The two liability provisions have no text rule at all, so they're on the AI.</li>
-<li class="opt">The whole AI test run on the 40 contracts cost about 88 cents.</li>
 <li class="cue">Row 4 · Show everything</li>
 <li class="you">Fourth, it shows every finding, and anything under 0.9 confidence gets marked check carefully.</li>
 <li class="you">Under 0.9, about three out of four flags were wrong. Above it, about one in eleven.</li>
@@ -253,15 +232,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="you">And Calder said misses are what make people stop trusting it.</li>
 <li class="cue">Row 5 · Works with the AI off</li>
 <li class="you">Fifth, everything works with the AI off.</li>
-<li class="opt">If the AI is down or Calder turns it off, the manual path still covers every step.</li>
 <li class="you">Change Notice 1 said to build the manual screen first and keep it, and that's what I did.</li>
-<li class="opt">One more, on hosting. The app was on Railway until late October, when the project and its data were lost.</li>
-<li class="opt">On November 3rd I moved it to my own AWS Lightsail server, running in Docker with HTTPS.</li>
-<li class="opt">The trade-off is that I run the server myself now, and that's in the risk log.</li>
 </ul>
 </section>
 
-<section data-t="775" data-e="905">
+<section data-t="620" data-e="745">
 <h2>11 · How well it works</h2>
 <p class="show">On screen: Slide 5</p>
 <ul>
@@ -280,11 +255,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <li class="you">It finds about a quarter, and three out of four of its flags are wrong.</li>
 <li class="you">That's Calder's number one problem, so I kept it in and marked it instead of dropping it.</li>
 <li class="you">Until it gets better, Legal should read every liability section.</li>
-<li class="opt">Trusting only the high-confidence findings would cut 54 wrong flags, but lose 17 real clauses.</li>
-<li class="opt">So the line marks findings and never hides them.</li>
 <li class="you">CUAD is public, so the model may have seen those contracts before.</li>
 <li class="you">So I also tested ten Bonterms and Common Paper agreements that I changed on purpose.</li>
-<li class="opt">It found the assignment, governing law and renewal clauses every time, but only 1 of the 4 uncapped liability clauses.</li>
 <li class="you">When I flipped an assignment clause to favor the vendor, it still flagged it.</li>
 <li class="you">But it couldn't tell it had been flipped.</li>
 <li class="you">That's why every flag shows the exact words, so the reviewer reads them.</li>
@@ -293,24 +265,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </ul>
 </section>
 
-<section data-t="905" data-e="965">
-<h2>12 · One file (optional)</h2>
-<p class="show">On screen: Editor or GitHub · core/ai_identify.py, then find_with_ai (line 145)</p>
-<ul>
-<li class="opt">One file, since you said you might ask us to explain one. This is ai_identify.py.</li>
-<li class="opt">It sends all the clauses to Claude Haiku in one request, and the answer has to come back in a fixed format.</li>
-<li class="opt">For each finding that's the provision, the clause number, the exact quote, a confidence and a reason.</li>
-<li class="cue">Scroll to find_with_ai (line 145)</li>
-<li class="opt">Then this function checks every quote against the agreement.</li>
-<li class="opt">If the quote is in the clause the AI named, it's kept.</li>
-<li class="opt">If it's in a different clause, the finding moves to that clause.</li>
-<li class="opt">If the words aren't anywhere in the agreement, the finding is dropped and logged.</li>
-<li class="opt">And if the AI can't be reached at all, nothing comes from it, and the agreement goes to the manual path you just saw.</li>
-</ul>
-</section>
-
-<section data-t="965" data-e="1025">
-<h2>13 · What's left, and wrap-up</h2>
+<section data-t="745" data-e="825">
+<h2>12 · What's left, and wrap-up</h2>
 <p class="show">On screen: Slide 6, then Slide 7</p>
 <ul>
 <li class="you">There are a few things I didn't get to.</li>
@@ -333,7 +289,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="fadeT"></div><div class="fadeB"></div>
 <div id="reader"></div>
 <div id="hint"><strong>Cue prompter</strong>
-<p>Start runs the clock and scrolls at the section timings (17:05 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
+<p>Start runs the clock and scrolls at the section timings (13:45 in all). Tap a section to jump to it. Speed changes the pace; A− and A+ change the text size.</p>
 <p><span class="k1">White lines</span> are what you say, in your own words. <span class="k2">Blue lines</span> are clicks. <span class="k3">Faded lines</span> are optional: skip them if you're running long.</p></div>
 <footer>
   <button id="back" aria-label="Previous section">⏮</button>

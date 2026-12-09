@@ -18,7 +18,7 @@ I'm talking to Calder's Director of Procurement and Associate General Counsel, s
 
 I'll cover your problem, what changes once this is running, five decisions I made, how well it works, and what's left.
 
-## 2. Your problem (0:30 to 1:30)
+## 2. Your problem (0:30 to 1:20)
 
 **[On screen: Slide 2]**
 
@@ -36,7 +36,7 @@ And you gave one warning. If it misses something real, people stop trusting it, 
 
 That warning drove most of my decisions.
 
-## 3. What changes for each of you (1:30 to 3:30)
+## 3. What changes for each of you (1:20 to 3:30)
 
 **[On screen: Slide 3 for one sentence, then the live site]**
 
@@ -80,7 +80,7 @@ Those are the three questions you said Procurement needs answered.
 
 One thing it never does is decide. It points at clauses, and a person makes every call, with their name and reason on it.
 
-## 4. Five decisions (3:30 to 6:30)
+## 4. Five decisions (3:30 to 6:40)
 
 **[On screen: Slide 4 · one row at a time]**
 
@@ -138,7 +138,7 @@ If the AI service is down, or you decide not to use it, a reviewer highlights th
 
 The record and the reports work the same either way.
 
-## 5. How well it works (6:30 to 8:30)
+## 5. How well it works (6:40 to 8:25)
 
 **[On screen: Slide 5]**
 
@@ -168,7 +168,7 @@ A reviewer reading the highlighted words would catch that in seconds. That's why
 
 So use this to decide what to read first. Don't use it to decide an agreement is safe.
 
-## 6. What's left, and two calls for you (8:30 to 9:50)
+## 6. What's left, and two calls for you (8:25 to 9:35)
 
 **[On screen: Slide 6]**
 
@@ -182,15 +182,13 @@ Second, scanned documents. If an agreement is a scan, the system says it couldn'
 
 Third is uncapped liability, which I covered. It's the biggest gap that matters to you.
 
-(optional) And hosting. The service I started on went down in late October, so I moved it to a server I run myself. It's been up since November 3rd.
-
 Two decisions are yours, not mine.
 
 One is whether review becomes a required step before signing. The system shows you what's still open, but only a Calder policy can require it.
 
 The other is whether you're OK with the trade-off I made: more wrong flags for your reviewers to dismiss, in exchange for fewer missed clauses. It's your attorneys' time.
 
-## 7. In short (9:50 to 10:20)
+## 7. In short (9:35 to 10:00)
 
 **[On screen: Slide 7]**
 
